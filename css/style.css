@@ -322,3 +322,7 @@ a{color:var(--accent)}
 .gh-elgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:6px}
 .gh-bt{font-weight:800;font-size:14px;margin-bottom:8px}
 .gh-bars{margin-bottom:0}
+/* 선택 버튼 글자가 두 줄로 꺾이지 않게 */
+.seg span{white-space:nowrap}
+.ad-range{display:inline-flex;flex:none}
+.ad-range label{flex:none}
