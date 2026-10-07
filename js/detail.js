@@ -4,7 +4,9 @@ import {STEM_EL, BR_EL, ELS, EL_HANJA, SAMHAP, mod, pillar, gzName, gzKr, tenGod
 import {GOD} from "./texts.js";
 import {lifeElements} from "./interpret.js";
 import ILJU from "./ilju.js";
-import {TOP_GROUP_DEEP, SINSAL, SPOUSE, LOVE_TIP, WEALTH, WEALTH_STR, JOBSTYLE, HEALTH_BASE, HEALTH_EXCESS, HEALTH_MISSING, YEAR_GOD, DAEUN_GOD, ADVICE_EL, ADVICE_GROUP, CLOSING} from "./detail_texts.js";
+import JOHU from "./johu.js";
+import PILLARS from "./pillars.js";
+import {TOP_GROUP_DEEP, SINSAL, SPOUSE, LOVE_TIP, WEALTH, WEALTH_STR, JOBSTYLE, HEALTH_BASE, HEALTH_EXCESS, HEALTH_MISSING, YEAR_GOD, DAEUN_GOD, ADVICE_EL, ADVICE_GROUP, CLOSING, PATTERNS} from "./detail_texts.js";
 
 const GOEGANG=["庚辰","庚戌","壬辰","壬戌","戊戌"];
 const BAEKHO=["甲辰","乙未","丙戌","丁丑","戊辰","壬戌","癸丑"];
@@ -25,6 +27,38 @@ export function natalSinsal(ch){
   return out;
 }
 
+// 태어난 달(월지)의 계절
+const SEASON=["겨울","겨울","봄","봄","봄","여름","여름","여름","가을","가을","가을","겨울"];
+const STEM_H="甲乙丙丁戊己庚辛壬癸";
+
+// 사주 구조 패턴: 우선순위대로 최대 2개 (비슷한 것끼리는 하나만)
+export function chartPatterns(an){
+  const g=an.groups, gods=new Set(an.glyphs.map(x=>x.god).filter(Boolean));
+  const has=(...n)=>n.some(x=>gods.has(x));
+  const rules=[
+    ["재다신약", an.strength==="신약"&&g.재성>=3],
+    ["군겁쟁재", an.strength!=="신약"&&g.비겁>=3&&g.재성>=1],
+    ["관살혼잡", has("정관")&&has("편관")],
+    ["상관견관", has("상관")&&has("정관")],
+    ["식신제살", has("식신")&&has("편관")],
+    ["살인상생", has("편관")&&has("편인","정인")],
+    ["관인상생", has("정관")&&has("편인","정인")],
+    ["식상생재", g.식상>=1&&g.재성>=1],
+    ["재생관", g.재성>=1&&g.관성>=1],
+    ["인성과다", g.인성>=4],
+    ["식상과다", g.식상>=4],
+    ["비겁과다", g.비겁>=4]
+  ];
+  const SAME=[["살인상생","관인상생"],["재다신약","식상생재"],["군겁쟁재","비겁과다"]];
+  const out=[];
+  for(const [k,ok] of rules){
+    if(!ok||out.length>=2) continue;
+    if(out.some(o=>SAME.some(p=>p.includes(o)&&p.includes(k)))) continue;
+    out.push(k);
+  }
+  return out.length?out:["균형"];
+}
+
 const ym=mo=>`${String(mo.calYear).slice(2)}년 ${mo.calMonth}월`;
 const byDate=arr=>arr.slice().sort((a,b)=>a.mo.start-b.mo.start);
 const P=arr=>arr.filter(Boolean).map(t=>`<p>${t}</p>`).join("");
@@ -38,8 +72,13 @@ export function detailHTML(ch,an,gender,nm,evals,cur){
 
   // 1. 성격과 강점
   const topGroup=Object.entries(g).sort((a,b)=>b[1]-a[1])[0][0];
-  const sinsal=natalSinsal(ch).slice(0,3);
-  const sec1=P([il.n, TOP_GROUP_DEEP[topGroup], ...sinsal.map(s=>SINSAL[s])]);
+  const sinsal=natalSinsal(ch).slice(0,2);
+  const johu=(JOHU[STEM_H[ds]]||{})[SEASON[ch.monthP.b]];
+  const sec1=P([il.n, johu, TOP_GROUP_DEEP[topGroup], ...sinsal.map(s=>SINSAL[s])]);
+
+  // 사주의 짜임새
+  const pats=chartPatterns(an);
+  const secP=pats.map(k=>`<h4>${PATTERNS[k].t}${k==="균형"?"":` <span class="hanja">${k}</span>`}</h4><p>${PATTERNS[k].d}</p>`).join("");
 
   // 2. 연애와 인연
   const dayB=ch.dayP.b, spouse=[];
@@ -69,12 +108,17 @@ export function detailHTML(ch,an,gender,nm,evals,cur){
   const style= g.관성>=2&&g.관성>=g.식상?"org" : g.식상>=2&&g.재성>=1?"biz" : g.인성>=2?"expert" : g.비겁>=3?"indep" : "mix";
   const bestW=evals.slice().sort((a,b)=>b.ev.w-a.ev.w).filter(x=>x.ev.w>=4).slice(0,2);
   const wTiming=bestW.length?`일과 재물에서 힘을 내기 좋은 달은 ${byDate(bestW).map(x=>ym(x.mo)).join(", ")}이에요. 중요한 계약이나 도전은 이 무렵에 맞춰 보세요.`:"";
-  const sec3=P([il.j, JOBSTYLE[style], wealth+" "+wstr, wTiming]);
+  const dupStyle=(style==="biz"&&pats.includes("식상생재"))||(style==="expert"&&pats.includes("인성과다"));
+  const sec3=P([il.j, dupStyle?"":JOBSTYLE[style], wealth+" "+wstr, wTiming]);
 
   // 4. 건강
   const worstH=evals.slice().sort((a,b)=>a.ev.h-b.ev.h).filter(x=>x.ev.h<=2).slice(0,2);
   const hTiming=worstH.length?`특히 ${byDate(worstH).map(x=>ym(x.mo)).join(", ")}에는 무리한 일정을 줄이고 컨디션을 먼저 챙기세요.`:"";
   const sec4=P([HEALTH_BASE[myEl], ...an.excess.slice(0,1).map(e=>HEALTH_EXCESS[e]), ...an.missing.slice(0,2).map(e=>HEALTH_MISSING[e]), hTiming]);
+
+  // 어린 시절과 말년
+  const secL=P([PILLARS.year[tenGod(ds,ch.yearP.s)],
+    ch.hourP?PILLARS.hour[tenGod(ds,ch.hourP.s)]:"태어난 시간을 몰라 말년과 자녀에 대한 풀이는 생략했어요. 시간을 알게 되면 다시 확인해 보세요."]);
 
   // 5. 올해와 내년
   const thisY=new Date(Date.now()+9*3600000).getUTCFullYear();
@@ -118,9 +162,11 @@ export function detailHTML(ch,an,gender,nm,evals,cur){
     <h2>상세 풀이</h2>
     <p class="sec-desc">${nm}의 일주 ${gzKr(ch.dayP)}(${gz})${J(gzKr(ch.dayP),"과","와")} 사주 전체의 균형, 앞으로의 운 흐름을 바탕으로 풀어 썼어요.</p>
     ${block("타고난 성격과 강점",sec1)}
+    ${block("사주의 짜임새",secP)}
     ${block("연애와 인연",sec2)}
     ${block("일과 재물",sec3)}
     ${block("건강 관리",sec4)}
+    ${block("어린 시절과 말년",secL)}
     ${block("올해와 내년, 그리고 지금의 대운",sec5)}
     ${block("앞으로의 조언",sec6)}
   </div></section>`;
