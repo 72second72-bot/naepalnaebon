@@ -3,7 +3,7 @@ import {computeChart, analyze} from "./engine.js";
 import {render} from "./render.js";
 import {personFormHTML, initPerson, readPerson, fillPerson, chartInput, periodMonths, pastMonths, encodeShare, decodeShare, shareLink} from "./person.js";
 import {initTheme} from "./theme.js";
-import {shareCardHTML, wireShareCard} from "./share.js";
+import {shareCardHTML, wireShareCard, scrollToResult} from "./share.js";
 import {buildNav} from "./resultnav.js";
 import {markTerms, glossarySection, initTermTips} from "./glossary.js";
 import {showLoading} from "./loading.js";
@@ -30,13 +30,13 @@ async function run(fromLink){
 }
 
 // 결과 화면 꾸미기: 공유 카드(위·아래)와 항목 바로가기 탭
-const NAV_LABEL={"평생 지니고 갈 운의 열쇠":"운의 열쇠","타고난 성향":"성향","연애 성향":"연애","일평생 대운 흐름":"대운","한눈에 보는 월별 운":"월별 표","월별 흐름":"월별 흐름","종합 정리":"정리","상세 풀이":"상세 풀이"};
+const NAV_LABEL={"평생 지니고 갈 운의 열쇠":"운의 열쇠","타고난 성향":"성향","연애 성향":"연애","일평생 대운 흐름":"대운","한눈에 보는 월별 운":"월별 표","월별 흐름":"월별 흐름","종합 정리":"정리","상세 풀이":"상세 풀이","나의 능력치":"능력치"};
 function decorate(f){
   const res=$("#result"), hero=res.querySelector(".r-hero"); if(!hero) return;
   const url=location.origin+location.pathname+"#"+encodeShare({s:f.raw});
   const title=`${f.name?f.name+"님의 ":""}사주 풀이`;
   const note=`링크에는 입력한 ${f.name?"이름과 ":""}생년월일이 담겨요.`;
-  hero.querySelector(".wrap").insertAdjacentHTML("beforeend",shareCardHTML("shareTop",note,{mini:true}));
+  hero.querySelector(".wrap").insertAdjacentHTML("beforeend",shareCardHTML("shareTop",note));
   res.insertAdjacentHTML("beforeend",`<section class="share-end"><div class="wrap">${shareCardHTML("shareEnd",note)}</div></section>`);
   const opts={url,title,imageEl:hero,fileName:"saju_"+(f.name||"result"),onShare:m=>track("share",{page:"index·"+m})};
   wireShareCard($("#shareTop"),opts); wireShareCard($("#shareEnd"),opts);
@@ -50,6 +50,7 @@ function decorate(f){
   });
   const gl=document.getElementById("glossary"); if(gl) items.push({el:gl,label:"용어"});
   buildNav(res,items);
+  scrollToResult(res);
 }
 
 form.innerHTML=personFormHTML("p-",{consent:true});

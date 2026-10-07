@@ -4,9 +4,10 @@ import {computeChart, analyze, STEMS, BRANCHES, jdn, tenGod, STEM_EL, BR_EL, ELS
 import {lifeElements, evalMonth, evalDaeun} from "./interpret.js";
 import ILJU from "./ilju.js";
 import {STEM_PAIR, VIEW, TALK, MONEY, LEAD, EMO, FIX, BOTH_MISSING, BOTH_EXCESS} from "./gunghap_texts2.js";
-import {shareCardHTML, wireShareCard} from "./share.js";
+import {shareCardHTML, wireShareCard, scrollToResult} from "./share.js";
 import {buildNav} from "./resultnav.js";
 import {J} from "./util.js";
+import {radarSVG} from "./charts.js";
 import {REL, REL_ADVICE, STEM_ICON, STEM_IMG, TYPE_TAG, DATE_EL, FIGHT, WORDS} from "./gunghap_texts3.js";
 import {markTerms, glossarySection, initTermTips} from "./glossary.js";
 import {glyphBox, dots} from "./render.js";
@@ -127,20 +128,6 @@ function goodDaysHTML(r){
   const stars=t=>"★".repeat(t>=5?3:t>=3.5?2:1);
   return `<ul class="gh-days">${days.map(x=>`<li><span class="gd-date">${x.d.getUTCMonth()+1}월 ${x.d.getUTCDate()}일 <small>(${WEEK[x.d.getUTCDay()]})</small></span>
     <span class="gd-star" aria-label="좋음 정도">${stars(x.total)}</span><span class="gd-why">${reason(x)} <span class="hanja">${STEMS[x.s]}${BRANCHES[x.b]}일</span></span></li>`).join("")}</ul>`;
-}
-
-// 케미 그래프: 6개 축(1~5점)의 육각형
-function radarSVG(axes){
-  const N=axes.length, R=90, C=120, pt=(i,v)=>{const a=-Math.PI/2+i*2*Math.PI/N; return [C+Math.cos(a)*R*v/5, C+Math.sin(a)*R*v/5];};
-  const ring=v=>axes.map((_,i)=>pt(i,v).join(",")).join(" ");
-  const poly=axes.map((a,i)=>pt(i,a.v).join(",")).join(" ");
-  const labels=axes.map((a,i)=>{const [x,y]=pt(i,6.3); return `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle" class="rd-l">${a.k} ${a.v}</text>`;}).join("");
-  return `<svg viewBox="0 0 240 240" class="radar" role="img" aria-label="케미 그래프: ${axes.map(a=>a.k+" "+a.v+"점").join(", ")}">
-    ${[1,2,3,4,5].map(v=>`<polygon points="${ring(v)}" class="rd-grid"/>`).join("")}
-    ${axes.map((_,i)=>{const [x,y]=pt(i,5); return `<line x1="${C}" y1="${C}" x2="${x}" y2="${y}" class="rd-axis"/>`;}).join("")}
-    <polygon points="${poly}" class="rd-fill"/>
-    ${axes.map((a,i)=>{const [x,y]=pt(i,a.v); return `<circle cx="${x}" cy="${y}" r="3.5" class="rd-dot"><title>${a.k} ${a.v}점</title></circle>`;}).join("")}
-    ${labels}</svg>`;
 }
 
 // 띠 궁합표 (12 × 12), 두 사람 칸 강조
@@ -303,7 +290,7 @@ export function renderResult(r){
   // 공유 카드(위·아래)와 항목 바로가기
   const url=location.origin+location.pathname+"#"+encodeShare({a:r.fa.raw,b:r.fb.raw})+"&r="+r.relKey;
   const note="링크에는 두 사람의 입력 정보가 담겨요.";
-  res.querySelector(".r-hero .wrap").insertAdjacentHTML("beforeend",shareCardHTML("shareTop",note,{mini:true}));
+  res.querySelector(".r-hero .wrap").insertAdjacentHTML("beforeend",shareCardHTML("shareTop",note));
   res.insertAdjacentHTML("beforeend",`<section class="share-end"><div class="wrap">${shareCardHTML("shareEnd",note)}</div></section>`);
   const opts={url,title:"두 사람의 사주 궁합",imageEl:res.querySelector(".r-hero"),fileName:"gunghap_result",onShare:m=>track("share",{page:"gunghap·"+m})};
   wireShareCard($("#shareTop"),opts); wireShareCard($("#shareEnd"),opts);
@@ -313,7 +300,7 @@ export function renderResult(r){
   const L={"gh-top":"점수","gh-chem":"케미","gh-intro":"소개","gh-char":"성격","gh-el":"오행","gh-life":"생활","gh-fight":"다툼","gh-ddi":"띠","gh-date":r.relKey==="lover"?"데이트":"추천","gh-flow":"흐름","gh-advice":"조언"};
   if(terms.length) L.glossary="용어";
   buildNav(res,Object.entries(L).map(([id,label])=>({el:document.getElementById(id),label})));
-  res.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
+  scrollToResult(res);
 }
 
 const GH_STEPS=["두 사람의 절기를 계산하는 중","각자의 사주 여덟 글자를 세우는 중","타고난 기운끼리의 관계를 살피는 중","배우자 자리와 띠를 맞춰 보는 중","서로 채워 주는 기운을 찾는 중","궁합 풀이를 쓰는 중"];

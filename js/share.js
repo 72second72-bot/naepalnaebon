@@ -3,16 +3,24 @@ const inKakao=/KAKAOTALK/i.test(navigator.userAgent);
 
 // 화면에 넣을 공유 카드
 export function shareCardHTML(id,note,{mini=false}={}){
-  const btns=`<button class="sbtn" data-act="copy">링크 복사</button>
-      ${navigator.share?`<button class="sbtn" data-act="share">공유하기</button>`:""}
-      <button class="sbtn" data-act="image">이미지로 저장</button>
-      <button class="sbtn" data-act="pdf">PDF로 저장</button>`;
+  const btns=`<button class="sbtn" data-act="copy"><span class="si">🔗</span>링크 복사</button>
+      ${navigator.share?`<button class="sbtn" data-act="share"><span class="si">📤</span>공유하기</button>`:""}
+      <button class="sbtn" data-act="image"><span class="si">🖼️</span>이미지로 저장</button>
+      <button class="sbtn" data-act="pdf"><span class="si">📄</span>PDF로 저장</button>`;
   if(mini) return `<div class="share-mini" id="${id}"><span class="share-mini-t">공유</span>${btns}<p class="share-msg small" role="status"></p></div>`;
   return `<div class="share-card" id="${id}">
     <div class="share-head"><b>결과 공유하기</b><span class="small">${note}</span></div>
     <div class="share-btns">${btns}</div>
     <p class="share-msg small" role="status"></p>
   </div>`;
+}
+
+// 결과를 다 그린 뒤 결과 맨 위로 이동 (화면 꾸미기가 끝난 다음 프레임에 실행해야 끊기지 않음)
+export function scrollToResult(res){
+  const smooth=!matchMedia("(prefers-reduced-motion: reduce)").matches;
+  setTimeout(()=>{
+    window.scrollTo({top:res.getBoundingClientRect().top+window.scrollY,behavior:smooth?"smooth":"auto"});
+  },80);
 }
 
 // opts: {url, title, imageEl, fileName, onShare(method)}

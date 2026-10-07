@@ -2,7 +2,8 @@ import {J, $, esc, fmtMD} from "./util.js";
 import {STEMS, STEM_KR, STEM_EL, BR_EL, ANIMALS, ELS, EL_HANJA, gzName, gzKr, tenGod, godOfBranch, GOD_GROUP, CHUNG, isHap, isWonjin, STEM_HAP, BRANCHES, BR_KR} from "./engine.js";
 import {EL_LUCK, EL_AVOID, GROUP_GOOD, GROUP_BAD, GROUP_PEOPLE, STAGE, DM, ORGAN, EL_MEAN, GROUP_TEXT, GROUP_ZERO, GOD} from "./texts.js";
 import {lifeElements, evalDaeun, evalMonth} from "./interpret.js";
-import {detailHTML, chartPatterns} from "./detail.js";
+import {detailHTML, chartPatterns, natalSinsal} from "./detail.js";
+import {radarSVG, lineSVG, gaugeSVG} from "./charts.js";
 import {PATTERNS} from "./detail_texts.js";
 
 export function lifeHTML(ch,an,gender,nm){
@@ -89,6 +90,7 @@ export function daeunLifeHTML(ch,an,gender,birthY,cur){
   <section><div class="wrap">
     <h2>일평생 대운 흐름</h2>
     <p class="sec-desc">대운은 10년마다 바뀌는 인생의 계절이에요. ${ch.forward?"순행":"역행"} 대운으로 ${firstAge}세부터 시작하고, 막대가 높을수록 순탄한 시기예요.</p>
+    <div class="life-graph"><p class="lg-t">인생 운 흐름</p>${lineSVG(ev.map(({d,e})=>({x:d.age,v:e.score,label:`${d.age}~${d.age+9}세 ${gzKr(d.p)} 대운`})),new Date(Date.now()+9*3600000).getUTCFullYear()-birthY,"10년 단위 대운 점수 흐름")}</div>
     <div class="du-scroll"><div class="du-row">${chart}</div></div>
     <ol class="dlist">${pre}${items}</ol>
   </div></section>`;
@@ -205,6 +207,22 @@ export function render(data){
   const listMonths=(arr)=>arr.map(({mo})=>`${String(mo.calYear).slice(2)}년 ${mo.calMonth}월`).join(", ");
   const top=(k,desc)=>evals.slice().sort((a,b)=>desc?b.ev[k]-a.ev[k]:a.ev[k]-b.ev[k]).slice(0,3);
   const tz=ch.moments;
+  // 이번 달 운세 게이지
+  const curEv=evals[0];
+  const gaugesHTML=curEv?`<div class="gauges-wrap"><p class="gg-title">이번 달(${curEv.mo.calMonth}월) 운세</p><div class="gauges">${gaugeSVG(curEv.ev.l,"연애")}${gaugeSVG(curEv.ev.w,"일·재물")}${gaugeSVG(curEv.ev.h,"건강")}</div></div>`:"";
+  // 나의 능력치 육각형 (십신 묶음 개수와 매력 요소로 1~5점)
+  const lv=n=>Math.min(5,1+n), g=an.groups, ss=natalSinsal(ch);
+  const charm=Math.min(5,2+(ss.includes("도화")?2:0)+(an.count.화>=2?1:0)+(g.식상>=2?1:0));
+  const abil=[{k:"자립심",v:lv(g.비겁)},{k:"표현력",v:lv(g.식상)},{k:"재물 감각",v:lv(g.재성)},{k:"책임감",v:lv(g.관성)},{k:"배움",v:lv(g.인성)},{k:"매력",v:charm}];
+  const ABIL_TXT={자립심:"스스로 해내는 힘",표현력:"생각을 말·글·재주로 꺼내는 힘","재물 감각":"돈과 실속을 챙기는 감각",책임감:"맡은 일을 끝까지 지키는 힘",배움:"배우고 깊이 생각하는 힘",매력:"사람을 끌어당기는 분위기"};
+  const topA=abil.slice().sort((a,b)=>b.v-a.v).slice(0,2), lowA=abil.slice().sort((a,b)=>a.v-b.v)[0];
+  const abilityHTML=`<section class="ability"><div class="wrap">
+    <h2>나의 능력치</h2>
+    <div class="ab-grid">${radarSVG(abil,"나의 능력치")}
+      <div><p>가장 돋보이는 능력은 <b>${topA[0].k}</b>(${ABIL_TXT[topA[0].k]})${J(ABIL_TXT[topA[0].k],"과","와")} <b>${topA[1].k}</b>(${ABIL_TXT[topA[1].k]})이에요.</p>
+      <p>상대적으로 <b>${lowA.k}</b>은 운에서 그 기운이 들어올 때 키우기 좋아요.</p>
+      <p class="small">사주 여덟 글자 속 기운의 개수와 매력 요소로 1~5점을 매긴 재미용 지표예요. 점수가 낮다고 부족하다는 뜻은 아니에요.</p></div></div>
+  </div></section>`;
   // 결과 맨 위 키워드 칩
   const STR_CHIP={신강:"주관이 뚜렷한",신약:"도움을 잘 받는",중화:"균형 잡힌"};
   const GROUP_CHIP={비겁:"자립형",식상:"표현·재능형",재성:"실속형",관성:"책임감형",인성:"학구형"};
@@ -219,9 +237,12 @@ export function render(data){
     <p class="who">${calType==="lunar"?`음력 ${lunarStr} (양력 ${solarDate.y}.${solarDate.m}.${solarDate.d})`:`양력 ${solarDate.y}.${solarDate.m}.${solarDate.d}`}${ch.hourP?` ${String(data.hh).padStart(2,"0")}:${String(data.mi).padStart(2,"0")}`:""} · ${gender==="M"?"남성":"여성"} · ${ANIMALS[ch.yearP.b]}띠</p>
     <h2 class="big">${nm}은 ${gzKr(ch.dayP)}(${gzName(ch.dayP)}) 일주,<br>${dm[0]}의 사주예요</h2>
     <div class="chips">${chips.map(c=>`<span class="chip">#${c}</span>`).join("")}</div>
+    ${gaugesHTML}
     <div class="pillars">${pillarsHTML}</div>
     <p class="note">테두리 친 글자가 ‘나’를 뜻하는 일간이에요. 글자 아래 작은 글씨는 나와의 관계(십신)예요. ${hourNote}</p>
   </div></section>
+
+  ${abilityHTML}
 
   ${lifeHTML(ch,an,gender,nm)}
 
@@ -249,7 +270,7 @@ export function render(data){
 
   <section><div class="wrap">
     <h2>한눈에 보는 월별 운</h2>
-    <p class="sec-desc">숫자는 별점(1~5)이에요. 색이 진할수록 좋은 달이에요. 흐린 칸은 지난 3개월, 테두리 친 칸이 이번 달이에요. 표는 옆으로 밀어서 볼 수 있어요.</p>
+    <p class="sec-desc">숫자는 별점(1~5)이에요. 색이 진할수록 좋은 달이에요. 흐린 칸은 지난 3개월, 분홍 음영으로 묶인 세로줄이 이번 달이에요. 표는 옆으로 밀어서 볼 수 있어요.</p>
     <div class="heat-scroll"><table class="heat" style="min-width:${82+heatEvals.length*54}px">${heat}</table></div>
     <div class="heat-legend">아쉬운 달 <i class="h1"></i><i class="h2"></i><i class="h3"></i><i class="h4"></i><i class="h5"></i> 좋은 달</div>
   </div></section>
@@ -271,5 +292,4 @@ export function render(data){
 
   ${detailHTML(ch,an,gender,nm,evals,cur)}`;
   $("#result").hidden=false;
-  $("#result").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
 }
