@@ -1,7 +1,7 @@
 // ===== 방문·실행 통계 기록 (Supabase saju.log_event 함수 호출) =====
 // 여기 값은 공개용(anon/publishable) 키라 코드에 있어도 괜찮다. 비밀 키(service_role)는 절대 넣지 않는다.
-export const SUPABASE_URL="";   // 예: https://abcd1234.supabase.co
-export const SUPABASE_KEY="";   // anon public 키 또는 sb_publishable_ 키
+export const SUPABASE_URL="https://novxbimaerfjszsxejlt.supabase.co";
+export const SUPABASE_KEY="sb_publishable_p82EsZl6VDU7vrWJe6o97g_GET-soPr"; // 공개용(publishable) 키
 
 export const statsOn=()=>!!(SUPABASE_URL&&SUPABASE_KEY);
 
