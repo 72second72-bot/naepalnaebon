@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>통계 · 관리자</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<link rel="stylesheet" href="css/style.css">
+<script>
+(function(){var t;try{t=localStorage.getItem("theme");}catch(e){}
+if(t==="system")document.documentElement.removeAttribute("data-theme");
+else document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light");})();
+</script>
+</head>
+<body>
+<div class="wrap admin" style="padding-top:20px">
+  <div class="topbar">
+    <nav class="nav" aria-label="메뉴"><a href="./">사주 보기</a><a href="gunghap.html">궁합 보기</a><a href="admin.html" aria-current="page">통계</a></nav>
+    <div class="seg theme-seg" role="radiogroup" aria-label="화면 테마">
+      <label><input type="radio" name="theme" value="light"><span>밝게</span></label>
+      <label><input type="radio" name="theme" value="dark"><span>어둡게</span></label>
+      <label><input type="radio" name="theme" value="system"><span>시스템</span></label>
+    </div>
+  </div>
+
+  <div id="login" class="card ad-login">
+    <h1>관리자 통계</h1>
+    <p class="small">Supabase에서 정한 관리자 비밀번호를 입력하세요. 이 브라우저 창을 닫으면 다시 입력해야 해요.</p>
+    <div class="ad-row">
+      <input type="password" id="pw" placeholder="관리자 비밀번호" autocomplete="current-password">
+      <button class="btn" id="enter">보기</button>
+    </div>
+    <p class="err" id="err" role="alert"></p>
+  </div>
+
+  <div id="dash" hidden>
+    <div class="ad-head">
+      <h1>관리자 통계</h1>
+      <div class="seg ad-range" role="radiogroup" aria-label="기간">
+        <label><input type="radio" name="range" value="7"><span>7일</span></label>
+        <label><input type="radio" name="range" value="30" checked><span>30일</span></label>
+        <label><input type="radio" name="range" value="90"><span>90일</span></label>
+        <label><input type="radio" name="range" value="365"><span>1년</span></label>
+      </div>
+    </div>
+    <div id="out"></div>
+  </div>
+</div>
+<script type="module" src="js/admin.js"></script>
+</body>
+</html>

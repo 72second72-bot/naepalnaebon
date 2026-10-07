@@ -15,7 +15,9 @@
 - 출생지 목록: 괄호 표기 없음 (강원 영서/영동, 경북 내륙/동해안으로 구분). 시·군 단위 세분화는 보류
 - 테마: 기본 밝게, 오른쪽 위에서 밝게/어둡게/시스템 선택 (선택값은 브라우저 localStorage에 기억)
 - 월별 운 분석 기간: 항상 올해 남은 달(이번 달 포함) ~ 내년 12월. 달 이름은 월운이 시작하는 양력 달 기준 (예: 10월 8일 한로~11월 6일 = 10월)
-- Supabase: HMS Solution Center 프로젝트를 공유하되 `saju` 스키마로 분리 (공유 링크 통계, 방문 통계 정도만)
+- Supabase: HMS Solution Center 프로젝트를 공유하되 `saju` 스키마로 분리 (2026-10-07 사용자 결정). 방문·실행·공유 통계 저장
+- 통계 수집: 익명 항목(성별·연령대·양음력·시간 앎·출생 시도·일주·기기·궁합 점수)은 항상, 이름·생년월일시는 입력 폼의 선택 동의 체크 시에만(개인정보보호법상 동의 필요). 궁합 두 번째 사람은 익명만. 1년 후 자동 삭제(get_stats 호출 시). IP 미저장
+- 공유 링크 형식: #s=코드 (궁합 #a=..&b=..), 코드는 입력값 JSON을 base64url로 바꾼 것. 예전 #y=… 형식도 읽음
 
 ## 배포
 - 사이트: https://hms-saju.vercel.app
@@ -46,6 +48,9 @@ js/theme.js         테마 선택
 js/loading.js       분석 중 화면 (기본 6초, 공유 링크로 들어오면 3초)
 js/gunghap.js       궁합 계산·화면 (일간 관계 / 일지 / 년지 띠 / 오행 보완 → 53~98점)
 js/gunghap_texts.js 궁합 문장
+js/stats.js         통계 기록 (Supabase URL·공개 키 설정 위치, 비어 있으면 통계 꺼짐)
+js/admin.js, admin.html  관리자 통계 페이지 (비밀번호는 Supabase saju.admin에 bcrypt로 저장)
+supabase/saju_setup.sql  Supabase SQL 편집기에서 1회 실행하는 설정 (saju 스키마, events/admin 테이블, log_event/get_stats 함수)
 tests/test.html     검증 사례 테스트 (브라우저에서 열면 PASS/FAIL 표시)
 ```
 

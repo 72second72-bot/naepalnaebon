@@ -4,6 +4,8 @@ import {render} from "./render.js";
 import {personFormHTML, initPerson, readPerson, fillPerson, chartInput, periodMonths, encodeShare, decodeShare, shareLink} from "./person.js";
 import {initTheme} from "./theme.js";
 import {showLoading} from "./loading.js";
+import {track, trackVisit, personInfo} from "./stats.js";
+import {PLACES} from "./person.js";
 
 const form=$("#person");
 
@@ -17,6 +19,7 @@ async function run(fromLink){
   const f=r.f;
   const ch=computeChart(chartInput(f));
   const data={...f,ch,an:analyze(ch),months:periodMonths()};
+  if(!fromLink) track("saju",{page:"index",...personInfo(f,ch,f.consent,PLACES)}); // 공유 링크로 연 결과는 실행으로 세지 않음
   await showLoading(fromLink?3000:6000); // 공유 링크로 들어온 경우는 짧게
   render(data);
   addShare(f);
@@ -32,15 +35,17 @@ function addShare(f){
       <span class="small" id="shareMsg">링크에는 입력한 ${f.name?"이름과 ":""}생년월일이 담겨요.</span>
     </div>`);
   $("#shareBtn").onclick=()=>{
-    const url=location.origin+location.pathname+"#"+encodeShare({"":f.raw});
+    const url=location.origin+location.pathname+"#"+encodeShare({s:f.raw});
+    track("share",{page:"index"});
     shareLink(url,`${f.name?esc(f.name)+"님의 ":""}사주 풀이`,$("#shareMsg"));
   };
 }
 
-form.innerHTML=personFormHTML("p-");
+form.innerHTML=personFormHTML("p-",{consent:true});
 initPerson(form,()=>run());
 $("#go").onclick=()=>run();
 initTheme();
+trackVisit("index");
 
 // 공유 링크로 들어온 경우: 폼을 채우고 바로 결과 보여주기
 const shared=decodeShare(location.hash);

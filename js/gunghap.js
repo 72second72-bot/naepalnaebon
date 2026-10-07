@@ -6,6 +6,8 @@ import {glyphBox, dots} from "./render.js";
 import {personFormHTML, initPerson, readPerson, fillPerson, chartInput, periodMonths, encodeShare, decodeShare, shareLink} from "./person.js";
 import {initTheme} from "./theme.js";
 import {showLoading} from "./loading.js";
+import {track, trackVisit, personInfo} from "./stats.js";
+import {PLACES} from "./person.js";
 import {STEM_REL, HAP_KIND, SPOUSE_STAR, DAY_BR, YEAR_BR, COMPLEMENT, ADVICE, GH_CLOSING, GRADE} from "./gunghap_texts.js";
 
 const fill=(t,v)=>t.replace(/\{(\w+)\}/g,(_,k)=>v[k]??"");
@@ -116,6 +118,7 @@ function renderResult(r){
   $("#result").hidden=false;
   $("#shareBtn").onclick=()=>{
     const url=location.origin+location.pathname+"#"+encodeShare({a:r.fa.raw,b:r.fb.raw});
+    track("share",{page:"gunghap"});
     shareLink(url,"두 사람의 사주 궁합",$("#shareMsg"));
   };
   $("#result").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
@@ -130,18 +133,20 @@ async function run(fromLink){
   $("#err").textContent=err; if(err) return;
   busy=true; $("#go").disabled=true;
   const r=compute(ra.f,rb.f);
+  if(!fromLink) track("gunghap",{page:"gunghap",...personInfo(ra.f,r.ca,ra.f.consent,PLACES),score:r.total,partner:personInfo(rb.f,r.cb,false,PLACES)});
   await showLoading(fromLink?3000:6000,GH_STEPS);
   renderResult(r);
   busy=false; $("#go").disabled=false;
 }
 
 if($("#personA")){
-  $("#personA").innerHTML=personFormHTML("a-");
+  $("#personA").innerHTML=personFormHTML("a-",{consent:true});
   $("#personB").innerHTML=personFormHTML("b-");
   initPerson($("#personA"),()=>run());
   initPerson($("#personB"),()=>run());
   $("#go").onclick=()=>run();
   initTheme();
+  trackVisit("gunghap");
   const a=decodeShare(location.hash,"a"), b=decodeShare(location.hash,"b");
   if(a&&b){ fillPerson($("#personA"),a); fillPerson($("#personB"),b); run(true); }
 }

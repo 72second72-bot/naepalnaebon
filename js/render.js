@@ -228,7 +228,7 @@ export function render(data){
   <section><div class="wrap">
     <h2>한눈에 보는 월별 운</h2>
     <p class="sec-desc">숫자는 별점(1~5)이에요. 색이 진할수록 좋은 달이에요. 표는 옆으로 밀어서 볼 수 있어요.</p>
-    <div class="heat-scroll"><table class="heat">${heat}</table></div>
+    <div class="heat-scroll"><table class="heat" style="min-width:${72+evals.length*46}px">${heat}</table></div>
     <div class="heat-legend">낮음 <i class="h1"></i><i class="h2"></i><i class="h3"></i><i class="h4"></i><i class="h5"></i> 높음</div>
   </div></section>
 

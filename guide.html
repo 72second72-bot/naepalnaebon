@@ -33,7 +33,7 @@ else document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light
   <p class="meta">시행일: 2026년 10월 7일</p>
 
   <h2>무료로, 가입 없이</h2>
-  <p>이 사이트는 누구나 무료로 쓸 수 있고 회원가입이나 로그인이 필요 없어요. 입력한 정보는 저장되지 않아요. 자세한 내용은 <a href="privacy.html">개인정보처리방침</a>을 확인해 주세요.</p>
+  <p>이 사이트는 누구나 무료로 쓸 수 있고 회원가입이나 로그인이 필요 없어요. 입력한 정보로 하는 계산은 브라우저 안에서만 이뤄지고, 익명 이용 통계만 저장돼요. 자세한 내용은 <a href="privacy.html">개인정보처리방침</a>을 확인해 주세요.</p>
 
   <h2>사주는 참고용이에요</h2>
   <p>이 사이트의 사주·궁합 풀이는 <b>재미와 자기 성찰을 위한 참고 자료</b>예요. 앞날을 단정하거나 보장하지 않아요.</p>
@@ -68,6 +68,6 @@ else document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light
 
   <p class="foot-links"><a href="./">사주 보기</a> · <a href="gunghap.html">궁합 보기</a> · <a href="guide.html">이용 안내</a> · <a href="privacy.html"><b>개인정보처리방침</b></a></p>
 </div></main>
-<script type="module">import {initTheme} from "./js/theme.js"; initTheme();</script>
+<script type="module">import {initTheme} from "./js/theme.js"; import {trackVisit} from "./js/stats.js"; initTheme(); trackVisit("guide");</script>
 </body>
 </html>

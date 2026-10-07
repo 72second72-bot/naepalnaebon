@@ -1,12 +1,14 @@
 // ===== 한 사람의 입력 폼: 사주 보기·궁합 보기에서 함께 쓴다 =====
 import {lunarToSolar, monthlyRange} from "./engine.js";
+import {statsOn} from "./stats.js";
 
 export const PLACES=[["126.98","서울"],["126.70","인천"],["127.01","경기"],["127.73","강원 영서"],["128.90","강원 영동"],["127.38","대전·세종"],
  ["127.49","충북"],["126.67","충남"],["127.15","전북"],["126.85","광주"],["126.46","전남"],["128.60","대구"],["128.73","경북 내륙"],
  ["129.37","경북 동해안"],["129.08","부산"],["129.31","울산"],["128.68","경남"],["126.53","제주"],["135.00","해외·잘 모름"]];
 
 // px: 같은 화면에 폼이 여러 개일 때 라디오 이름이 겹치지 않게 붙이는 접두어
-export function personFormHTML(px){
+// consent: 통계용 이름·생년월일시 제공 동의 체크박스를 보일지 (본인이 입력하는 첫 번째 폼에만)
+export function personFormHTML(px,{consent=false}={}){
   const opt=PLACES.map(([v,n])=>`<option value="${v}">${n}</option>`).join("");
   return `
   <div class="grid">
@@ -34,6 +36,7 @@ export function personFormHTML(px){
       <label class="check"><input type="checkbox" data-f="unk"> 시간을 몰라요</label></div>
     <div class="field"><label class="t" for="${px}place">태어난 곳</label>
       <select id="${px}place" data-f="place">${opt}</select></div>
+    ${consent&&statsOn()?`<div class="field full"><label class="check consent"><input type="checkbox" data-f="consent"> <span>(선택) 서비스 통계를 위해 이름과 생년월일시를 저장하는 데 동의해요. 동의하지 않아도 모든 기능을 똑같이 쓸 수 있어요. <a href="privacy.html#consent" target="_blank">자세히</a></span></label></div>`:""}
   </div>`;
 }
 
@@ -70,7 +73,8 @@ export function readPerson(root){
   const name=F(root,"name").value.trim().slice(0,20);
   const place=F(root,"place").value;
   const raw={n:name,g:gender,c:calType==="lunar"?"l":"s",lp:leap?1:0,y,m,d,t:unknownTime?"":String(hh).padStart(2,"0")+String(mi).padStart(2,"0"),p:place};
-  return {f:{name,gender,calType,lunarStr,solarDate:solar,hh,mi,unknownTime,lon:+place,raw}};
+  const consent=!!F(root,"consent")?.checked;
+  return {f:{name,gender,calType,lunarStr,solarDate:solar,hh,mi,unknownTime,lon:+place,raw,consent}};
 }
 export const chartInput=f=>({y:f.solarDate.y,m:f.solarDate.m,d:f.solarDate.d,hh:f.hh,mi:f.mi,unknownTime:f.unknownTime,lon:f.lon,gender:f.gender,useDst:null});
 
@@ -87,16 +91,23 @@ export function fillPerson(root,r){
 }
 
 // ===== 공유 링크: 주소의 # 뒤에 담는다 (# 뒷부분은 서버로 전송되지 않음) =====
+// 형식: #s=코드 (궁합은 #a=코드&b=코드). 코드는 입력값을 영문·숫자로만 바꾼 것이라 메신저가 링크를 끊지 않는다.
 const KEYS=["n","g","c","lp","y","m","d","t","p"];
-export function encodeShare(people){ // people: {a:raw, b:raw} 또는 {"":raw}
-  const q=new URLSearchParams();
-  for(const [px,r] of Object.entries(people)) KEYS.forEach(k=>{ if(r[k]!==""&&r[k]!=null&&!(k==="lp"&&!r[k])) q.set(px+k,r[k]); });
-  return q.toString();
+const toB64=str=>btoa(String.fromCharCode(...new TextEncoder().encode(str))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const fromB64=b=>new TextDecoder().decode(Uint8Array.from(atob(b.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0)));
+export function encodeShare(people){ // people: {s:raw} 또는 {a:raw, b:raw}
+  return Object.entries(people).map(([k,r])=>k+"="+toB64(JSON.stringify(KEYS.map(x=>r[x]??"")))).join("&");
 }
-export function decodeShare(hash,px=""){
+export function decodeShare(hash,px="s"){
   const q=new URLSearchParams(hash.replace(/^#/,""));
-  if(!q.get(px+"y")) return null;
-  const r={}; KEYS.forEach(k=>r[k]=q.get(px+k)??""); return r;
+  const code=q.get(px);
+  if(code){
+    try{ const arr=JSON.parse(fromB64(code)); const r={}; KEYS.forEach((k,i)=>r[k]=String(arr[i]??"")); return r.y?r:null; }catch(e){ return null; }
+  }
+  // 예전 형식(#y=1996&m=7…, 궁합은 #ay=…)도 계속 열리게
+  const old=px==="s"?"":px;
+  if(!q.get(old+"y")) return null;
+  const r={}; KEYS.forEach(k=>r[k]=q.get(old+k)??""); return r;
 }
 
 // 공유 버튼 동작: 휴대폰은 공유 창, PC는 링크 복사
