@@ -33,17 +33,21 @@ else document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light
   <div class="wrap">
     <div class="topbar">
       <nav class="nav" aria-label="메뉴"><a href="./"><span class="nav-ic" aria-hidden="true">🔮</span>사주 보기</a><a href="gunghap.html" aria-current="page"><span class="nav-ic" aria-hidden="true">💞</span>궁합 보기</a></nav>
-      <div class="seg theme-seg" role="radiogroup" aria-label="화면 테마">
-        <label><input type="radio" name="theme" value="light"><span>밝게</span></label>
-        <label><input type="radio" name="theme" value="dark"><span>어둡게</span></label>
-        <label><input type="radio" name="theme" value="system"><span>시스템</span></label>
-      </div>
     </div>
     <div class="five" aria-hidden="true">
       <span class="el-목 hanja">木</span><span class="el-화 hanja">火</span><span class="el-토 hanja">土</span><span class="el-금 hanja">金</span><span class="el-수 hanja">水</span>
     </div>
     <h1>두 사람의 기운은<br>어떻게 어울릴까요</h1>
     <p class="lead">두 사람의 생년월일시를 입력하면 성격 궁합, 함께 사는 생활 궁합, 띠 궁합, 서로 채워 주는 기운과 함께하기 좋은 달을 쉬운 말로 풀어드려요.</p>
+    <div class="card gh-card gh-rel">
+      <h3 class="gh-who">어떤 사이인가요?</h3>
+      <div class="seg rel-seg" role="radiogroup" aria-label="두 사람의 관계">
+        <label><input type="radio" name="rel" value="lover" checked><span>연인</span></label>
+        <label><input type="radio" name="rel" value="friend"><span>친구</span></label>
+        <label><input type="radio" name="rel" value="work"><span>직장 동료</span></label>
+        <label><input type="radio" name="rel" value="family"><span>가족</span></label>
+      </div>
+    </div>
     <div class="card gh-card">
       <h3 class="gh-who">첫 번째 사람</h3>
       <div id="personA"></div>
@@ -61,6 +65,7 @@ else document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light
   <button class="btn" onclick="document.querySelector('#personA').scrollIntoView({behavior:'smooth'})">다른 궁합 보기</button><br>
   궁합은 재미와 관계를 돌아보기 위한 참고용이에요. 결과가 관계의 좋고 나쁨을 결정하지 않아요.
   <p class="foot-links"><a href="./">사주 보기</a> · <a href="guide.html">이용 안내</a> · <a href="privacy.html"><b>개인정보처리방침</b></a></p>
+  <div class="foot-theme"><span class="small">화면</span><div class="seg theme-seg" role="radiogroup" aria-label="화면 테마"><label><input type="radio" name="theme" value="light"><span>밝게</span></label><label><input type="radio" name="theme" value="dark"><span>어둡게</span></label><label><input type="radio" name="theme" value="system"><span>시스템</span></label></div></div>
 </div></footer>
 <script type="module" src="js/gunghap.js"></script>
 </body>

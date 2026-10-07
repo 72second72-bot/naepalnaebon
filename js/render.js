@@ -2,7 +2,8 @@ import {J, $, esc, fmtMD} from "./util.js";
 import {STEMS, STEM_KR, STEM_EL, BR_EL, ANIMALS, ELS, EL_HANJA, gzName, gzKr, tenGod, godOfBranch, GOD_GROUP, CHUNG, isHap, isWonjin, STEM_HAP, BRANCHES, BR_KR} from "./engine.js";
 import {EL_LUCK, EL_AVOID, GROUP_GOOD, GROUP_BAD, GROUP_PEOPLE, STAGE, DM, ORGAN, EL_MEAN, GROUP_TEXT, GROUP_ZERO, GOD} from "./texts.js";
 import {lifeElements, evalDaeun, evalMonth} from "./interpret.js";
-import {detailHTML} from "./detail.js";
+import {detailHTML, chartPatterns} from "./detail.js";
+import {PATTERNS} from "./detail_texts.js";
 
 export function lifeHTML(ch,an,gender,nm){
   const le=lifeElements(ch,an);
@@ -169,7 +170,7 @@ export function render(data){
     heat+=`<tr><th class="row">${n}</th>${heatEvals.map(({mo,ev},i)=>(i===sepAt&&sepAt?'<td class="sep" aria-hidden="true"></td>':"")+
       `<td class="h${ev[k]}${mo.past?" past":isNow(mo)?" now":""}" title="${label(mo)}${mo.past?" (지난 달)":isNow(mo)?" (이번 달)":""} ${n} ${ev[k]}점">${ev[k]}</td>`).join("")}</tr>`;
   });
-  const byYear={};
+  const byYear={}; let mcount=0;
   evals.forEach(x=>{(byYear[x.mo.sajuYear]=byYear[x.mo.sajuYear]||[]).push(x);});
   const yearsHTML=Object.keys(byYear).sort().map(y=>{
     const yp=byYear[y][0].mo.yearP;
@@ -179,6 +180,7 @@ export function render(data){
     else if(isHap(yp.b,ch.dayP.b)) ytext+=` 태어난 날과 합을 이뤄 안정과 결실이 따르는 해예요.`;
     else if(isWonjin(yp.b,ch.dayP.b)) ytext+=` 태어난 날과 원진이라 가까운 사람과 사소한 서운함이 생기기 쉬워요.`;
     const cards=byYear[y].map(({mo,ev})=>{
+      const open=mcount++<3; // 처음 3개월만 펼쳐 둠
       const tags=[];
       if(ev.l===bestL&&bestL>=4) tags.push(`<span class="badge love">연애운 좋은 달</span>`);
       if(ev.w===bestW&&bestW>=4) tags.push(`<span class="badge work">일·재물운 좋은 달</span>`);
@@ -186,12 +188,14 @@ export function render(data){
       const noteText=ev.notes.map(n=>n.t).join(" ");
       return `<li class="month">
         <div class="mpill">${glyphBox(mo.p.s,true,"xs")}${glyphBox(mo.p.b,false,"xs")}</div>
-        <div class="mbody">
-          <h4>${mo.calYear}년 ${mo.calMonth}월 · ${gzKr(mo.p)}월<span class="period">${fmtMD(mo.start)}~${fmtMD(mo.end)}</span></h4>
-          ${tags.length?`<div class="tags">${tags.join("")}</div>`:""}
-          <div class="scores"><span>연애 ${dots(ev.l)}</span><span>일·재물 ${dots(ev.w)}</span><span>건강 ${dots(ev.h)}</span></div>
+        <details class="mbody"${open?" open":""}>
+          <summary>
+            <h4>${mo.calYear}년 ${mo.calMonth}월 · ${gzKr(mo.p)}월<span class="period">${fmtMD(mo.start)}~${fmtMD(mo.end)}</span></h4>
+            ${tags.length?`<div class="tags">${tags.join("")}</div>`:""}
+            <div class="scores"><span>연애 ${dots(ev.l)}</span><span>일·재물 ${dots(ev.w)}</span><span>건강 ${dots(ev.h)}</span></div>
+          </summary>
           <p>${ev.intro} ${ev.workText} ${ev.loveText} ${noteText} ${ev.hText}</p>
-        </div></li>`;
+        </details></li>`;
     }).join("");
     return `<div class="year">
       <div class="year-head"><h3>${y}년 · ${gzKr(yp)}년</h3><span class="hanja">${gzName(yp)}</span></div>
@@ -201,12 +205,20 @@ export function render(data){
   const listMonths=(arr)=>arr.map(({mo})=>`${String(mo.calYear).slice(2)}년 ${mo.calMonth}월`).join(", ");
   const top=(k,desc)=>evals.slice().sort((a,b)=>desc?b.ev[k]-a.ev[k]:a.ev[k]-b.ev[k]).slice(0,3);
   const tz=ch.moments;
+  // 결과 맨 위 키워드 칩
+  const STR_CHIP={신강:"주관이 뚜렷한",신약:"도움을 잘 받는",중화:"균형 잡힌"};
+  const GROUP_CHIP={비겁:"자립형",식상:"표현·재능형",재성:"실속형",관성:"책임감형",인성:"학구형"};
+  const pat=chartPatterns(an)[0];
+  const bestM=evals.slice().sort((a,b)=>(b.ev.l+b.ev.w)-(a.ev.l+a.ev.w)||a.mo.start-b.mo.start)[0];
+  const chips=[dm[0], STR_CHIP[an.strength], GROUP_CHIP[topGroup], pat&&pat!=="균형"?PATTERNS[pat].t:"",
+    bestM?`${String(bestM.mo.calYear).slice(2)}년 ${bestM.mo.calMonth}월 운 상승`:""].filter(Boolean);
   const hourNote=ch.hourP?`입력한 시각을 출생지 경도 기준 진태양시(${String(ch.solarH).padStart(2,"0")}:${String(ch.solarM).padStart(2,"0")})로 보정해 ${BR_KR[ch.hourP.b]}시로 잡았어요.${tz.dst?" 출생일이 서머타임 시행 기간이라 1시간을 빼서 계산했어요.":""}`:"태어난 시간을 몰라 시주를 빼고 세 기둥으로 봤어요.";
 
   $("#result").innerHTML=`
   <section class="r-hero"><div class="wrap">
     <p class="who">${calType==="lunar"?`음력 ${lunarStr} (양력 ${solarDate.y}.${solarDate.m}.${solarDate.d})`:`양력 ${solarDate.y}.${solarDate.m}.${solarDate.d}`}${ch.hourP?` ${String(data.hh).padStart(2,"0")}:${String(data.mi).padStart(2,"0")}`:""} · ${gender==="M"?"남성":"여성"} · ${ANIMALS[ch.yearP.b]}띠</p>
     <h2 class="big">${nm}은 ${gzKr(ch.dayP)}(${gzName(ch.dayP)}) 일주,<br>${dm[0]}의 사주예요</h2>
+    <div class="chips">${chips.map(c=>`<span class="chip">#${c}</span>`).join("")}</div>
     <div class="pillars">${pillarsHTML}</div>
     <p class="note">테두리 친 글자가 ‘나’를 뜻하는 일간이에요. 글자 아래 작은 글씨는 나와의 관계(십신)예요. ${hourNote}</p>
   </div></section>
@@ -239,21 +251,21 @@ export function render(data){
     <h2>한눈에 보는 월별 운</h2>
     <p class="sec-desc">숫자는 별점(1~5)이에요. 색이 진할수록 좋은 달이에요. 흐린 칸은 지난 3개월, 테두리 친 칸이 이번 달이에요. 표는 옆으로 밀어서 볼 수 있어요.</p>
     <div class="heat-scroll"><table class="heat" style="min-width:${82+heatEvals.length*54}px">${heat}</table></div>
-    <div class="heat-legend">낮음 <i class="h1"></i><i class="h2"></i><i class="h3"></i><i class="h4"></i><i class="h5"></i> 높음</div>
+    <div class="heat-legend">아쉬운 달 <i class="h1"></i><i class="h2"></i><i class="h3"></i><i class="h4"></i><i class="h5"></i> 좋은 달</div>
   </div></section>
 
   <section><div class="wrap">
     <h2>월별 흐름</h2>
-    <p class="sec-desc">사주의 한 달은 양력 달력이 아니라 절기 기준이라 매달 4~8일경에 바뀌어요. 날짜는 해당 월운의 기간이에요.</p>
+    <p class="sec-desc">사주의 한 달은 양력 달력이 아니라 절기 기준이라 매달 4~8일경에 바뀌어요. 날짜는 해당 월운의 기간이에요. 달을 누르면 풀이가 펼쳐져요.</p>
     ${yearsHTML}
   </div></section>
 
   <section><div class="wrap">
     <h2>종합 정리</h2>
     <div class="sum-grid">
-      <div class="sum-item"><h3>💕 연애</h3><p>가장 기대되는 달은 ${listMonths(top("l",true))}이에요.</p></div>
-      <div class="sum-item"><h3>💼 일 · 재물</h3><p>가장 기대되는 달은 ${listMonths(top("w",true))}이에요.</p></div>
-      <div class="sum-item"><h3>🩺 건강</h3><p>컨디션 관리가 필요한 달은 ${listMonths(top("h",false))}이에요. 평소엔 ${an.missing.length?an.missing.map(e=>ORGAN[e]).join(", ")+" 쪽을 챙기세요.":ORGAN[STEM_EL[ds]]+" 쪽을 챙기세요."}</p></div>
+      <div class="sum-item"><h3>연애</h3><p>가장 기대되는 달은 ${listMonths(top("l",true))}이에요.</p></div>
+      <div class="sum-item"><h3>일 · 재물</h3><p>가장 기대되는 달은 ${listMonths(top("w",true))}이에요.</p></div>
+      <div class="sum-item"><h3>건강</h3><p>컨디션 관리가 필요한 달은 ${listMonths(top("h",false))}이에요. 평소엔 ${an.missing.length?an.missing.map(e=>ORGAN[e]).join(", ")+" 쪽을 챙기세요.":ORGAN[STEM_EL[ds]]+" 쪽을 챙기세요."}</p></div>
     </div>
   </div></section>
 

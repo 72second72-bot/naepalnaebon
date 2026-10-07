@@ -27,7 +27,7 @@ export function personFormHTML(px,{consent=false}={}){
         <label class="check" data-f="leapWrap" hidden style="margin-top:0"><input type="checkbox" data-f="leap"> 윤달이에요</label>
       </div>
       <div class="row3">
-        <input type="number" data-f="y" placeholder="년 (예: 1996)" inputmode="numeric" aria-label="태어난 해">
+        <input type="number" data-f="y" placeholder="년 (19960726도 돼요)" inputmode="numeric" aria-label="태어난 해">
         <input type="number" data-f="m" placeholder="월" inputmode="numeric" aria-label="태어난 월">
         <input type="number" data-f="d" placeholder="일" inputmode="numeric" aria-label="태어난 일">
       </div></div>
@@ -48,6 +48,10 @@ export function initPerson(root,onEnter){
   hs.innerHTML=Array.from({length:24},(_,i)=>`<option value="${i}">${String(i).padStart(2,"0")}시</option>`).join("");
   ms.innerHTML=Array.from({length:12},(_,i)=>`<option value="${i*5}">${String(i*5).padStart(2,"0")}분</option>`).join("");
   hs.value="12";
+  F(root,"y").addEventListener("input",()=>{ // 8자리(19960726)를 넣으면 년·월·일로 나눠 채움
+    const v=F(root,"y").value.replace(/\D/g,"");
+    if(v.length===8){ F(root,"y").value=v.slice(0,4); F(root,"m").value=String(+v.slice(4,6)); F(root,"d").value=String(+v.slice(6,8)); }
+  });
   F(root,"unk").onchange=()=>{hs.disabled=ms.disabled=F(root,"unk").checked;};
   root.querySelectorAll('input[name$="cal"]').forEach(r=>r.onchange=()=>{F(root,"leapWrap").hidden=radio(root,"cal").value!=="lunar";});
   if(onEnter) root.querySelectorAll("input").forEach(i=>i.addEventListener("keydown",e=>{if(e.key==="Enter")onEnter();}));

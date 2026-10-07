@@ -21,11 +21,6 @@ else document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light
 <div class="wrap" style="padding-top:20px">
   <div class="topbar">
     <nav class="nav" aria-label="메뉴"><a href="./"><span class="nav-ic" aria-hidden="true">🔮</span>사주 보기</a><a href="gunghap.html"><span class="nav-ic" aria-hidden="true">💞</span>궁합 보기</a></nav>
-    <div class="seg theme-seg" role="radiogroup" aria-label="화면 테마">
-      <label><input type="radio" name="theme" value="light"><span>밝게</span></label>
-      <label><input type="radio" name="theme" value="dark"><span>어둡게</span></label>
-      <label><input type="radio" name="theme" value="system"><span>시스템</span></label>
-    </div>
   </div>
 </div>
 <main class="doc"><div class="wrap">
@@ -84,6 +79,7 @@ else document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light
   <p>이 방침이 바뀌면 시행일과 함께 이 페이지에 알려 드릴게요.</p>
 
   <p class="foot-links"><a href="./">사주 보기</a> · <a href="gunghap.html">궁합 보기</a> · <a href="guide.html">이용 안내</a> · <a href="privacy.html"><b>개인정보처리방침</b></a></p>
+  <div class="foot-theme"><span class="small">화면</span><div class="seg theme-seg" role="radiogroup" aria-label="화면 테마"><label><input type="radio" name="theme" value="light"><span>밝게</span></label><label><input type="radio" name="theme" value="dark"><span>어둡게</span></label><label><input type="radio" name="theme" value="system"><span>시스템</span></label></div></div>
 </div></main>
 <script type="module">import {initTheme} from "./js/theme.js"; import {trackVisit} from "./js/stats.js"; initTheme(); trackVisit("privacy");</script>
 </body>

@@ -2,15 +2,15 @@
 const inKakao=/KAKAOTALK/i.test(navigator.userAgent);
 
 // 화면에 넣을 공유 카드
-export function shareCardHTML(id,note){
+export function shareCardHTML(id,note,{mini=false}={}){
+  const btns=`<button class="sbtn" data-act="copy">링크 복사</button>
+      ${navigator.share?`<button class="sbtn" data-act="share">공유하기</button>`:""}
+      <button class="sbtn" data-act="image">이미지로 저장</button>
+      <button class="sbtn" data-act="pdf">PDF로 저장</button>`;
+  if(mini) return `<div class="share-mini" id="${id}"><span class="share-mini-t">공유</span>${btns}<p class="share-msg small" role="status"></p></div>`;
   return `<div class="share-card" id="${id}">
     <div class="share-head"><b>결과 공유하기</b><span class="small">${note}</span></div>
-    <div class="share-btns">
-      <button class="sbtn" data-act="copy"><span class="si">🔗</span>링크 복사</button>
-      ${navigator.share?`<button class="sbtn" data-act="share"><span class="si">📤</span>공유하기</button>`:""}
-      <button class="sbtn" data-act="image"><span class="si">🖼️</span>이미지로 저장</button>
-      <button class="sbtn" data-act="pdf"><span class="si">📄</span>PDF로 저장</button>
-    </div>
+    <div class="share-btns">${btns}</div>
     <p class="share-msg small" role="status"></p>
   </div>`;
 }

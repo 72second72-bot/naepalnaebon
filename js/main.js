@@ -36,7 +36,7 @@ function decorate(f){
   const url=location.origin+location.pathname+"#"+encodeShare({s:f.raw});
   const title=`${f.name?f.name+"님의 ":""}사주 풀이`;
   const note=`링크에는 입력한 ${f.name?"이름과 ":""}생년월일이 담겨요.`;
-  hero.querySelector(".wrap").insertAdjacentHTML("beforeend",shareCardHTML("shareTop",note));
+  hero.querySelector(".wrap").insertAdjacentHTML("beforeend",shareCardHTML("shareTop",note,{mini:true}));
   res.insertAdjacentHTML("beforeend",`<section class="share-end"><div class="wrap">${shareCardHTML("shareEnd",note)}</div></section>`);
   const opts={url,title,imageEl:hero,fileName:"saju_"+(f.name||"result"),onShare:m=>track("share",{page:"index·"+m})};
   wireShareCard($("#shareTop"),opts); wireShareCard($("#shareEnd"),opts);
