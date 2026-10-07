@@ -326,3 +326,26 @@ a{color:var(--accent)}
 .seg span{white-space:nowrap}
 .ad-range{display:inline-flex;flex:none}
 .ad-range label{flex:none}
+/* 실행 버튼(사주 보기·궁합 보기): 크고 또렷하게 */
+#go{font-size:19px;font-weight:800;letter-spacing:-0.01em;padding:17px 40px;border-radius:14px;color:#fff;
+  background:linear-gradient(135deg,#2F4A8A 0%,#5B4FA3 100%);box-shadow:0 6px 18px rgba(47,74,138,.35);transition:transform .15s,box-shadow .15s}
+#go:hover{transform:translateY(-1px);box-shadow:0 10px 24px rgba(47,74,138,.42)}
+#go:active{transform:translateY(1px)}
+#go:disabled{opacity:.7;transform:none}
+#go::after{content:" →";font-weight:800}
+@media (max-width:600px){#go{width:100%;padding:18px 20px}}
+/* 위쪽 메뉴(사주 보기·궁합 보기): 크고 또렷한 버튼 모양 */
+.nav{gap:8px}
+.nav a{font-size:16.5px;font-weight:800;color:var(--ink);padding:9px 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg)}
+.nav a:hover{border-color:var(--accent);color:var(--accent)}
+.nav a[aria-current=page]{color:#fff;background:linear-gradient(135deg,#2F4A8A 0%,#5B4FA3 100%);border-color:transparent;box-shadow:0 4px 12px rgba(47,74,138,.3)}
+@media (max-width:420px){.nav a{font-size:15px;padding:8px 13px}}
+.actions{flex-direction:column;align-items:stretch}
+#go{width:100%;font-size:20px;padding:19px 24px}
+/* 버튼 색: 빨간 계열 */
+#go,.nav a[aria-current=page]{background:linear-gradient(135deg,#E5484D 0%,#C2185B 100%)}
+#go{box-shadow:0 6px 18px rgba(214,48,72,.35)}
+#go:hover{box-shadow:0 10px 24px rgba(214,48,72,.45)}
+.nav a[aria-current=page]{box-shadow:0 4px 12px rgba(214,48,72,.3)}
+.nav a:hover{border-color:#D6304B;color:#D6304B}
+.nav a[aria-current=page]:hover{color:#fff}
