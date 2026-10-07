@@ -1,0 +1,250 @@
+import {J, $, esc, fmtMD} from "./util.js";
+import {STEMS, STEM_KR, STEM_EL, BR_EL, ANIMALS, ELS, EL_HANJA, gzName, gzKr, tenGod, godOfBranch, GOD_GROUP, CHUNG, isHap, isWonjin, STEM_HAP, BRANCHES, BR_KR} from "./engine.js";
+import {EL_LUCK, EL_AVOID, GROUP_GOOD, GROUP_BAD, GROUP_PEOPLE, STAGE, DM, ORGAN, EL_MEAN, GROUP_TEXT, GROUP_ZERO, GOD} from "./texts.js";
+import {lifeElements, evalDaeun, evalMonth} from "./interpret.js";
+
+export function lifeHTML(ch,an,gender,nm){
+  const le=lifeElements(ch,an);
+  const goodG=[...new Set(le.good.map(le.grp))], badG=[...new Set(le.bad.map(le.grp))];
+  const myGroups=an.groups;
+  const extraGood=[];
+  if(myGroups.식상>0&&myGroups.재성>0) extraGood.push("재능과 기술이 그대로 돈이 되는 일");
+  if(myGroups.관성>0&&myGroups.인성>0) extraGood.push("조직에서 인정받고 그 경험이 자격과 실력으로 쌓이는 일");
+  const goodList=[...goodG.map(g=>GROUP_GOOD[g]),...extraGood];
+  const badList=badG.map(g=>GROUP_BAD[g]);
+  if(CHUNG(ch.monthP.b,ch.dayP.b)) badList.push("일터와 집이 자주 바뀌어 기반이 흔들리는 일");
+  const peopleGood=goodG.map(g=>{
+    let s=GROUP_PEOPLE[g];
+    if(g==="재성"&&gender==="M") s+=", 그리고 연인";
+    if(g==="관성"&&gender==="F") s+=", 그리고 연인";
+    return s;
+  });
+  const peopleBad=badG.map(g=>GROUP_PEOPLE[g]);
+  const li=arr=>arr.map(x=>`<li>${x}</li>`).join("");
+  const good=le.good, bad=le.bad;
+  const goodLuck=good.map(e=>EL_LUCK[e]), badAv=bad.map(e=>EL_AVOID[e]);
+  return `
+  <section class="life"><div class="wrap">
+    <h2>평생 지니고 갈 운의 열쇠</h2>
+    <p class="sec-desc">${nm}에게 힘이 되는 기운은 <b>${good.map(e=>`${e}(${EL_HANJA[e]})`).join("·")}</b>, 과하면 짐이 되는 기운은 ${bad.length?`<b>${bad.map(e=>`${e}(${EL_HANJA[e]})`).join("·")}</b>${J(bad[bad.length-1],"이에요","예요")}`:"뚜렷하지 않아요"}. 아래 내용은 모두 이 균형에서 나왔어요.</p>
+    <div class="lg">
+      <div class="lbox good">
+        <h3>평생 좋은 일</h3>
+        <ul>${li(goodList)}</ul>
+      </div>
+      <div class="lbox bad">
+        <h3>평생 조심할 일</h3>
+        <ul>${li(badList.length?badList:["크게 치우친 기운이 없어, 무리하지 않는 것만 지키면 돼요"])}</ul>
+      </div>
+    </div>
+    <div class="lg">
+      <div class="lbox good">
+        <h3>가까이하고 자주 하면 좋은 것</h3>
+        <dl class="kv">
+          <dt>일·활동</dt><dd>${goodLuck.map(x=>x.acts).join(", ")}</dd>
+          <dt>물건</dt><dd>${goodLuck.map(x=>x.things).join(", ")}</dd>
+          <dt>사람</dt><dd>${[...peopleGood,...goodLuck.map(x=>x.people)].join(", ")}</dd>
+          <dt>행운 색·방향·숫자</dt><dd>${goodLuck.map(x=>`${x.color} / ${x.dir} / ${x.num}`).join(" · ")}</dd>
+        </dl>
+      </div>
+      <div class="lbox bad">
+        <h3>멀리하면 좋은 것</h3>
+        <dl class="kv">
+          <dt>일·활동</dt><dd>${badAv.length?badAv.map(x=>x.acts).join(", "):"특별히 피할 것은 없어요"}</dd>
+          <dt>물건</dt><dd>${badAv.length?badAv.map(x=>x.things).join(", "):"—"}</dd>
+          <dt>사람</dt><dd>${badAv.length?[...badAv.map(x=>x.people)].join(", ")+(peopleBad.length?`. 또 ${peopleBad.join(", ")}${J(peopleBad[peopleBad.length-1],"과는","와는")} 일이나 돈이 얽히지 않게 선을 지키는 게 좋아요`:""):"—"}</dd>
+        </dl>
+      </div>
+    </div>
+  </div></section>`;
+}
+export function daeunLifeHTML(ch,an,gender,birthY,cur){
+  const le=lifeElements(ch,an);
+  const ev=ch.daeun.map(d=>({d,e:evalDaeun(ch,an,le,d,gender)}));
+  const primeIdx=ev.map((x,i)=>({i,raw:x.e.raw,age:x.d.age})).filter(x=>x.age>=14&&x.age<=74&&x.raw>=3.5)
+    .sort((a,b)=>b.raw-a.raw||a.age-b.age).slice(0,2).map(x=>x.i);
+  const ds=ch.dayP.s;
+  const chart=ev.map(({d,e},i)=>`
+    <div class="du${i===cur?" cur":""}">
+      <div class="age">${d.age}세~</div>
+      ${glyphBox(d.p.s,true,"sm")}${glyphBox(d.p.b,false,"sm")}
+      <div class="dubar"><i style="height:${e.score*20}%"></i></div>
+      <div class="god-l">${e.score}점</div>
+    </div>`).join("");
+  const firstAge=ch.daeun[0].age;
+  const pre=`<li class="dl-item"><div class="dl-head"><b>0~${firstAge-1}세</b><span class="small">${birthY}~${birthY+firstAge-1}년 · 태어난 달의 기운</span></div><p>첫 대운이 오기 전에는 태어난 달(${gzKr(ch.monthP)})의 기운 안에서 자라요. 부모와 환경의 영향을 가장 크게 받는 시기예요.</p></li>`;
+  const items=ev.map(({d,e},i)=>{
+    const tags=[];
+    if(i===cur) tags.push(`<span class="badge now">지금</span>`);
+    if(primeIdx.includes(i)) tags.push(`<span class="badge work">전성기</span>`);
+    if(e.score<=2) tags.push(`<span class="badge care">내실을 다질 때</span>`);
+    return `<li class="dl-item${i===cur?" cur":""}">
+      <div class="dl-head"><b>${d.age}~${d.age+9}세 · ${gzKr(d.p)} 대운</b><span class="small">${birthY+d.age}~${birthY+d.age+9}년 · ${STAGE(d.age)}</span>${tags.join("")}</div>
+      <div class="scores"><span>흐름 ${dots(e.score)}</span></div>
+      <p>${e.text}</p></li>`;
+  }).join("");
+  return `
+  <section><div class="wrap">
+    <h2>일평생 대운 흐름</h2>
+    <p class="sec-desc">대운은 10년마다 바뀌는 인생의 계절이에요. ${ch.forward?"순행":"역행"} 대운으로 ${firstAge}세부터 시작하고, 막대가 높을수록 순탄한 시기예요.</p>
+    <div class="du-scroll"><div class="du-row">${chart}</div></div>
+    <ol class="dlist">${pre}${items}</ol>
+  </div></section>`;
+}
+// ===== 렌더 =====
+export function glyphBox(i,isStem,cls=""){
+  const el=isStem?STEM_EL[i]:BR_EL[i], h=isStem?STEMS[i]:BRANCHES[i], k=isStem?STEM_KR[i]:BR_KR[i];
+  return `<div class="glyph el-${el} ${cls}"><span class="h hanja">${h}</span><span class="k">${k} · ${el}</span></div>`;
+}
+export const dots=n=>`<span class="dots" aria-label="${n}점">${[1,2,3,4,5].map(i=>`<i class="${i<=n?"on":""}"></i>`).join("")}</span>`;
+
+export function render(data){
+  const {name,gender,ch,an,months,solarDate,calType,lunarStr}=data;
+  const ds=ch.dayP.s;
+  const nm=name?esc(name)+"님":"당신";
+  const cols=[["시주",ch.hourP],["일주 (나)",ch.dayP],["월주",ch.monthP],["년주",ch.yearP]];
+  const pillarsHTML=cols.map(([cap,p],i)=>`
+    <div class="pillar${i===1?" me":""}">
+      <div class="cap">${cap}</div>
+      ${p?glyphBox(p.s,true,i===1?"meglyph":"")+`<div class="god-l">${i===1?"일간 (나)":tenGod(ds,p.s)}</div>`+glyphBox(p.b,false)+`<div class="god-l">${godOfBranch(ds,p.b)}</div>`
+         :`<div class="glyph empty"><span class="k">시간 모름</span></div><div class="god-l">&nbsp;</div><div class="glyph empty"><span class="k">시간 모름</span></div>`}
+    </div>`).join("");
+  const maxC=Math.max(1,...ELS.map(e=>an.count[e]));
+  const barsHTML=ELS.map(e=>`
+    <div class="bar"><span class="bl">${e} <span class="hanja">${EL_HANJA[e]}</span></span>
+    <span class="bt"><i class="el-${e}" style="width:${an.count[e]/maxC*100}%"></i></span><b>${an.count[e]}</b></div>`).join("");
+  // 성향
+  const dm=DM[ds];
+  const topGroup=Object.entries(an.groups).sort((a,b)=>b[1]-a[1])[0][0];
+  const zeroGroups=Object.entries(an.groups).filter(([,v])=>v===0).map(([k])=>k);
+  const strengthText={
+    신강:"나를 돕는 기운이 강한 ‘신강’ 사주예요. 에너지가 넘치고 주관이 뚜렷해서, 그 힘을 밖으로 쓰는 일(표현, 재물, 책임)을 맡을 때 운이 살아나요.",
+    신약:"나를 돕는 기운이 약한 ‘신약’ 사주예요. 혼자 다 짊어지기보다 배움과 사람의 도움을 활용할 때 운이 크게 열려요.",
+    중화:"나를 돕는 기운과 내가 쓰는 기운이 비슷한 ‘중화’에 가까운 사주예요. 균형이 잡혀 있어 상황에 맞게 유연하게 대처하는 힘이 있어요."
+  }[an.strength];
+  let elText=an.missing.length?`사주에 ${an.missing.join("·")} 기운이 없어요. ${an.missing.map(e=>`${e}${J(e,"은","는")} ${EL_MEAN[e]}${J(EL_MEAN[e],"을","를")} 뜻하는데`).join(", ")}, 이 기운이 들어오는 시기에 부족한 부분이 채워져요.`:`다섯 가지 기운이 모두 있는 사주예요.`;
+  if(an.excess.length) elText+=` ${an.excess.join("·")} 기운이 많은 편이라 ${an.excess.map(e=>EL_MEAN[e]).join(", ")}의 성향이 강하게 드러나요.`;
+  // 연애
+  const loverGroup=gender==="M"?"재성":"관성";
+  const loverCnt=an.groups[loverGroup];
+  const dayBGod=godOfBranch(ds,ch.dayP.b);
+  const stemHapLover=[ch.yearP,ch.monthP,ch.hourP].filter(Boolean).some(p=>STEM_HAP(ds,p.s)&&GOD_GROUP[tenGod(ds,p.s)]===loverGroup);
+  let loveText=`${gender==="M"?"남자 사주에서 연인·배우자를 뜻하는 별은 재성(정재·편재)":"여자 사주에서 연인·배우자를 뜻하는 별은 관성(정관·편관)"}이에요. `;
+  loveText+= loverCnt===0?`원국에는 이 별이 없어서, 연애를 서두르기보다 운에서 이 기운이 들어오는 시기에 인연이 자연스럽게 닿는 편이에요. `
+    : loverCnt>=3?`원국에 이 별이 많아 이성 인연이 많고 연애에 관심이 큰 편이에요. 그만큼 선택이 중요해요. `
+    : `원국에 이 별이 ${loverCnt}개 있어 인연이 꾸준히 이어지는 편이에요. `;
+  if(stemHapLover) loveText+=`특히 이 별이 나(일간)와 합을 이루고 있어, 한번 마음을 주면 진지하고 오래 가는 관계를 원하는 타입이에요. `;
+  loveText+=`배우자 자리(태어난 날의 아래 글자)에는 ${dayBGod}${J(dayBGod,"이","가")} 있어요. ${GOD[dayBGod].love}`;
+  // 대운
+  const nowAge=new Date().getFullYear()-solarDate.y; // 대략적 만 나이
+  const cur=ch.daeun.findIndex((d,i)=>nowAge>=d.age && (i===ch.daeun.length-1||nowAge<ch.daeun[i+1].age));
+  const daeunHTML=ch.daeun.map((d,i)=>`
+    <div class="du${i===cur?" cur":""}">
+      <div class="age">${d.age}세~</div>
+      ${glyphBox(d.p.s,true,"sm")}${glyphBox(d.p.b,false,"sm")}
+      <div class="god-l">${tenGod(ds,d.p.s)}<br>${godOfBranch(ds,d.p.b)}</div>
+    </div>`).join("");
+  let duText="";
+  if(cur>=0){
+    const d=ch.daeun[cur], sg=tenGod(ds,d.p.s), bg=godOfBranch(ds,d.p.b);
+    duText=`지금은 <b>${gzKr(d.p)}(${gzName(d.p)}) 대운</b>(${d.age}~${d.age+9}세)이에요. 위 글자 ${STEM_KR[d.p.s]}은 ${sg}, 아래 글자 ${BR_KR[d.p.b]}은 ${bg}에 해당해서, ${GOD[sg].gist} 10년이에요. ${GOD[bg].work}`;
+  } else if(ch.daeun.length && nowAge<ch.daeun[0].age) duText=`첫 대운은 ${ch.daeun[0].age}세에 시작해요.`;
+  // 월운
+  const evals=months.map(mo=>({mo,ev:evalMonth(ch,an,mo,gender)}));
+  const maxBy=k=>Math.max(...evals.map(x=>x.ev[k])), minBy=k=>Math.min(...evals.map(x=>x.ev[k]));
+  const bestL=maxBy("l"), bestW=maxBy("w"), worstH=minBy("h");
+  const label=mo=>`${mo.calYear!==mo.sajuYear&&mo.calMonth===1?"":""}${String(mo.calYear).slice(2)}.${mo.calMonth}월`;
+  let heat=`<tr><th></th>${evals.map(({mo})=>`<th>${label(mo)}<br><span class="hanja">${gzName(mo.p)}</span></th>`).join("")}</tr>`;
+  [["연애","l"],["일·재물","w"],["건강","h"]].forEach(([n,k])=>{
+    heat+=`<tr><th class="row">${n}</th>${evals.map(({mo,ev})=>`<td class="h${ev[k]}" title="${label(mo)} ${n} ${ev[k]}점">${ev[k]}</td>`).join("")}</tr>`;
+  });
+  const byYear={};
+  evals.forEach(x=>{(byYear[x.mo.sajuYear]=byYear[x.mo.sajuYear]||[]).push(x);});
+  const yearsHTML=Object.keys(byYear).sort().map(y=>{
+    const yp=byYear[y][0].mo.yearP;
+    const ysg=tenGod(ds,yp.s), ybg=godOfBranch(ds,yp.b);
+    let ytext=`${STEM_KR[yp.s]}(${ysg})${J(STEM_KR[yp.s],"과","와")} ${BR_KR[yp.b]}(${ybg})의 해로, ${GOD[ysg].gist} 한 해예요. ${GOD[ybg].work}`;
+    if(CHUNG(yp.b,ch.dayP.b)) ytext+=` 한 해의 글자가 태어난 날과 충돌해 생활과 관계에 변화가 생기기 쉬운 해예요. 다만 충은 고인 것을 깨고 움직이게 하는 힘이기도 해요.`;
+    else if(isHap(yp.b,ch.dayP.b)) ytext+=` 태어난 날과 합을 이뤄 안정과 결실이 따르는 해예요.`;
+    else if(isWonjin(yp.b,ch.dayP.b)) ytext+=` 태어난 날과 원진이라 가까운 사람과 사소한 서운함이 생기기 쉬워요.`;
+    const cards=byYear[y].map(({mo,ev})=>{
+      const tags=[];
+      if(ev.l===bestL&&bestL>=4) tags.push(`<span class="badge love">연애운 좋은 달</span>`);
+      if(ev.w===bestW&&bestW>=4) tags.push(`<span class="badge work">일·재물운 좋은 달</span>`);
+      if(ev.h===worstH&&worstH<=2) tags.push(`<span class="badge care">컨디션 주의</span>`);
+      const noteText=ev.notes.map(n=>n.t).join(" ");
+      return `<li class="month">
+        <div class="mpill">${glyphBox(mo.p.s,true,"xs")}${glyphBox(mo.p.b,false,"xs")}</div>
+        <div class="mbody">
+          <h4>${mo.calYear}년 ${mo.calMonth}월 · ${gzKr(mo.p)}월<span class="period">${fmtMD(mo.start)}~${fmtMD(mo.end)}</span></h4>
+          ${tags.length?`<div class="tags">${tags.join("")}</div>`:""}
+          <div class="scores"><span>연애 ${dots(ev.l)}</span><span>일·재물 ${dots(ev.w)}</span><span>건강 ${dots(ev.h)}</span></div>
+          <p>${ev.intro} ${ev.workText} ${ev.loveText} ${noteText} ${ev.hText}</p>
+        </div></li>`;
+    }).join("");
+    return `<div class="year">
+      <div class="year-head"><h3>${y}년 · ${gzKr(yp)}년</h3><span class="hanja">${gzName(yp)}</span></div>
+      <p class="year-sum">${ytext}</p>
+      <ol class="months">${cards}</ol></div>`;
+  }).join("");
+  const listMonths=(arr)=>arr.map(({mo})=>`${String(mo.calYear).slice(2)}년 ${mo.calMonth}월`).join(", ");
+  const top=(k,desc)=>evals.slice().sort((a,b)=>desc?b.ev[k]-a.ev[k]:a.ev[k]-b.ev[k]).slice(0,3);
+  const tz=ch.moments;
+  const hourNote=ch.hourP?`입력한 시각을 출생지 경도 기준 진태양시(${String(ch.solarH).padStart(2,"0")}:${String(ch.solarM).padStart(2,"0")})로 보정해 ${BR_KR[ch.hourP.b]}시로 잡았어요.${tz.dst?" 출생일이 서머타임 시행 기간이라 1시간을 빼서 계산했어요.":""}`:"태어난 시간을 몰라 시주를 빼고 세 기둥으로 봤어요.";
+
+  $("#result").innerHTML=`
+  <section class="r-hero"><div class="wrap">
+    <p class="who">${calType==="lunar"?`음력 ${lunarStr} (양력 ${solarDate.y}.${solarDate.m}.${solarDate.d})`:`양력 ${solarDate.y}.${solarDate.m}.${solarDate.d}`}${ch.hourP?` ${String(data.hh).padStart(2,"0")}:${String(data.mi).padStart(2,"0")}`:""} · ${gender==="M"?"남성":"여성"} · ${ANIMALS[ch.yearP.b]}띠</p>
+    <h2 class="big">${nm}은 ${gzKr(ch.dayP)}(${gzName(ch.dayP)}) 일주,<br>${dm[0]}의 사주예요</h2>
+    <div class="pillars">${pillarsHTML}</div>
+    <p class="note">테두리 친 글자가 ‘나’를 뜻하는 일간이에요. 글자 아래 작은 글씨는 나와의 관계(십신)예요. ${hourNote}</p>
+  </div></section>
+
+  ${lifeHTML(ch,an,gender,nm)}
+
+  <section><div class="wrap">
+    <h2>타고난 성향</h2>
+    <div class="two">
+      <div>
+        <p>${dm[1]}</p>
+        <p>${strengthText}</p>
+        <p>사주에서 가장 많은 기운은 <b>${topGroup}</b>이에요. ${GROUP_TEXT[topGroup]} ${zeroGroups.length?zeroGroups.map(g=>GROUP_ZERO[g]).join(" "):""}</p>
+      </div>
+      <div>
+        <div class="bars">${barsHTML}</div>
+        <p class="small">${elText}</p>
+      </div>
+    </div>
+  </div></section>
+
+  <section><div class="wrap">
+    <h2>연애 성향</h2>
+    <p>${loveText}</p>
+  </div></section>
+
+  ${daeunLifeHTML(ch,an,gender,solarDate.y,cur)}
+
+  <section><div class="wrap">
+    <h2>한눈에 보는 월별 운</h2>
+    <p class="sec-desc">숫자는 별점(1~5)이에요. 색이 진할수록 좋은 달이에요. 표는 옆으로 밀어서 볼 수 있어요.</p>
+    <div class="heat-scroll"><table class="heat">${heat}</table></div>
+    <div class="heat-legend">낮음 <i class="h1"></i><i class="h2"></i><i class="h3"></i><i class="h4"></i><i class="h5"></i> 높음</div>
+  </div></section>
+
+  <section><div class="wrap">
+    <h2>월별 흐름</h2>
+    <p class="sec-desc">사주의 한 달은 양력 달력이 아니라 절기 기준이라 매달 4~8일경에 바뀌어요. 날짜는 해당 월운의 기간이에요.</p>
+    ${yearsHTML}
+  </div></section>
+
+  <section><div class="wrap">
+    <h2>종합 정리</h2>
+    <div class="sum-grid">
+      <div class="sum-item"><h3>💕 연애</h3><p>가장 기대되는 달은 ${listMonths(top("l",true))}이에요.</p></div>
+      <div class="sum-item"><h3>💼 일 · 재물</h3><p>가장 기대되는 달은 ${listMonths(top("w",true))}이에요.</p></div>
+      <div class="sum-item"><h3>🩺 건강</h3><p>컨디션 관리가 필요한 달은 ${listMonths(top("h",false))}이에요. 평소엔 ${an.missing.length?an.missing.map(e=>ORGAN[e]).join(", ")+" 쪽을 챙기세요.":ORGAN[STEM_EL[ds]]+" 쪽을 챙기세요."}</p></div>
+    </div>
+  </div></section>`;
+  $("#result").hidden=false;
+  $("#result").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
+}

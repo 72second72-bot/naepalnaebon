@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>사주 엔진 테스트</title>
+<style>
+body{font-family:sans-serif;padding:24px;background:#fff;color:#1C2438}
+.ok{color:#2E8B6E}.fail{color:#D2453B;font-weight:700}
+</style>
+</head>
+<body>
+<h1>사주 엔진 테스트</h1>
+<ul id="out"></ul>
+<p id="sum"></p>
+<script type="module">
+import {computeChart, gzName, lunarToSolar} from "../js/engine.js";
+
+const SEOUL = 126.98;
+const cases = [
+  {name:"1996-07-26 11:00 남 서울", inp:{y:1996,m:7,d:26,hh:11,mi:0,lon:SEOUL,gender:"M"},
+   want:{year:"丙子",month:"乙未",day:"甲子",hour:"己巳",startAge:4,forward:true}},
+  {name:"2000-01-01 (시간 모름)", inp:{y:2000,m:1,d:1,hh:12,mi:0,unknownTime:true,lon:SEOUL,gender:"M"},
+   want:{year:"己卯",month:"丙子",day:"戊午"}},
+  {name:"1988-02-04 10:00 (입춘 전)", inp:{y:1988,m:2,d:4,hh:10,mi:0,lon:SEOUL,gender:"F"},
+   want:{year:"丁卯",month:"癸丑",day:"己丑"}},
+];
+
+const out = document.getElementById("out");
+let pass = 0, total = 0;
+const check = (label, got, want) => {
+  total++;
+  const ok = got === want;
+  if (ok) pass++;
+  out.insertAdjacentHTML("beforeend", `<li class="${ok ? "ok" : "fail"}">${ok ? "통과" : "실패"} · ${label}: ${got}${ok ? "" : ` (기대값 ${want})`}</li>`);
+};
+
+for (const c of cases) {
+  const ch = computeChart({unknownTime:false, useDst:null, ...c.inp});
+  check(`${c.name} 년주`, gzName(ch.yearP), c.want.year);
+  check(`${c.name} 월주`, gzName(ch.monthP), c.want.month);
+  check(`${c.name} 일주`, gzName(ch.dayP), c.want.day);
+  if (c.want.hour) check(`${c.name} 시주`, gzName(ch.hourP), c.want.hour);
+  if (c.want.startAge) check(`${c.name} 대운수`, ch.startAge, c.want.startAge);
+  if (c.want.forward !== undefined) check(`${c.name} 순행`, ch.forward, c.want.forward);
+}
+
+// 음력 변환: 음력 2000-01-01 = 양력 2000-02-05
+const s = lunarToSolar(2000, 1, 1, false);
+check("음력 2000.1.1 → 양력", s ? `${s.y}-${s.m}-${s.d}` : "변환 실패", "2000-2-5");
+
+document.getElementById("sum").textContent = `${pass} / ${total} 통과`;
+document.title = `${pass === total ? "PASS" : "FAIL"} ${pass}/${total}`;
+</script>
+</body>
+</html>
