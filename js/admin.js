@@ -6,7 +6,7 @@ import {rpc, statsOn} from "./stats.js";
 initTheme();
 const fmt=n=>Number(n||0).toLocaleString("ko-KR");
 const pct=(n,t)=>t?Math.round(n/t*100):0;
-let pw="", stats=null, page=0;
+let pw="", stats=null, page=0, tpage=0, query="", kindSel="runs", curTab="sum";
 const PAGE_SIZE=50;
 try{ pw=sessionStorage.getItem("adminPw")||""; }catch(e){}
 
@@ -36,7 +36,7 @@ async function load(){
   try{ sessionStorage.setItem("adminPw",pw); }catch(e){}
   $("#login").hidden=true; $("#dash").hidden=false;
   render(stats);
-  page=0; loadRecords();
+  page=0; loadRecords(); loadTrash();
 }
 
 // ---------- 그리는 부품 ----------
@@ -106,7 +106,8 @@ function render(s){
   const p=s.period||{}, t=s.today||{};
   const runs=(p.saju||0)+(p.gunghap||0);
   const from=s.from?String(s.from).slice(0,10):"";
-  $("#out").innerHTML=`
+  const panel=(id,html)=>`<section class="ad-panel" data-panel="${id}"${id===curTab?"":" hidden"}>${html}</section>`;
+  $("#out").innerHTML=panel("sum",`
     <p class="small ad-range-note">${RANGE_NAME[range()]} (${from} 00시 ~ 지금, 한국 시간)</p>
     <div class="ad-tiles">
       ${tile("방문자 (하루 기준)",p.uniques,range()===1?"":`오늘 ${fmt(t.uniques)}`)}
@@ -118,7 +119,11 @@ function render(s){
     </div>
     <p class="small">저장된 기록 전체: ${fmt(s.all_time?.rows)}건 (방문 ${fmt(s.all_time?.visits)}, 실행 ${fmt(s.all_time?.runs)})${s.all_time?.since?` · 첫 기록 ${kst(s.all_time.since)}`:""}</p>
     <div class="ad-grid2">${trend(s)}</div>
-
+    <h2 class="ad-h2">이용 시간대 · 요일</h2>
+    <div class="ad-grid2">
+      ${columns("시간대별 실행",[...Array(24).keys()].map(h=>({label:h+"시",v:(s.hour||{})[h]||0,tip:`${h}시대 실행`})),{every:3})}
+      ${columns("요일별 실행",[1,2,3,4,5,6,7].map(d=>({label:WEEK[d],v:(s.weekday||{})[d]||0,tip:`${WEEK[d]}요일 실행`})))}
+    </div>`)+panel("traffic",`
     <h2 class="ad-h2">유입 경로</h2>
     <p class="small">하루 첫 방문을 기준으로 셌어요.</p>
     <div class="ad-grid3">
@@ -129,12 +134,6 @@ function render(s){
       ${barList("페이지별 열람",s.pages,PAGE)}
     </div>
 
-    <h2 class="ad-h2">이용 시간대 · 요일</h2>
-    <div class="ad-grid2">
-      ${columns("시간대별 실행",[...Array(24).keys()].map(h=>({label:h+"시",v:(s.hour||{})[h]||0,tip:`${h}시대 실행`})),{every:3})}
-      ${columns("요일별 실행",[1,2,3,4,5,6,7].map(d=>({label:WEEK[d],v:(s.weekday||{})[d]||0,tip:`${WEEK[d]}요일 실행`})))}
-    </div>
-
     <h2 class="ad-h2">기기 · 브라우저</h2>
     <div class="ad-grid3">
       ${barList("기기",s.device,{mobile:"휴대폰",pc:"PC"})}
@@ -143,6 +142,7 @@ function render(s){
       ${barList("화면 너비",s.screen,{"~399":"399px 이하 (작은 폰)","400~767":"400~767px (폰)","768~1279":"768~1279px (태블릿·작은 PC)","1280~":"1280px 이상 (PC)"},["~399","400~767","768~1279","1280~"])}
     </div>
 
+  `)+panel("people",`
     <h2 class="ad-h2">사주를 본 사람들</h2>
     <p class="small">궁합의 두 사람을 모두 포함해 ${fmt(s.people)}명이에요.</p>
     <div class="ad-grid3">
@@ -167,10 +167,18 @@ function render(s){
       ${barList("궁합 점수대",s.score,Object.fromEntries([50,60,70,80,90].map(n=>[String(n),n+"점대"])),["50","60","70","80","90"])}
     </div>
 
+  `)+panel("records",`
     <h2 class="ad-h2">실행 기록</h2>
-    <p class="small">선택한 기간의 사주·궁합 실행을 모두 보여요. 이름 저장에 동의하지 않은 사람은 이름이 가려져 있어요.</p>
-    <div id="records"></div>
-
+    <p class="small">선택한 기간의 사주·궁합 실행이에요. 이름 저장에 동의하지 않은 사람은 이름이 가려져 있어요. 지운 기록은 삭제함으로 가요.</p>
+    <div class="ad-search">
+      <input type="search" id="q" placeholder="이름, 생년월일(1996-07-26), 출생지, 일주(甲子)로 검색" value="${esc(query)}">
+      <select id="kindSel" aria-label="종류"><option value="runs">사주+궁합</option><option value="saju">사주</option><option value="gunghap">궁합</option></select>
+      <button class="btn line" id="doSearch">검색</button>
+    </div>
+    <div id="records"></div>`)+panel("trash",`
+    <h2 class="ad-h2">삭제함</h2>
+    <p class="small">삭제한 기록은 통계에서 빠지고 여기에 모여요. 복구하면 원래대로 돌아가고, 완전 삭제하면 되돌릴 수 없어요.</p>
+    <div id="trashList"></div>`)+panel("backup",`
     <h2 class="ad-h2">백업과 정리</h2>
     <div class="ad-card ad-backup">
       <p>기록은 자동으로 지워지지 않아요. 필요할 때 <b>먼저 백업한 뒤</b> 오래된 기록을 정리하세요. 백업 파일은 엑셀에서 바로 열려요.</p>
@@ -185,7 +193,10 @@ function render(s){
         <button class="btn line danger" id="purge">정리하기</button>
         <span class="small" id="purgeMsg"></span>
       </div>
-    </div>`;
+    </div>`);
+  $("#kindSel").value=kindSel;
+  $("#doSearch").onclick=()=>{query=$("#q").value.trim(); kindSel=$("#kindSel").value; page=0; loadRecords();};
+  $("#q").onkeydown=e=>{ if(e.key==="Enter") $("#doSearch").click(); };
   $("#dlRuns").onclick=()=>backup("runs");
   $("#dlAll").onclick=()=>backup("all");
   $("#purge").onclick=purge;
@@ -196,21 +207,24 @@ async function loadRecords(){
   const box=$("#records"); if(!box||!stats) return;
   box.innerHTML='<p class="small">불러오는 중…</p>';
   let d;
-  try{ d=await call("get_records",{d_from:range()===0?null:String(stats.from).slice(0,10),d_to:null,kinds:"runs",lim:PAGE_SIZE,off:page*PAGE_SIZE}); }
+  try{ d=await call("get_records",{d_from:range()===0?null:String(stats.from).slice(0,10),d_to:null,kinds:kindSel,lim:PAGE_SIZE,off:page*PAGE_SIZE,q:query||null,trash:false}); }
   catch(e){ box.innerHTML=`<p class="err">${esc(e.message)}</p>`; return; }
   const pages=Math.max(1,Math.ceil(d.total/PAGE_SIZE));
   const rows=d.rows.map(r=>{
     const pt=r.partner;
-    return `<tr><td>${kst(r.created_at)}</td><td>${r.kind==="saju"?"사주":"궁합"}${r.score!=null?` ${r.score}점`:""}</td>
+    return `<tr><td><input type="checkbox" class="sel" value="${r.id}" aria-label="선택"></td><td>${kst(r.created_at)}</td><td>${r.kind==="saju"?"사주":"궁합"}${r.score!=null?` ${r.score}점`:""}</td>
       <td>${esc(r.name||"")}${r.consent?"":' <span class="small">(가림)</span>'}</td><td>${g(r.gender)}</td><td>${birth(r)}</td><td>${esc(r.place||"")}</td>
       <td class="hanja">${esc(r.ilju||"")}</td><td>${esc(r.strength||"")}</td>
       <td>${pt?`${esc(pt.name||"")} ${g(pt.gender)} ${birth(pt)} <span class="hanja">${esc(pt.ilju||"")}</span>`:""}</td>
-      <td>${esc(SRC[r.src]||r.src||"")}</td><td>${esc([r.os,r.browser].filter(Boolean).join(" · "))}</td></tr>`;
+      <td>${esc(SRC[r.src]||r.src||"")}</td><td>${esc([r.os,r.browser].filter(Boolean).join(" · "))}</td>
+      <td><button class="mini danger" data-del="${r.id}">삭제</button></td></tr>`;
   }).join("");
   box.innerHTML=`
+    <div class="ad-tools"><label class="small"><input type="checkbox" id="selAll"> 이 쪽 전체 선택</label>
+      <button class="btn line danger" id="delSel">선택한 기록 삭제</button><span class="small" id="recMsg">${query?`“${esc(query)}” 검색 결과 `:""}${fmt(d.total)}건</span></div>
     <div class="ad-table"><table>
-      <thead><tr><th>시각</th><th>종류</th><th>이름</th><th>성별</th><th>생년월일시</th><th>출생지</th><th>일주</th><th>강약</th><th>궁합 상대</th><th>유입</th><th>기기</th></tr></thead>
-      <tbody>${rows||'<tr><td colspan="11" class="small">이 기간에는 기록이 없어요.</td></tr>'}</tbody>
+      <thead><tr><th></th><th>시각</th><th>종류</th><th>이름</th><th>성별</th><th>생년월일시</th><th>출생지</th><th>일주</th><th>강약</th><th>궁합 상대</th><th>유입</th><th>기기</th><th></th></tr></thead>
+      <tbody>${rows||'<tr><td colspan="13" class="small">조건에 맞는 기록이 없어요.</td></tr>'}</tbody>
     </table></div>
     <div class="ad-pager">
       <button class="btn line" id="prev" ${page===0?"disabled":""}>이전</button>
@@ -219,7 +233,75 @@ async function loadRecords(){
     </div>`;
   $("#prev").onclick=()=>{page--; loadRecords();};
   $("#next").onclick=()=>{page++; loadRecords();};
+  wireSelect(box,"#selAll");
+  box.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>trash([+b.dataset.del]));
+  $("#delSel").onclick=()=>{ const ids=selected(box); if(!ids.length){$("#recMsg").textContent="삭제할 기록을 선택하세요."; return;} trash(ids); };
 }
+
+// 체크박스 선택 도우미
+const selected=box=>[...box.querySelectorAll(".sel:checked")].map(c=>+c.value);
+function wireSelect(box,allSel){ const a=box.querySelector(allSel); if(a) a.onchange=()=>box.querySelectorAll(".sel").forEach(c=>c.checked=a.checked); }
+
+async function trash(ids){
+  if(!confirm(`${ids.length}건을 삭제함으로 옮길까요? 삭제함에서 복구할 수 있어요.`)) return;
+  try{ await call("trash_records",{ids}); }catch(e){ alert(e.message); return; }
+  refreshAfterChange();
+}
+async function refreshAfterChange(){ // 통계 숫자도 바뀌므로 다시 불러오기
+  try{ stats=await call("get_stats",{days:range()}); render(stats); }catch(e){}
+  loadRecords(); loadTrash();
+}
+
+// ---------- 삭제함 ----------
+async function loadTrash(){
+  const box=$("#trashList"); if(!box) return;
+  box.innerHTML='<p class="small">불러오는 중…</p>';
+  let d;
+  try{ d=await call("get_records",{d_from:null,d_to:null,kinds:"all",lim:PAGE_SIZE,off:tpage*PAGE_SIZE,q:null,trash:true}); }
+  catch(e){ box.innerHTML=`<p class="err">${esc(e.message)}</p>`; return; }
+  const tabBtn=document.querySelector('[data-tab="trash"]'); if(tabBtn) tabBtn.textContent=`삭제함${d.total?` (${d.total})`:""}`;
+  const pages=Math.max(1,Math.ceil(d.total/PAGE_SIZE));
+  const KIND={saju:"사주",gunghap:"궁합",visit:"방문",share:"공유"};
+  const rows=d.rows.map(r=>`<tr><td><input type="checkbox" class="sel" value="${r.id}" aria-label="선택"></td><td>${kst(r.deleted_at)}</td><td>${kst(r.created_at)}</td>
+    <td>${KIND[r.kind]||r.kind}</td><td>${esc(r.name||"")}</td><td>${birth(r)}</td><td>${esc(r.place||"")}</td>
+    <td class="nowrap"><button class="mini" data-res="${r.id}">복구</button> <button class="mini danger" data-des="${r.id}">완전 삭제</button></td></tr>`).join("");
+  box.innerHTML=`
+    <div class="ad-tools"><label class="small"><input type="checkbox" id="tSelAll"> 이 쪽 전체 선택</label>
+      <button class="btn line" id="resSel">선택 복구</button><button class="btn line danger" id="desSel">선택 완전 삭제</button>
+      <button class="btn line danger" id="emptyTrash" ${d.total?"":"disabled"}>삭제함 비우기</button><span class="small" id="tMsg">${fmt(d.total)}건</span></div>
+    <div class="ad-table"><table>
+      <thead><tr><th></th><th>삭제한 때</th><th>기록 시각</th><th>종류</th><th>이름</th><th>생년월일시</th><th>출생지</th><th></th></tr></thead>
+      <tbody>${rows||'<tr><td colspan="8" class="small">삭제함이 비어 있어요.</td></tr>'}</tbody>
+    </table></div>
+    <div class="ad-pager"><button class="btn line" id="tprev" ${tpage===0?"disabled":""}>이전</button><span class="small">${tpage+1}/${pages}쪽</span><button class="btn line" id="tnext" ${tpage>=pages-1?"disabled":""}>다음</button></div>`;
+  $("#tprev").onclick=()=>{tpage--; loadTrash();};
+  $("#tnext").onclick=()=>{tpage++; loadTrash();};
+  wireSelect(box,"#tSelAll");
+  const act=async(fn,ids,ask)=>{
+    if(!ids.length){ $("#tMsg").textContent="기록을 선택하세요."; return; }
+    if(ask&&!confirm(ask)) return;
+    try{ await call(fn,{ids}); }catch(e){ alert(e.message); return; }
+    refreshAfterChange();
+  };
+  box.querySelectorAll("[data-res]").forEach(b=>b.onclick=()=>act("restore_records",[+b.dataset.res]));
+  box.querySelectorAll("[data-des]").forEach(b=>b.onclick=()=>act("destroy_records",[+b.dataset.des],"이 기록을 완전히 삭제할까요? 되돌릴 수 없어요."));
+  $("#resSel").onclick=()=>act("restore_records",selected(box));
+  $("#desSel").onclick=()=>{ const ids=selected(box); act("destroy_records",ids,`${ids.length}건을 완전히 삭제할까요? 되돌릴 수 없어요.`); };
+  $("#emptyTrash").onclick=async()=>{
+    if(prompt(`삭제함의 ${d.total}건을 모두 완전히 삭제해요. 되돌릴 수 없어요.\n계속하려면 "비우기"라고 입력하세요.`)!=="비우기") return;
+    try{ const n=await call("empty_trash",{}); $("#tMsg").textContent=`${fmt(n)}건을 완전히 삭제했어요.`; }catch(e){ alert(e.message); return; }
+    refreshAfterChange();
+  };
+}
+
+// ---------- 탭 ----------
+document.querySelectorAll(".ad-tabs [data-tab]").forEach(b=>b.onclick=()=>{
+  curTab=b.dataset.tab;
+  document.querySelectorAll(".ad-tabs [data-tab]").forEach(x=>x.setAttribute("aria-selected",x===b?"true":"false"));
+  document.querySelectorAll(".ad-panel").forEach(p=>p.hidden=p.dataset.panel!==curTab);
+  window.scrollTo({top:0,behavior:"smooth"});
+});
+
 
 // ---------- 백업 (CSV, 엑셀에서 한글이 깨지지 않게 BOM 포함) ----------
 const COLS=[["id","번호"],["created_at","시각(한국)"],["kind","종류"],["page","페이지"],["consent","이름 동의"],["name","이름"],["gender","성별"],["age_band","연령대"],["cal","양/음력"],
@@ -234,7 +316,7 @@ async function backup(kinds){
   const all=[]; let off=0, total=0;
   try{
     do{
-      const d=await call("get_records",{d_from:null,d_to:null,kinds,lim:5000,off});
+      const d=await call("get_records",{d_from:null,d_to:null,kinds,lim:5000,off,q:null,trash:false});
       total=d.total; all.push(...d.rows); off+=5000;
       msg.textContent=`내려받는 중… ${fmt(all.length)} / ${fmt(total)}건`;
     }while(off<total);

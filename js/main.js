@@ -3,6 +3,8 @@ import {computeChart, analyze} from "./engine.js";
 import {render} from "./render.js";
 import {personFormHTML, initPerson, readPerson, fillPerson, chartInput, periodMonths, encodeShare, decodeShare, shareLink} from "./person.js";
 import {initTheme} from "./theme.js";
+import {shareCardHTML, wireShareCard} from "./share.js";
+import {buildNav} from "./resultnav.js";
 import {showLoading} from "./loading.js";
 import {track, trackVisit, personInfo} from "./stats.js";
 import {PLACES} from "./person.js";
@@ -22,23 +24,26 @@ async function run(fromLink){
   if(!fromLink) track("saju",{page:"index",...personInfo(f,ch,data.an,f.consent,PLACES)}); // 공유 링크로 연 결과는 실행으로 세지 않음
   await showLoading(fromLink?3000:6000); // 공유 링크로 들어온 경우는 짧게
   render(data);
-  addShare(f);
+  decorate(f);
   busy=false; $("#go").disabled=false;
 }
 
-// 결과 맨 위에 공유 버튼
-function addShare(f){
-  const hero=$("#result .r-hero .wrap"); if(!hero) return;
-  hero.insertAdjacentHTML("beforeend",`
-    <div class="share-row">
-      <button class="btn line" id="shareBtn">결과 공유하기</button>
-      <span class="small" id="shareMsg">링크에는 입력한 ${f.name?"이름과 ":""}생년월일이 담겨요.</span>
-    </div>`);
-  $("#shareBtn").onclick=()=>{
-    const url=location.origin+location.pathname+"#"+encodeShare({s:f.raw});
-    track("share",{page:"index"});
-    shareLink(url,`${f.name?esc(f.name)+"님의 ":""}사주 풀이`,$("#shareMsg"));
-  };
+// 결과 화면 꾸미기: 공유 카드(위·아래)와 항목 바로가기 탭
+const NAV_LABEL={"평생 지니고 갈 운의 열쇠":"운의 열쇠","타고난 성향":"성향","연애 성향":"연애","일평생 대운 흐름":"대운","한눈에 보는 월별 운":"월별 표","월별 흐름":"월별 흐름","종합 정리":"정리","상세 풀이":"상세 풀이"};
+function decorate(f){
+  const res=$("#result"), hero=res.querySelector(".r-hero"); if(!hero) return;
+  const url=location.origin+location.pathname+"#"+encodeShare({s:f.raw});
+  const title=`${f.name?f.name+"님의 ":""}사주 풀이`;
+  const note=`링크에는 입력한 ${f.name?"이름과 ":""}생년월일이 담겨요.`;
+  hero.querySelector(".wrap").insertAdjacentHTML("beforeend",shareCardHTML("shareTop",note));
+  res.insertAdjacentHTML("beforeend",`<section class="share-end"><div class="wrap">${shareCardHTML("shareEnd",note)}</div></section>`);
+  const opts={url,title,imageEl:hero,fileName:"saju_"+(f.name||"result"),onShare:m=>track("share",{page:"index·"+m})};
+  wireShareCard($("#shareTop"),opts); wireShareCard($("#shareEnd"),opts);
+  const items=[{el:hero,label:"사주 원국"}];
+  res.querySelectorAll(":scope > section").forEach(sec=>{
+    const h=sec.querySelector("h2")?.textContent.trim(); if(h&&NAV_LABEL[h]) items.push({el:sec,label:NAV_LABEL[h]});
+  });
+  buildNav(res,items);
 }
 
 form.innerHTML=personFormHTML("p-",{consent:true});

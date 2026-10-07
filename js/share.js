@@ -1,0 +1,81 @@
+// ===== 결과 공유: 링크 복사 · 공유하기 · 이미지로 저장 · PDF로 저장 =====
+const inKakao=/KAKAOTALK/i.test(navigator.userAgent);
+
+// 화면에 넣을 공유 카드
+export function shareCardHTML(id,note){
+  return `<div class="share-card" id="${id}">
+    <div class="share-head"><b>결과 공유하기</b><span class="small">${note}</span></div>
+    <div class="share-btns">
+      <button class="sbtn" data-act="copy"><span class="si">🔗</span>링크 복사</button>
+      ${navigator.share?`<button class="sbtn" data-act="share"><span class="si">📤</span>공유하기</button>`:""}
+      <button class="sbtn" data-act="image"><span class="si">🖼️</span>이미지로 저장</button>
+      <button class="sbtn" data-act="pdf"><span class="si">📄</span>PDF로 저장</button>
+    </div>
+    <p class="share-msg small" role="status"></p>
+  </div>`;
+}
+
+// opts: {url, title, imageEl, fileName, onShare(method)}
+export function wireShareCard(card,opts){
+  const msg=card.querySelector(".share-msg");
+  const say=t=>{ msg.textContent=t; };
+  card.querySelectorAll("[data-act]").forEach(b=>b.onclick=async()=>{
+    const act=b.dataset.act;
+    opts.onShare?.(act);
+    if(act==="copy") return copyLink(opts.url,say);
+    if(act==="share"){ try{ await navigator.share({title:opts.title,url:opts.url}); }catch(e){} return; }
+    if(act==="image") return saveImage(opts,say,b);
+    if(act==="pdf") return savePdf(say);
+  });
+}
+
+async function copyLink(url,say){
+  try{ await navigator.clipboard.writeText(url); say("링크를 복사했어요. 카카오톡이나 문자에 붙여 넣어 보내세요."); }
+  catch(e){ window.prompt("아래 링크를 길게 눌러 복사해 주세요.",url); }
+}
+
+// html2canvas는 처음 누를 때만 불러온다
+let h2cPromise=null;
+function loadH2C(){
+  if(window.html2canvas) return Promise.resolve(window.html2canvas);
+  if(!h2cPromise) h2cPromise=new Promise((res,rej)=>{
+    const s=document.createElement("script");
+    s.src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js";
+    s.onload=()=>res(window.html2canvas); s.onerror=()=>{h2cPromise=null; rej(new Error("load"));};
+    document.head.appendChild(s);
+  });
+  return h2cPromise;
+}
+
+async function saveImage(opts,say,btn){
+  const el=opts.imageEl; if(!el) return;
+  btn.disabled=true; say("이미지를 만드는 중이에요…");
+  try{
+    const h2c=await loadH2C();
+    await document.fonts?.ready;
+    el.classList.add("capturing"); // 캡처용 꾸밈(사이트 주소 표시, 버튼 숨김)
+    const bg=getComputedStyle(document.body).backgroundColor;
+    const canvas=await h2c(el,{backgroundColor:bg,scale:Math.min(2,window.devicePixelRatio||1)*1.2,useCORS:true,logging:false});
+    el.classList.remove("capturing");
+    const blob=await new Promise(r=>canvas.toBlob(r,"image/png"));
+    const file=new File([blob],opts.fileName+".png",{type:"image/png"});
+    // 휴대폰은 공유 창으로 (사진 저장·카톡 전송), 아니면 파일로 내려받기
+    if(navigator.canShare&&navigator.canShare({files:[file]})&&/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)){
+      try{ await navigator.share({files:[file],title:opts.title}); say("공유 창에서 '이미지 저장'이나 원하는 앱을 고르세요."); }catch(e){ say(""); }
+    } else {
+      const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=file.name; a.click();
+      setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+      say("이미지를 저장했어요.");
+    }
+  }catch(e){
+    el.classList.remove("capturing");
+    say("이미지를 만들지 못했어요. 잠시 뒤 다시 시도해 주세요.");
+  }
+  btn.disabled=false;
+}
+
+function savePdf(say){
+  if(inKakao){ say("카카오톡 안에서는 PDF 저장이 안 돼요. 오른쪽 위 메뉴(⋮)에서 '다른 브라우저로 열기'를 누른 뒤 다시 시도해 주세요."); return; }
+  say("인쇄 창이 열리면 '대상' 또는 '프린터'에서 'PDF로 저장'을 고르세요.");
+  setTimeout(()=>window.print(),400);
+}

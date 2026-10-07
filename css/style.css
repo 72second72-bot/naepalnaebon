@@ -263,3 +263,62 @@ a{color:var(--accent)}
 .ad-btns input[type=date]{font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:6px 8px;margin-left:6px}
 .btn.line.danger{color:var(--fire);border-color:var(--fire)}
 .ad-range span{padding:5px 10px}
+.ad-tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1.5px solid var(--line);margin:0 0 18px;position:sticky;top:0;background:var(--bg);z-index:5;padding-top:6px}
+.ad-tabs button{font:inherit;font-size:15px;font-weight:700;color:var(--sub);background:none;border:0;border-bottom:3px solid transparent;padding:10px 12px;cursor:pointer;white-space:nowrap}
+.ad-tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent)}
+.ad-panel .ad-h2:first-child{margin-top:6px}
+.ad-search{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.ad-search input{flex:1;min-width:220px;font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:9px 12px}
+.ad-search select{width:auto;padding:9px 32px 9px 12px;font-size:15px}
+.ad-search .btn{font-size:14px;padding:8px 16px}
+.ad-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px}
+.ad-tools .btn{font-size:13.5px;padding:6px 12px}
+.mini{font:inherit;font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:7px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.mini.danger{color:var(--fire);border-color:var(--fire)}
+.nowrap{white-space:nowrap}
+/* 결과 항목 바로가기 탭 */
+.rnav{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.rnav-in{max-width:860px;margin:0 auto;padding:0 14px;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.rnav-in::-webkit-scrollbar{display:none}
+.rnav a{flex:none;text-decoration:none;color:var(--sub);font-weight:700;font-size:14.5px;padding:12px 10px;border-bottom:3px solid transparent;white-space:nowrap}
+.rnav a.on{color:var(--ink);border-bottom-color:var(--accent)}
+.rnav-target{scroll-margin-top:56px}
+/* 공유 카드 */
+.share-card{margin-top:26px;border-radius:18px;padding:18px;background:linear-gradient(135deg,var(--accent),#5B4FA3);color:#fff}
+.share-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.share-head b{font-size:18px}
+.share-head .small{color:rgba(255,255,255,.85)}
+.share-btns{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.sbtn{font:inherit;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;gap:6px;padding:12px 8px;border-radius:12px;border:0;background:rgba(255,255,255,.95);color:#1C2438;cursor:pointer}
+.sbtn:hover{background:#fff}
+.sbtn:disabled{opacity:.6}
+.si{font-size:17px}
+.share-msg{margin:10px 0 0;color:#fff;min-height:1em}
+.share-msg:empty{display:none}
+.share-end{border-bottom:0;padding-top:10px}
+/* 이미지 캡처할 때: 버튼은 숨기고 사이트 주소 표시 */
+.capturing .share-card,.capturing .share-row{display:none}
+.capturing .wrap::after{content:"hms-saju.vercel.app · 무료 사주 풀이";display:block;margin-top:18px;font-size:13px;color:var(--sub);font-weight:600}
+/* PDF(인쇄): 입력 폼·탭·버튼은 빼고, 밝은 색으로 */
+@media print{
+  :root,:root[data-theme="dark"]{--bg:#fff;--surface:#F3F5F9;--line:#DDE2EA;--ink:#1C2438;--sub:#5A6478;--accent:#2F4A8A}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  header.intro,.rnav,.share-card,.share-end,footer.again,.loading,.topbar{display:none!important}
+  #result section{break-inside:auto;padding:24px 0}
+  .dt-block,.month,.lbox,.sum-item{break-inside:avoid}
+  body{font-size:13px}
+  .heat-scroll,.du-scroll{overflow:visible}
+}
+/* 궁합 결과 */
+.gh-sec{scroll-margin-top:56px}
+.gh-subscores{display:flex;flex-wrap:wrap;gap:6px 18px;margin:-12px 0 22px;font-size:14px;color:var(--sub)}
+.gh-subscores span{display:inline-flex;align-items:center;gap:6px}
+.gh-people{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.gh-person{background:var(--surface);border-radius:16px;padding:18px 20px}
+.gh-person h3{margin:0 0 8px;font-size:18px;font-weight:800}
+.gh-person h3 .small{font-weight:600;margin-left:4px}
+.gh-person p{margin:0 0 10px}
+.gh-love{font-size:15px}
+.gh-elgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:6px}
+.gh-bt{font-weight:800;font-size:14px;margin-bottom:8px}
+.gh-bars{margin-bottom:0}

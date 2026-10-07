@@ -51,10 +51,14 @@ js/person.js        한 사람 입력 폼(재사용), 입력 검증, 공유 링�
 js/theme.js         테마 선택
 js/loading.js       분석 중 화면 (기본 6초, 공유 링크로 들어오면 3초)
 js/gunghap.js       궁합 계산·화면 (일간 관계 / 일지 / 년지 띠 / 오행 보완 → 53~98점)
-js/gunghap_texts.js 궁합 문장
+js/gunghap_texts.js 궁합 문장 (관계 유형·띠·점수 등급)
+js/gunghap_texts2.js 궁합 문장 2 (일간 조합 55편 STEM_PAIR, 상대가 나에게 어떤 존재 VIEW, 대화·돈·주도권·감정·갈등 해결, 둘 다 없는/많은 오행)
+js/resultnav.js     결과 화면 위쪽 항목 바로가기 탭 (sticky, 읽는 위치 따라 강조)
+js/share.js         공유 카드: 링크 복사·공유하기·이미지로 저장(html2canvas, 요약 카드)·PDF로 저장(인쇄 CSS)
 js/stats.js         통계 기록 (Supabase URL·공개 키 설정 위치, 비어 있으면 통계 꺼짐)
 js/admin.js, admin.html  관리자 통계 페이지 (비밀번호는 Supabase saju.admin에 bcrypt로 저장)
 supabase/saju_setup.sql  최초 설정 (saju 스키마, events/admin 테이블, log_event/get_stats) — 2026-10-07 실행 완료
+supabase/saju_update_2.sql  2차 확장 (deleted_at 삭제함, get_records 검색·삭제함 보기, trash/restore/destroy_records, empty_trash) — 2026-10-07 실행 완료 (get_stats는 DB 안에서 해당 줄만 치환해 적용, 결과는 파일과 동일)
 supabase/saju_update_1.sql  1차 확장 (전체 저장·이름 가림·궁합 한 줄·유입/기기/결과 항목·get_records·purge_before, 자동 삭제 제거) — 2026-10-07 실행 완료
 tests/test.html     검증 사례 테스트 (브라우저에서 열면 PASS/FAIL 표시)
 ```
