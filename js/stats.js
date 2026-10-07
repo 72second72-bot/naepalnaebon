@@ -11,15 +11,41 @@ export function rpc(fn,body,{keepalive=false}={}){
   return fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`,{method:"POST",headers:h,body:JSON.stringify(body),keepalive});
 }
 
-const device=()=>matchMedia("(pointer:coarse)").matches||/Mobi|Android/i.test(navigator.userAgent)?"mobile":"pc";
+const UA=navigator.userAgent;
+const device=()=>matchMedia("(pointer:coarse)").matches||/Mobi|Android/i.test(UA)?"mobile":"pc";
+
+// 방문 환경: 유입 경로, 공유 링크 여부, 재방문, 운영체제, 브라우저, 화면 너비 (한 번만 계산)
+let ctxCache=null;
+function context(){
+  if(ctxCache) return ctxCache;
+  const os=/iPhone|iPad|iPod/.test(UA)?"iOS":/Android/.test(UA)?"Android":/Windows/.test(UA)?"Windows":/Mac OS X/.test(UA)?"Mac":/Linux/.test(UA)?"Linux":"기타";
+  const browser=/KAKAOTALK/i.test(UA)?"카카오톡":/NAVER\(inapp|NAVER/.test(UA)?"네이버앱":/Instagram/.test(UA)?"인스타그램":/FBAN|FBAV/.test(UA)?"페이스북":/Line\//.test(UA)?"라인":/DaumApps/.test(UA)?"다음앱":
+    /SamsungBrowser/.test(UA)?"삼성인터넷":/Edg\//.test(UA)?"Edge":/Whale/.test(UA)?"웨일":/CriOS|Chrome/.test(UA)?"Chrome":/Safari/.test(UA)?"Safari":/Firefox|FxiOS/.test(UA)?"Firefox":"기타";
+  let ref="", src="direct";
+  try{ if(document.referrer){ const h=new URL(document.referrer).hostname.replace(/^www\.|^m\./,""); if(h!==location.hostname) ref=h; } }catch(e){}
+  const utm=new URLSearchParams(location.search).get("utm_source");
+  const pick=h=>/kakao|kakaocdn|daum\.net\/kakao/.test(h)?"kakao":/naver/.test(h)?"naver":/google/.test(h)?"google":/daum/.test(h)?"daum":/instagram/.test(h)?"instagram":/facebook|fb\.com/.test(h)?"facebook":/youtube|youtu\.be/.test(h)?"youtube":/t\.co|twitter|x\.com/.test(h)?"x":/bing/.test(h)?"bing":"other";
+  if(utm) src=pick(utm.toLowerCase())==="other"?utm.toLowerCase().slice(0,20):pick(utm.toLowerCase());
+  else if(ref) src=pick(ref);
+  else if(browser==="카카오톡") src="kakao";
+  else if(browser==="인스타그램") src="instagram";
+  else if(browser==="네이버앱") src="naver";
+  const w=screen.width||innerWidth;
+  const scr=w<400?"~399":w<768?"400~767":w<1280?"768~1279":"1280~";
+  const via_share=/(^#|&)(s|a)=/.test(location.hash)||/(^#|&)(y|ay)=/.test(location.hash);
+  let revisit=false;
+  try{ revisit=!!localStorage.getItem("firstSeen"); if(!revisit) localStorage.setItem("firstSeen",new Date().toISOString().slice(0,10)); }catch(e){}
+  ctxCache={device:device(),os,browser,screen:scr,src,referrer:ref||null,via_share,revisit};
+  return ctxCache;
+}
 
 // 기록 실패는 화면에 영향이 없도록 조용히 무시
 export function track(kind,data={}){
   if(!statsOn()) return;
-  try{ rpc("log_event",{p:{kind,device:device(),...data}},{keepalive:true}).catch(()=>{}); }catch(e){}
+  try{ rpc("log_event",{p:{kind,...context(),...data}},{keepalive:true}).catch(()=>{}); }catch(e){}
 }
 
-// 페이지 방문: 오늘 첫 방문인지만 기기에 날짜로 기억 (기기 식별값은 만들지 않음)
+// 페이지 방문: 오늘 첫 방문인지만 기기에 날짜로 기억
 export function trackVisit(page){
   let first=true;
   try{
@@ -30,13 +56,22 @@ export function trackVisit(page){
   track("visit",{page,new_today:first});
 }
 
-// 실행자 정보: 익명 항목은 항상, 이름·생년월일시는 동의한 경우만 (서버에서도 한 번 더 걸러 냄)
-export function personInfo(f,ch,consent,PLACES){
+// 이름 가리기: 홍길동 → 홍*동 (서버에서도 같은 규칙으로 한 번 더 처리)
+export const maskName=n=>!n?n:n.length===1?n:n.length===2?n[0]+"*":n[0]+"*".repeat(n.length-2)+n[n.length-1];
+
+const ANIMALS=["쥐","소","범","토끼","용","뱀","말","양","원숭이","닭","개","돼지"];
+// 실행한 사람 정보: 생년월일시·출생지·사주 결과는 항상, 이름은 동의하면 그대로 / 해제하면 가려서
+export function personInfo(f,ch,an,consent,PLACES){
   const now=new Date(Date.now()+9*3600000).getUTCFullYear();
   const age=Math.max(0,now-f.solarDate.y);
   const place=(PLACES.find(([v])=>v===f.raw.p)||[,""])[1];
-  const ilju="甲乙丙丁戊己庚辛壬癸"[ch.dayP.s]+"子丑寅卯辰巳午未申酉戌亥"[ch.dayP.b];
-  const info={gender:f.gender,age_band:Math.floor(age/10)*10,cal:f.raw.c,time_known:!f.unknownTime,place,ilju};
-  if(consent) Object.assign(info,{consent:true,name:f.name||null,birth_y:+f.raw.y,birth_m:+f.raw.m,birth_d:+f.raw.d,birth_time:f.raw.t||null});
-  return info;
+  const S="甲乙丙丁戊己庚辛壬癸", B="子丑寅卯辰巳午未申酉戌亥";
+  return {
+    consent:!!consent,
+    name:f.name?(consent?f.name:maskName(f.name)):null,
+    gender:f.gender, age_band:Math.floor(age/10)*10, cal:f.raw.c,
+    birth_y:+f.raw.y, birth_m:+f.raw.m, birth_d:+f.raw.d, birth_time:f.raw.t||null, time_known:!f.unknownTime,
+    place, ilju:S[ch.dayP.s]+B[ch.dayP.b], ilgan:S[ch.dayP.s], ddi:ANIMALS[ch.yearP.b],
+    strength:an.strength, el_many:an.excess.join("·"), el_few:an.missing.join("·")
+  };
 }

@@ -36,7 +36,7 @@ export function personFormHTML(px,{consent=false}={}){
       <label class="check"><input type="checkbox" data-f="unk"> 시간을 몰라요</label></div>
     <div class="field"><label class="t" for="${px}place">태어난 곳</label>
       <select id="${px}place" data-f="place">${opt}</select></div>
-    ${consent&&statsOn()?`<div class="field full"><label class="check consent"><input type="checkbox" data-f="consent"> <span>(선택) 서비스 통계를 위해 이름과 생년월일시를 저장하는 데 동의해요. 동의하지 않아도 모든 기능을 똑같이 쓸 수 있어요. <a href="privacy.html#consent" target="_blank">자세히</a></span></label></div>`:""}
+    ${consent&&statsOn()?`<div class="field full"><label class="check consent"><input type="checkbox" data-f="consent" checked> <span>(선택) 서비스 통계를 위해 입력한 이름을 그대로 저장하는 데 동의해요. 체크를 해제하면 이름은 홍*동처럼 가려서 저장돼요. 생년월일시·출생지는 통계용으로 저장돼요. <a href="privacy.html#consent" target="_blank">자세히</a></span></label></div>`:""}
   </div>`;
 }
 

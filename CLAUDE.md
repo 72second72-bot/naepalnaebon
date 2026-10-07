@@ -16,7 +16,11 @@
 - 테마: 기본 밝게, 오른쪽 위에서 밝게/어둡게/시스템 선택 (선택값은 브라우저 localStorage에 기억)
 - 월별 운 분석 기간: 항상 올해 남은 달(이번 달 포함) ~ 내년 12월. 달 이름은 월운이 시작하는 양력 달 기준 (예: 10월 8일 한로~11월 6일 = 10월)
 - Supabase: HMS Solution Center 프로젝트를 공유하되 `saju` 스키마로 분리 (2026-10-07 사용자 결정). 방문·실행·공유 통계 저장
-- 통계 수집: 익명 항목(성별·연령대·양음력·시간 앎·출생 시도·일주·기기·궁합 점수)은 항상, 이름·생년월일시는 입력 폼의 선택 동의 체크 시에만(개인정보보호법상 동의 필요). 궁합 두 번째 사람은 익명만. 1년 후 자동 삭제(get_stats 호출 시). IP 미저장
+- 통계 수집 (사용자 결정, 2026-10-07): 생년월일시·출생지·성별·사주 결과 요약·유입 경로·기기는 모든 실행에서 저장. 이름은 '이름 저장 동의'(기본 체크, 해제 가능) 시 그대로, 해제 시 홍*동처럼 가림(서버 saju._mask에서도 처리). 궁합은 두 사람을 한 행에 저장(partner jsonb), 첫 번째 사람의 동의 선택을 함께 적용. IP 미저장
+  - 법적 주의(사용자에게 안내함): 미리 체크된 동의는 유효성 논란 소지, 궁합 상대는 본인 동의 아님
+- 보관: 자동 삭제 없음. 관리자 페이지에서 CSV 백업 후 '이 날짜 이전 정리'(purge_before)
+- 관리자 통계 기간: 오늘/7일/한 달/1년/전체, 한국 시간 00시 기준. 오늘은 시간별, 3개월 초과는 월별 막대
+- Supabase 대시보드 작업: SQL 편집기 내용은 monaco.editor.getEditors()[0].setValue()로 넣고, 한 글자 입력 후 Run (그냥 Run을 누르면 빈 쿼리로 인식됨)
 - 공유 링크 형식: #s=코드 (궁합 #a=..&b=..), 코드는 입력값 JSON을 base64url로 바꾼 것. 예전 #y=… 형식도 읽음
 
 ## 배포
@@ -50,7 +54,8 @@ js/gunghap.js       궁합 계산·화면 (일간 관계 / 일지 / 년지 띠 /
 js/gunghap_texts.js 궁합 문장
 js/stats.js         통계 기록 (Supabase URL·공개 키 설정 위치, 비어 있으면 통계 꺼짐)
 js/admin.js, admin.html  관리자 통계 페이지 (비밀번호는 Supabase saju.admin에 bcrypt로 저장)
-supabase/saju_setup.sql  Supabase SQL 편집기에서 1회 실행하는 설정 (saju 스키마, events/admin 테이블, log_event/get_stats 함수)
+supabase/saju_setup.sql  최초 설정 (saju 스키마, events/admin 테이블, log_event/get_stats) — 2026-10-07 실행 완료
+supabase/saju_update_1.sql  1차 확장 (전체 저장·이름 가림·궁합 한 줄·유입/기기/결과 항목·get_records·purge_before, 자동 삭제 제거) — 2026-10-07 실행 완료
 tests/test.html     검증 사례 테스트 (브라우저에서 열면 PASS/FAIL 표시)
 ```
 

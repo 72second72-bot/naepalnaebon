@@ -78,7 +78,7 @@ export function compute(fa,fb){
   const both=months.map(mo=>({mo,a:evalMonth(ca,aa,mo,fa.gender).l,b:evalMonth(cb,ab,mo,fb.gender).l}))
     .filter(x=>x.a>=3&&x.b>=3).sort((x,y)=>(y.a+y.b)-(x.a+x.b)).slice(0,3).sort((x,y)=>x.mo.start-y.mo.start);
 
-  return {fa,fb,ca,cb,A,B,total,grade,parts,weakest,stemText,dText:DAY_BR[dRel],yText,cText,both,rel,dRel,yRel,cKey};
+  return {fa,fb,ca,cb,aa,ab,A,B,total,grade,parts,weakest,stemText,dText:DAY_BR[dRel],yText,cText,both,rel,dRel,yRel,cKey};
 }
 
 function pillarsMini(ch){
@@ -133,7 +133,7 @@ async function run(fromLink){
   $("#err").textContent=err; if(err) return;
   busy=true; $("#go").disabled=true;
   const r=compute(ra.f,rb.f);
-  if(!fromLink) track("gunghap",{page:"gunghap",...personInfo(ra.f,r.ca,ra.f.consent,PLACES),score:r.total,partner:personInfo(rb.f,r.cb,false,PLACES)});
+  if(!fromLink) track("gunghap",{page:"gunghap",...personInfo(ra.f,r.ca,r.aa,ra.f.consent,PLACES),score:r.total,partner:personInfo(rb.f,r.cb,r.ab,ra.f.consent,PLACES)});
   await showLoading(fromLink?3000:6000,GH_STEPS);
   renderResult(r);
   busy=false; $("#go").disabled=false;

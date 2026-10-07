@@ -39,10 +39,11 @@ else document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light
     <div class="ad-head">
       <h1>관리자 통계</h1>
       <div class="seg ad-range" role="radiogroup" aria-label="기간">
+        <label><input type="radio" name="range" value="1"><span>오늘</span></label>
         <label><input type="radio" name="range" value="7"><span>7일</span></label>
-        <label><input type="radio" name="range" value="30" checked><span>30일</span></label>
-        <label><input type="radio" name="range" value="90"><span>90일</span></label>
+        <label><input type="radio" name="range" value="30" checked><span>한 달</span></label>
         <label><input type="radio" name="range" value="365"><span>1년</span></label>
+        <label><input type="radio" name="range" value="0"><span>전체</span></label>
       </div>
     </div>
     <div id="out"></div>

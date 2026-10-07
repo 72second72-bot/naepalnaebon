@@ -19,7 +19,7 @@ async function run(fromLink){
   const f=r.f;
   const ch=computeChart(chartInput(f));
   const data={...f,ch,an:analyze(ch),months:periodMonths()};
-  if(!fromLink) track("saju",{page:"index",...personInfo(f,ch,f.consent,PLACES)}); // 공유 링크로 연 결과는 실행으로 세지 않음
+  if(!fromLink) track("saju",{page:"index",...personInfo(f,ch,data.an,f.consent,PLACES)}); // 공유 링크로 연 결과는 실행으로 세지 않음
   await showLoading(fromLink?3000:6000); // 공유 링크로 들어온 경우는 짧게
   render(data);
   addShare(f);
