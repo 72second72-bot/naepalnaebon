@@ -69,7 +69,7 @@ export function daeunLifeHTML(ch,an,gender,birthY,cur){
     <div class="du${i===cur?" cur":""}">
       <div class="age">${d.age}세~</div>
       ${glyphBox(d.p.s,true,"sm")}${glyphBox(d.p.b,false,"sm")}
-      <div class="dubar"><i style="height:${e.score*20}%"></i></div>
+      <div class="dubar"><i class="${e.score>=4?"hi":""}" style="height:${e.score*20}%"></i></div>
       <div class="god-l">${e.score}점</div>
     </div>`).join("");
   const firstAge=ch.daeun[0].age;
@@ -97,7 +97,7 @@ export function glyphBox(i,isStem,cls=""){
   const el=isStem?STEM_EL[i]:BR_EL[i], h=isStem?STEMS[i]:BRANCHES[i], k=isStem?STEM_KR[i]:BR_KR[i];
   return `<div class="glyph el-${el} ${cls}"><span class="h hanja">${h}</span><span class="k">${k} · ${el}</span></div>`;
 }
-export const dots=n=>`<span class="dots" aria-label="${n}점">${[1,2,3,4,5].map(i=>`<i class="${i<=n?"on":""}"></i>`).join("")}</span>`;
+export const dots=n=>`<span class="dots${n>=4?" hi":""}" aria-label="${n}점">${[1,2,3,4,5].map(i=>`<i class="${i<=n?"on":""}"></i>`).join("")}</span>`;
 
 export function render(data){
   const {name,gender,ch,an,months,solarDate,calType,lunarStr}=data;

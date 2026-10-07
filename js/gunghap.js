@@ -6,6 +6,7 @@ import ILJU from "./ilju.js";
 import {STEM_PAIR, VIEW, TALK, MONEY, LEAD, EMO, FIX, BOTH_MISSING, BOTH_EXCESS} from "./gunghap_texts2.js";
 import {shareCardHTML, wireShareCard} from "./share.js";
 import {buildNav} from "./resultnav.js";
+import {markTerms, glossarySection, initTermTips} from "./glossary.js";
 import {glyphBox, dots} from "./render.js";
 import {personFormHTML, initPerson, readPerson, fillPerson, chartInput, periodMonths, encodeShare, decodeShare, shareLink} from "./person.js";
 import {initTheme} from "./theme.js";
@@ -72,7 +73,9 @@ export function compute(fa,fb){
   else {cKey="none"; cText=COMPLEMENT.none;}
   const cScore={both:5,one:4,none:2}[cKey];
 
-  const total=Math.round(30+(pScore*0.30+lScore*0.30+yScore*0.15+cScore*0.25)/5*68);
+  // 영역별 가중 평균(1.7~5)을 40~98점으로 펼침
+  const w=pScore*0.30+lScore*0.30+yScore*0.15+cScore*0.25;
+  const total=Math.round(40+Math.max(0,w-1.7)/3.3*58);
   const grade=GRADE.find(([min])=>total>=min)[1];
   const parts={성격:pScore,생활:lScore,띠:yScore,보완:cScore};
   const weakest=Object.entries(parts).sort((x,y)=>x[1]-y[1])[0][0];
@@ -205,7 +208,11 @@ function renderResult(r){
   res.insertAdjacentHTML("beforeend",`<section class="share-end"><div class="wrap">${shareCardHTML("shareEnd",note)}</div></section>`);
   const opts={url,title:"두 사람의 사주 궁합",imageEl:res.querySelector(".r-hero"),fileName:"gunghap_result",onShare:m=>track("share",{page:"gunghap·"+m})};
   wireShareCard($("#shareTop"),opts); wireShareCard($("#shareEnd"),opts);
+  const terms=markTerms(res);
+  if(terms.length) res.querySelector(".share-end").insertAdjacentHTML("beforebegin",glossarySection(terms));
+  initTermTips();
   const L={"gh-top":"점수","gh-intro":"소개","gh-char":"성격","gh-el":"오행","gh-life":"생활","gh-ddi":"띠","gh-flow":"흐름","gh-advice":"조언"};
+  if(terms.length) L.glossary="용어";
   buildNav(res,Object.entries(L).map(([id,label])=>({el:document.getElementById(id),label})));
   res.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
 }

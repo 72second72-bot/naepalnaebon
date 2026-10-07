@@ -5,6 +5,7 @@ import {personFormHTML, initPerson, readPerson, fillPerson, chartInput, periodMo
 import {initTheme} from "./theme.js";
 import {shareCardHTML, wireShareCard} from "./share.js";
 import {buildNav} from "./resultnav.js";
+import {markTerms, glossarySection, initTermTips} from "./glossary.js";
 import {showLoading} from "./loading.js";
 import {track, trackVisit, personInfo} from "./stats.js";
 import {PLACES} from "./person.js";
@@ -39,10 +40,15 @@ function decorate(f){
   res.insertAdjacentHTML("beforeend",`<section class="share-end"><div class="wrap">${shareCardHTML("shareEnd",note)}</div></section>`);
   const opts={url,title,imageEl:hero,fileName:"saju_"+(f.name||"result"),onShare:m=>track("share",{page:"index·"+m})};
   wireShareCard($("#shareTop"),opts); wireShareCard($("#shareEnd"),opts);
+  // 용어 풀이: 본문 용어에 밑줄 + 맨 아래 용어 사전
+  const terms=markTerms(res);
+  if(terms.length) res.querySelector(".share-end").insertAdjacentHTML("beforebegin",glossarySection(terms));
+  initTermTips();
   const items=[{el:hero,label:"사주 원국"}];
   res.querySelectorAll(":scope > section").forEach(sec=>{
     const h=sec.querySelector("h2")?.textContent.trim(); if(h&&NAV_LABEL[h]) items.push({el:sec,label:NAV_LABEL[h]});
   });
+  const gl=document.getElementById("glossary"); if(gl) items.push({el:gl,label:"용어"});
   buildNav(res,items);
 }
 

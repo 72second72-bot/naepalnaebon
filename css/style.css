@@ -374,3 +374,45 @@ table.heat .sep{width:10px;padding:0;background:none;position:relative}
 table.heat td.sep::before,table.heat th.sep::before{content:"";position:absolute;left:50%;top:-4px;bottom:-4px;border-left:2px dashed var(--line)}
 .now-tag{display:inline-block;font-size:11px;padding:2px 9px;margin:0 0 4px;white-space:nowrap;letter-spacing:0}
 .now-pill{display:inline-block;font-size:11px;font-weight:800;color:#fff;background:linear-gradient(135deg,#E5484D,#C2185B);border-radius:999px;padding:2px 9px;white-space:nowrap;line-height:1.35}
+/* ===== 강조색 통일: 빨간 계열 ===== */
+:root{--accent:#D6304B}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--accent:#F07A8D}}
+:root[data-theme="dark"]{--accent:#F07A8D}
+@media print{:root,:root[data-theme="dark"]{--accent:#D6304B}}
+.share-card{background:linear-gradient(135deg,#E5484D 0%,#C2185B 100%)}
+/* 검은 테두리 → 빨간 링 */
+.glyph.meglyph{outline:2.5px solid var(--accent);outline-offset:3px}
+.du.cur{border-color:var(--accent)}
+table.heat td.now{box-shadow:0 0 0 2.5px var(--accent),0 4px 10px rgba(214,48,75,.25)}
+.badge.now{border-color:var(--accent);color:var(--accent)}
+.dubar i{background:var(--accent)}
+.dots i.on{background:var(--accent)}
+.btn.line{border-color:var(--line);color:var(--ink)}
+.btn.line:hover{border-color:var(--accent);color:var(--accent)}
+.again .btn{background:transparent;color:var(--accent);border:1.5px solid var(--accent)}
+.again .btn:hover{background:var(--accent);color:#fff}
+/* 점수·그래프: 평소엔 검정, 4점 이상만 강조색 */
+.dots i.on{background:var(--ink)}
+.dots.hi i.on{background:var(--accent)}
+.dubar i{background:var(--sub)}
+.dubar i.hi{background:var(--accent)}
+/* 음영(배경)색: 푸른 회색 → 따뜻한 회색, '지금' 표시는 연한 분홍 */
+:root{--surface:#F6F3F3;--line:#E7E0E1;--tint:#FDEFF1}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--surface:#211C1F;--line:#3A3135;--tint:#3A2229}}
+:root[data-theme="dark"]{--surface:#211C1F;--line:#3A3135;--tint:#3A2229}
+.du.cur,.dl-item.cur{background:var(--tint)}
+.badge.work{border-color:var(--accent);color:var(--accent)}
+/* 용어 풀이 */
+.term{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:help;
+  text-decoration:underline dotted;text-decoration-color:var(--accent);text-decoration-thickness:1.5px;text-underline-offset:3px}
+.term:hover,.term:focus-visible{color:var(--accent)}
+.term-tip{position:fixed;z-index:60;background:var(--ink);color:var(--bg);border-radius:12px;padding:11px 14px;font-size:14px;line-height:1.6;
+  box-shadow:0 8px 24px rgba(0,0,0,.18);pointer-events:auto}
+.term-tip b{display:block;font-size:15px;margin-bottom:3px;color:#F8BDC5}
+:root[data-theme="dark"] .term-tip b{color:#A3123F}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .term-tip b{color:#A3123F}}
+.gl-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px 22px;margin:0}
+.gl-list>div{padding:10px 0;border-bottom:1px solid var(--line)}
+.gl-list dt{font-weight:800;margin-bottom:2px}
+.gl-list dd{margin:0;color:var(--sub);font-size:15px}
+@media print{.term{text-decoration:none}.term-tip{display:none!important}}
