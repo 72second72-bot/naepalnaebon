@@ -1,7 +1,7 @@
 import {$, esc} from "./util.js";
 import {computeChart, analyze} from "./engine.js";
 import {render} from "./render.js";
-import {personFormHTML, initPerson, readPerson, fillPerson, chartInput, periodMonths, encodeShare, decodeShare, shareLink} from "./person.js";
+import {personFormHTML, initPerson, readPerson, fillPerson, chartInput, periodMonths, pastMonths, encodeShare, decodeShare, shareLink} from "./person.js";
 import {initTheme} from "./theme.js";
 import {shareCardHTML, wireShareCard} from "./share.js";
 import {buildNav} from "./resultnav.js";
@@ -20,7 +20,7 @@ async function run(fromLink){
   busy=true; $("#go").disabled=true;
   const f=r.f;
   const ch=computeChart(chartInput(f));
-  const data={...f,ch,an:analyze(ch),months:periodMonths()};
+  const data={...f,ch,an:analyze(ch),months:periodMonths(),past:pastMonths(3)};
   if(!fromLink) track("saju",{page:"index",...personInfo(f,ch,data.an,f.consent,PLACES)}); // 공유 링크로 연 결과는 실행으로 세지 않음
   await showLoading(fromLink?3000:6000); // 공유 링크로 들어온 경우는 짧게
   render(data);

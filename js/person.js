@@ -56,7 +56,7 @@ export function initPerson(root,onEnter){
 // 입력값 읽기 → {f} 또는 {error}
 export function readPerson(root){
   const y=+F(root,"y").value, m=+F(root,"m").value, d=+F(root,"d").value;
-  if(!y||y<1920||y>2030) return {error:"태어난 해를 1920~2030 사이로 입력해 주세요."};
+  if(!y||y<1900||y>2100) return {error:"태어난 해를 1900~2100 사이로 입력해 주세요."};
   if(!m||m<1||m>12) return {error:"태어난 월을 1~12 사이로 입력해 주세요."};
   if(!d||d<1||d>31) return {error:"태어난 일을 1~31 사이로 입력해 주세요."};
   const gender=radio(root,"g")?.value;
@@ -117,6 +117,14 @@ export async function shareLink(url,title,msgEl){
   }
   try{ await navigator.clipboard.writeText(url); msgEl.textContent="링크를 복사했어요. 카카오톡이나 문자에 붙여 넣어 보내세요."; }
   catch(e){ window.prompt("아래 링크를 복사해 주세요.",url); }
+}
+
+// 지난 n개월: 표에서 흐리게 보여주는 용도 (풀이·추천에는 쓰지 않음)
+export function pastMonths(n=3){
+  const now=new Date(), kst=new Date(now.getTime()+9*3600000);
+  const thisY=kst.getUTCFullYear(), cur=thisY*12+kst.getUTCMonth()+1;
+  const start=new Date(now.getTime()-(n*31+20)*86400000);
+  return monthlyRange(start,thisY).filter(mo=>{const k=mo.calYear*12+mo.calMonth; return k>=cur-n&&k<cur;}).map(mo=>({...mo,past:true}));
 }
 
 // 분석 기간: 올해 남은 달(이번 달 포함) ~ 내년 12월. 달 이름은 월운이 시작하는 양력 달 기준

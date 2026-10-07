@@ -101,6 +101,7 @@ export const dots=n=>`<span class="dots" aria-label="${n}점">${[1,2,3,4,5].map(
 
 export function render(data){
   const {name,gender,ch,an,months,solarDate,calType,lunarStr}=data;
+  const past=data.past||[];
   const ds=ch.dayP.s;
   const nm=name?esc(name)+"님":"당신";
   const cols=[["시주",ch.hourP],["일주 (나)",ch.dayP],["월주",ch.monthP],["년주",ch.yearP]];
@@ -155,9 +156,18 @@ export function render(data){
   const maxBy=k=>Math.max(...evals.map(x=>x.ev[k])), minBy=k=>Math.min(...evals.map(x=>x.ev[k]));
   const bestL=maxBy("l"), bestW=maxBy("w"), worstH=minBy("h");
   const label=mo=>`${mo.calYear!==mo.sajuYear&&mo.calMonth===1?"":""}${String(mo.calYear).slice(2)}.${mo.calMonth}월`;
-  let heat=`<tr><th></th>${evals.map(({mo})=>`<th>${label(mo)}<br><span class="hanja">${gzName(mo.p)}</span></th>`).join("")}</tr>`;
+  // 표에는 지난 3개월도 흐리게 함께 보여줌 (풀이·추천은 앞으로의 달만)
+  const heatEvals=past.map(mo=>({mo,ev:evalMonth(ch,an,mo,gender)})).concat(evals);
+  // 이번 달(지금 양력 달) 표시, 지난 달과 앞으로의 달 사이에 구분선 칸
+  const kstNow=new Date(Date.now()+9*3600000), curKey=kstNow.getUTCFullYear()*12+kstNow.getUTCMonth()+1;
+  const isNow=mo=>!mo.past&&mo.calYear*12+mo.calMonth===curKey;
+  const sepAt=past.length; // 이 위치 앞에 구분선
+  const cellsH=heatEvals.map(({mo},i)=>(i===sepAt&&sepAt?'<th class="sep" aria-hidden="true"></th>':"")+
+    `<th class="${mo.past?"past":isNow(mo)?"now":""}">${mo.past?'<span class="mtag">지난 달</span>':isNow(mo)?'<span class="mtag"><span class="now-pill">이번 달</span></span>':'<span class="mtag">&nbsp;</span>'}${label(mo)}<br><span class="hanja">${gzName(mo.p)}</span></th>`).join("");
+  let heat=`<tr><th></th>${cellsH}</tr>`;
   [["연애","l"],["일·재물","w"],["건강","h"]].forEach(([n,k])=>{
-    heat+=`<tr><th class="row">${n}</th>${evals.map(({mo,ev})=>`<td class="h${ev[k]}" title="${label(mo)} ${n} ${ev[k]}점">${ev[k]}</td>`).join("")}</tr>`;
+    heat+=`<tr><th class="row">${n}</th>${heatEvals.map(({mo,ev},i)=>(i===sepAt&&sepAt?'<td class="sep" aria-hidden="true"></td>':"")+
+      `<td class="h${ev[k]}${mo.past?" past":isNow(mo)?" now":""}" title="${label(mo)}${mo.past?" (지난 달)":isNow(mo)?" (이번 달)":""} ${n} ${ev[k]}점">${ev[k]}</td>`).join("")}</tr>`;
   });
   const byYear={};
   evals.forEach(x=>{(byYear[x.mo.sajuYear]=byYear[x.mo.sajuYear]||[]).push(x);});
@@ -227,8 +237,8 @@ export function render(data){
 
   <section><div class="wrap">
     <h2>한눈에 보는 월별 운</h2>
-    <p class="sec-desc">숫자는 별점(1~5)이에요. 색이 진할수록 좋은 달이에요. 표는 옆으로 밀어서 볼 수 있어요.</p>
-    <div class="heat-scroll"><table class="heat" style="min-width:${72+evals.length*46}px">${heat}</table></div>
+    <p class="sec-desc">숫자는 별점(1~5)이에요. 색이 진할수록 좋은 달이에요. 흐린 칸은 지난 3개월, 테두리 친 칸이 이번 달이에요. 표는 옆으로 밀어서 볼 수 있어요.</p>
+    <div class="heat-scroll"><table class="heat" style="min-width:${82+heatEvals.length*54}px">${heat}</table></div>
     <div class="heat-legend">낮음 <i class="h1"></i><i class="h2"></i><i class="h3"></i><i class="h4"></i><i class="h5"></i> 높음</div>
   </div></section>
 
