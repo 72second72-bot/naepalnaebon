@@ -349,3 +349,7 @@ a{color:var(--accent)}
 .nav a[aria-current=page]{box-shadow:0 4px 12px rgba(214,48,72,.3)}
 .nav a:hover{border-color:#D6304B;color:#D6304B}
 .nav a[aria-current=page]:hover{color:#fff}
+.nav a{display:inline-flex;align-items:center;gap:6px}
+.nav-ic{font-size:1.15em;line-height:1}
+.nav-ic{display:inline-flex;align-items:center;justify-content:center;width:1.55em;height:1.55em;border-radius:50%}
+.nav a[aria-current=page] .nav-ic{background:#fff}
