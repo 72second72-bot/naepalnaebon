@@ -16,6 +16,11 @@
 - 월별 운 분석 기간: 항상 올해 남은 달(이번 달 포함) ~ 내년 12월. 달 이름은 월운이 시작하는 양력 달 기준 (예: 10월 8일 한로~11월 6일 = 10월)
 - Supabase: HMS Solution Center 프로젝트를 공유하되 `saju` 스키마로 분리 (공유 링크 통계, 방문 통계 정도만)
 
+## 배포
+- 사이트: https://hms-saju.vercel.app
+- 저장소: https://github.com/72second72-bot/HMS-saju (main 브랜치에 push하면 Vercel이 자동 배포)
+- `.vercelignore`로 인수인계파일·CLAUDE.md·tests·.claude는 배포에서 제외 (공개 주소로 404 확인)
+
 ## 파일 구조
 ```
 index.html          화면 뼈대 (입력 폼, 결과 영역)
@@ -47,7 +52,7 @@ HMS Solution Center는 사내 업무용 플랫폼이므로 데이터·권한이 
 
 ## 단계별 작업 계획
 1. ~~모듈 분리 + 검증 테스트~~ (완료)
-2. 정적 배포: GitHub 저장소 → Vercel 연결
+2. ~~정적 배포: GitHub 저장소 → Vercel 연결~~ (완료)
 3. URL 공유 링크 (입력값을 URL에 담기, 서버 저장 없음)
 4. 상세 풀이 문장 라이브러리: 일주 60×성별, 일간×십신, 강약×용신, 오행 과다/부족, 합·충 상황별 문단을 작성해 `js/texts.js` 계열로 추가하고 조합 로직 구현
 5. Supabase `saju` 스키마: 방문·공유 통계 (개인정보 없이 집계만)
