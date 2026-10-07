@@ -137,6 +137,11 @@ table.heat td{height:42px;border-radius:8px;text-align:center;font-weight:700;fo
 .ai-head p{margin:4px 0 0;max-width:36em}
 .ai-out h4{font-size:17px;margin:24px 0 6px;font-weight:800}
 .ai-out p{margin:0 0 12px}
+.detail .dt-block{margin-top:34px}
+.detail .dt-block h3{font-size:20px;font-weight:800;letter-spacing:-0.02em;margin:0 0 10px;padding-left:12px;border-left:4px solid var(--accent);line-height:1.3}
+.detail .dt-block h4{font-size:17px;font-weight:800;margin:20px 0 6px}
+.detail .dt-block h4 .hanja{color:var(--sub);font-weight:600;margin-left:4px}
+.detail .dt-block p{margin:0 0 12px}
 .again{padding:40px 0 70px;color:var(--sub);font-size:13.5px}
 .again .btn{font-size:15px;padding:11px 20px;margin-bottom:18px}
 .lg{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}

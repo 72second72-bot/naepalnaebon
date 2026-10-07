@@ -2,6 +2,7 @@ import {J, $, esc, fmtMD} from "./util.js";
 import {STEMS, STEM_KR, STEM_EL, BR_EL, ANIMALS, ELS, EL_HANJA, gzName, gzKr, tenGod, godOfBranch, GOD_GROUP, CHUNG, isHap, isWonjin, STEM_HAP, BRANCHES, BR_KR} from "./engine.js";
 import {EL_LUCK, EL_AVOID, GROUP_GOOD, GROUP_BAD, GROUP_PEOPLE, STAGE, DM, ORGAN, EL_MEAN, GROUP_TEXT, GROUP_ZERO, GOD} from "./texts.js";
 import {lifeElements, evalDaeun, evalMonth} from "./interpret.js";
+import {detailHTML} from "./detail.js";
 
 export function lifeHTML(ch,an,gender,nm){
   const le=lifeElements(ch,an);
@@ -244,7 +245,9 @@ export function render(data){
       <div class="sum-item"><h3>💼 일 · 재물</h3><p>가장 기대되는 달은 ${listMonths(top("w",true))}이에요.</p></div>
       <div class="sum-item"><h3>🩺 건강</h3><p>컨디션 관리가 필요한 달은 ${listMonths(top("h",false))}이에요. 평소엔 ${an.missing.length?an.missing.map(e=>ORGAN[e]).join(", ")+" 쪽을 챙기세요.":ORGAN[STEM_EL[ds]]+" 쪽을 챙기세요."}</p></div>
     </div>
-  </div></section>`;
+  </div></section>
+
+  ${detailHTML(ch,an,gender,nm,evals,cur)}`;
   $("#result").hidden=false;
   $("#result").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
 }
