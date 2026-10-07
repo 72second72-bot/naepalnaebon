@@ -1,63 +1,47 @@
-import {$} from "./util.js";
-import {computeChart, analyze, monthlyRange, lunarToSolar} from "./engine.js";
+import {$, esc} from "./util.js";
+import {computeChart, analyze} from "./engine.js";
 import {render} from "./render.js";
+import {personFormHTML, initPerson, readPerson, fillPerson, chartInput, periodMonths, encodeShare, decodeShare, shareLink} from "./person.js";
+import {initTheme} from "./theme.js";
+import {showLoading} from "./loading.js";
 
-// ===== 폼 =====
-function readForm(){
-  const v=id=>$(id).value.trim();
-  const y=+v("#y"), m=+v("#m"), d=+v("#d");
-  const err=$("#err"); err.textContent="";
-  if(!y||y<1920||y>2030){err.textContent="태어난 해를 1920~2030 사이로 입력해 주세요.";return null;}
-  if(!m||m<1||m>12){err.textContent="태어난 월을 1~12 사이로 입력해 주세요.";return null;}
-  if(!d||d<1||d>31){err.textContent="태어난 일을 1~31 사이로 입력해 주세요.";return null;}
-  const gender=document.querySelector('input[name=g]:checked')?.value;
-  if(!gender){err.textContent="성별을 선택해 주세요.";return null;}
-  const calType=document.querySelector('input[name=cal]:checked').value;
-  const unknownTime=$("#unk").checked;
-  const hh=+$("#hh").value, mi=+$("#mi").value;
-  let solar={y,m,d}, lunarStr="";
-  if(calType==="lunar"){
-    const leap=$("#leap").checked;
-    const s=lunarToSolar(y,m,d,leap);
-    if(!s){err.textContent=`음력 ${y}년 ${leap?"윤":""}${m}월 ${d}일을 찾지 못했어요. 날짜나 윤달 여부를 확인해 주세요.`;return null;}
-    solar=s; lunarStr=`${y}.${leap?"윤":""}${m}.${d}`;
-  } else {
-    const dt=new Date(Date.UTC(y,m-1,d));
-    if(dt.getUTCMonth()!==m-1){err.textContent="존재하지 않는 날짜예요. 다시 확인해 주세요.";return null;}
-  }
-  return {name:v("#name").slice(0,20),gender,calType,lunarStr,solarDate:solar,hh,mi,unknownTime,lon:+$("#place").value};
+const form=$("#person");
+
+let busy=false;
+async function run(fromLink){
+  if(busy) return;
+  const r=readPerson(form);
+  $("#err").textContent=r.error||"";
+  if(r.error) return;
+  busy=true; $("#go").disabled=true;
+  const f=r.f;
+  const ch=computeChart(chartInput(f));
+  const data={...f,ch,an:analyze(ch),months:periodMonths()};
+  await showLoading(fromLink?3000:6000); // 공유 링크로 들어온 경우는 짧게
+  render(data);
+  addShare(f);
+  busy=false; $("#go").disabled=false;
 }
-function run(){
-  const f=readForm(); if(!f)return;
-  const ch=computeChart({y:f.solarDate.y,m:f.solarDate.m,d:f.solarDate.d,hh:f.hh,mi:f.mi,unknownTime:f.unknownTime,lon:f.lon,gender:f.gender,useDst:null});
-  const an=analyze(ch);
-  const now=new Date();
-  // 분석 기간: 올해 남은 달(이번 달 포함) ~ 내년 12월. 달 이름은 월운이 시작하는 양력 달 기준
-  const kst=new Date(now.getTime()+9*3600000);
-  const thisY=kst.getUTCFullYear(), from=thisY*12+kst.getUTCMonth()+1, to=(thisY+1)*12+12;
-  const months=monthlyRange(now, thisY+1).filter(mo=>{const k=mo.calYear*12+mo.calMonth; return k>=from&&k<=to;});
-  render({...f,ch,an,months});
+
+// 결과 맨 위에 공유 버튼
+function addShare(f){
+  const hero=$("#result .r-hero .wrap"); if(!hero) return;
+  hero.insertAdjacentHTML("beforeend",`
+    <div class="share-row">
+      <button class="btn line" id="shareBtn">결과 공유하기</button>
+      <span class="small" id="shareMsg">링크에는 입력한 ${f.name?"이름과 ":""}생년월일이 담겨요.</span>
+    </div>`);
+  $("#shareBtn").onclick=()=>{
+    const url=location.origin+location.pathname+"#"+encodeShare({"":f.raw});
+    shareLink(url,`${f.name?esc(f.name)+"님의 ":""}사주 풀이`,$("#shareMsg"));
+  };
 }
-function initForm(){
-  const hs=$("#hh"), ms=$("#mi");
-  hs.innerHTML=Array.from({length:24},(_,i)=>`<option value="${i}">${String(i).padStart(2,"0")}시</option>`).join("");
-  ms.innerHTML=Array.from({length:12},(_,i)=>`<option value="${i*5}">${String(i*5).padStart(2,"0")}분</option>`).join("");
-  hs.value="12";
-  $("#unk").onchange=()=>{hs.disabled=ms.disabled=$("#unk").checked;};
-  document.querySelectorAll('input[name=cal]').forEach(r=>r.onchange=()=>{$("#leapWrap").hidden=document.querySelector('input[name=cal]:checked').value!=="lunar";});
-  $("#go").onclick=run;
-  document.querySelectorAll("#inputs input").forEach(i=>i.addEventListener("keydown",e=>{if(e.key==="Enter")run();}));
-}
-function initTheme(){
-  const root=document.documentElement;
-  let saved; try{saved=localStorage.getItem("theme");}catch(e){}
-  const cur=saved==="dark"||saved==="system"?saved:"light";
-  document.querySelector(`input[name=theme][value=${cur}]`).checked=true;
-  document.querySelectorAll("input[name=theme]").forEach(r=>r.onchange=()=>{
-    const v=r.value;
-    if(v==="system") root.removeAttribute("data-theme"); else root.setAttribute("data-theme",v);
-    try{localStorage.setItem("theme",v);}catch(e){}
-  });
-}
+
+form.innerHTML=personFormHTML("p-");
+initPerson(form,()=>run());
+$("#go").onclick=()=>run();
 initTheme();
-initForm();
+
+// 공유 링크로 들어온 경우: 폼을 채우고 바로 결과 보여주기
+const shared=decodeShare(location.hash);
+if(shared){ fillPerson(form,shared); run(true); }

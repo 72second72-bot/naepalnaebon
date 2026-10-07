@@ -5,6 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>나의 사주 · 월별 운세 보기</title>
 <meta name="description" content="이름, 성별, 생년월일시를 입력하면 사주 원국과 대운, 앞으로의 월별 연애·일·건강운을 풀어드려요.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="나의 사주">
+<meta property="og:title" content="나의 사주 · 월별 운세 보기">
+<meta property="og:description" content="생년월일시만 넣으면 사주 여덟 글자, 타고난 성향, 10년 대운, 월별 연애·일·건강 운을 무료로 풀어드려요.">
+<meta property="og:url" content="https://hms-saju.vercel.app/">
+<meta property="og:image" content="https://hms-saju.vercel.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#2F4A8A">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,6 +32,7 @@ else document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light
 <header class="intro">
   <div class="wrap">
     <div class="topbar">
+      <nav class="nav" aria-label="메뉴"><a href="./" aria-current="page">사주 보기</a><a href="gunghap.html">궁합 보기</a></nav>
       <div class="seg theme-seg" role="radiogroup" aria-label="화면 테마">
         <label><input type="radio" name="theme" value="light"><span>밝게</span></label>
         <label><input type="radio" name="theme" value="dark"><span>어둡게</span></label>
@@ -34,42 +46,9 @@ else document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light
     <p class="lead">생년월일시를 입력하면 사주 여덟 글자와 타고난 성향, 10년 단위 대운, 올해 남은 달과 내년 12월까지의 연애·일·건강 흐름을 쉬운 말로 풀어드려요.</p>
 
     <div class="card" id="inputs">
-      <div class="grid">
-        <div class="field"><label class="t" for="name">이름</label><input type="text" id="name" placeholder="예: 홍길동" maxlength="20" autocomplete="off"></div>
-        <div class="field"><span class="t" style="display:block;font-size:14px;font-weight:700;margin-bottom:8px">성별</span>
-          <div class="seg" role="radiogroup" aria-label="성별">
-            <label><input type="radio" name="g" value="M"><span>남성</span></label>
-            <label><input type="radio" name="g" value="F"><span>여성</span></label>
-          </div></div>
-        <div class="field full"><span class="t" style="display:block;font-size:14px;font-weight:700;margin-bottom:8px">생년월일</span>
-          <div class="row2" style="margin-bottom:8px">
-            <div class="seg" role="radiogroup" aria-label="양력 음력">
-              <label><input type="radio" name="cal" value="solar" checked><span>양력</span></label>
-              <label><input type="radio" name="cal" value="lunar"><span>음력</span></label>
-            </div>
-            <label class="check" id="leapWrap" hidden style="margin-top:0"><input type="checkbox" id="leap"> 윤달이에요</label>
-          </div>
-          <div class="row3">
-            <input type="number" id="y" placeholder="년 (예: 1996)" inputmode="numeric" aria-label="태어난 해">
-            <input type="number" id="m" placeholder="월" inputmode="numeric" aria-label="태어난 월">
-            <input type="number" id="d" placeholder="일" inputmode="numeric" aria-label="태어난 일">
-          </div></div>
-        <div class="field"><label class="t" for="hh">태어난 시간</label>
-          <div class="row2"><select id="hh" aria-label="시"></select><select id="mi" aria-label="분"></select></div>
-          <label class="check"><input type="checkbox" id="unk"> 시간을 몰라요</label></div>
-        <div class="field"><label class="t" for="place">태어난 곳</label>
-          <select id="place">
-            <option value="126.98" selected>서울</option><option value="126.70">인천</option><option value="127.01">경기</option>
-            <option value="127.73">강원 영서</option><option value="128.90">강원 영동</option><option value="127.38">대전·세종</option>
-            <option value="127.49">충북</option><option value="126.67">충남</option><option value="127.15">전북</option>
-            <option value="126.85">광주</option><option value="126.46">전남</option><option value="128.60">대구</option>
-            <option value="128.73">경북 내륙</option><option value="129.37">경북 동해안</option><option value="129.08">부산</option>
-            <option value="129.31">울산</option><option value="128.68">경남</option><option value="126.53">제주</option>
-            <option value="135.00">해외·잘 모름</option>
-          </select></div>
-      </div>
+      <div id="person"></div>
       <div class="actions"><button class="btn" id="go">사주 보기</button><p class="err" id="err" role="alert"></p></div>
-      <p class="privacy">입력한 정보는 어디에도 저장되거나 전송되지 않고, 이 화면 안에서만 계산돼요.</p>
+      <p class="privacy">입력한 정보는 어디에도 저장되거나 전송되지 않고, 이 화면 안에서만 계산돼요. <a href="privacy.html">개인정보처리방침</a></p>
     </div>
   </div>
 </header>
@@ -78,6 +57,7 @@ else document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light
   <button class="btn" onclick="document.querySelector('#inputs').scrollIntoView({behavior:'smooth'})">다른 사람 사주 보기</button><br>
   사주는 재미와 자기 성찰을 위한 참고용이에요. 중요한 결정이나 건강 문제는 꼭 전문가와 상의하세요.<br>
   절기 시각은 천문 계산식으로 구해 실제와 몇 분 차이가 날 수 있어요. 절기 바뀌는 날 경계에 태어났다면 결과가 달라질 수 있어요.
+  <p class="foot-links"><a href="gunghap.html">궁합 보기</a> · <a href="guide.html">이용 안내</a> · <a href="privacy.html"><b>개인정보처리방침</b></a></p>
 </div></footer>
 <script type="module" src="js/main.js"></script>
 </body>

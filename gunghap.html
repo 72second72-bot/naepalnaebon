@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>사주 궁합 보기 · 두 사람의 궁합</title>
+<meta name="description" content="두 사람의 생년월일시로 성격·생활·띠 궁합과 서로 채워 주는 기운을 풀어드려요.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="나의 사주">
+<meta property="og:title" content="사주 궁합 보기 · 두 사람의 궁합">
+<meta property="og:description" content="두 사람의 생년월일시로 성격·생활·띠 궁합과 서로 채워 주는 기운을 무료로 풀어드려요.">
+<meta property="og:url" content="https://hms-saju.vercel.app/gunghap.html">
+<meta property="og:image" content="https://hms-saju.vercel.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#2F4A8A">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&family=Noto+Serif+KR:wght@600;900&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<script>
+// 테마: 기본 밝게. 저장값 light/dark/system (system이면 속성을 빼서 기기 설정을 따름)
+(function(){var t;try{t=localStorage.getItem("theme");}catch(e){}
+if(t==="system")document.documentElement.removeAttribute("data-theme");
+else document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light");})();
+</script>
+</head>
+<body>
+<header class="intro">
+  <div class="wrap">
+    <div class="topbar">
+      <nav class="nav" aria-label="메뉴"><a href="./">사주 보기</a><a href="gunghap.html" aria-current="page">궁합 보기</a></nav>
+      <div class="seg theme-seg" role="radiogroup" aria-label="화면 테마">
+        <label><input type="radio" name="theme" value="light"><span>밝게</span></label>
+        <label><input type="radio" name="theme" value="dark"><span>어둡게</span></label>
+        <label><input type="radio" name="theme" value="system"><span>시스템</span></label>
+      </div>
+    </div>
+    <div class="five" aria-hidden="true">
+      <span class="el-목 hanja">木</span><span class="el-화 hanja">火</span><span class="el-토 hanja">土</span><span class="el-금 hanja">金</span><span class="el-수 hanja">水</span>
+    </div>
+    <h1>두 사람의 기운은<br>어떻게 어울릴까요</h1>
+    <p class="lead">두 사람의 생년월일시를 입력하면 성격 궁합, 함께 사는 생활 궁합, 띠 궁합, 서로 채워 주는 기운과 함께하기 좋은 달을 쉬운 말로 풀어드려요.</p>
+    <div class="card gh-card">
+      <h3 class="gh-who">첫 번째 사람</h3>
+      <div id="personA"></div>
+    </div>
+    <div class="card gh-card">
+      <h3 class="gh-who">두 번째 사람</h3>
+      <div id="personB"></div>
+      <div class="actions"><button class="btn" id="go">궁합 보기</button><p class="err" id="err" role="alert"></p></div>
+      <p class="privacy">입력한 정보는 어디에도 저장되거나 전송되지 않고, 이 화면 안에서만 계산돼요. <a href="privacy.html">개인정보처리방침</a></p>
+    </div>
+  </div>
+</header>
+<main id="result" hidden></main>
+<footer class="again"><div class="wrap">
+  <button class="btn" onclick="document.querySelector('#personA').scrollIntoView({behavior:'smooth'})">다른 궁합 보기</button><br>
+  궁합은 재미와 관계를 돌아보기 위한 참고용이에요. 결과가 관계의 좋고 나쁨을 결정하지 않아요.
+  <p class="foot-links"><a href="./">사주 보기</a> · <a href="guide.html">이용 안내</a> · <a href="privacy.html"><b>개인정보처리방침</b></a></p>
+</div></footer>
+<script type="module" src="js/gunghap.js"></script>
+</body>
+</html>

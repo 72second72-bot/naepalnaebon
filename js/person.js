@@ -1,0 +1,116 @@
+// ===== 한 사람의 입력 폼: 사주 보기·궁합 보기에서 함께 쓴다 =====
+import {lunarToSolar, monthlyRange} from "./engine.js";
+
+export const PLACES=[["126.98","서울"],["126.70","인천"],["127.01","경기"],["127.73","강원 영서"],["128.90","강원 영동"],["127.38","대전·세종"],
+ ["127.49","충북"],["126.67","충남"],["127.15","전북"],["126.85","광주"],["126.46","전남"],["128.60","대구"],["128.73","경북 내륙"],
+ ["129.37","경북 동해안"],["129.08","부산"],["129.31","울산"],["128.68","경남"],["126.53","제주"],["135.00","해외·잘 모름"]];
+
+// px: 같은 화면에 폼이 여러 개일 때 라디오 이름이 겹치지 않게 붙이는 접두어
+export function personFormHTML(px){
+  const opt=PLACES.map(([v,n])=>`<option value="${v}">${n}</option>`).join("");
+  return `
+  <div class="grid">
+    <div class="field"><label class="t" for="${px}name">이름</label><input type="text" id="${px}name" data-f="name" placeholder="예: 홍길동" maxlength="20" autocomplete="off"></div>
+    <div class="field"><span class="t">성별</span>
+      <div class="seg" role="radiogroup" aria-label="성별">
+        <label><input type="radio" name="${px}g" value="M"><span>남성</span></label>
+        <label><input type="radio" name="${px}g" value="F"><span>여성</span></label>
+      </div></div>
+    <div class="field full"><span class="t">생년월일</span>
+      <div class="row2" style="margin-bottom:8px">
+        <div class="seg" role="radiogroup" aria-label="양력 음력">
+          <label><input type="radio" name="${px}cal" value="solar" checked><span>양력</span></label>
+          <label><input type="radio" name="${px}cal" value="lunar"><span>음력</span></label>
+        </div>
+        <label class="check" data-f="leapWrap" hidden style="margin-top:0"><input type="checkbox" data-f="leap"> 윤달이에요</label>
+      </div>
+      <div class="row3">
+        <input type="number" data-f="y" placeholder="년 (예: 1996)" inputmode="numeric" aria-label="태어난 해">
+        <input type="number" data-f="m" placeholder="월" inputmode="numeric" aria-label="태어난 월">
+        <input type="number" data-f="d" placeholder="일" inputmode="numeric" aria-label="태어난 일">
+      </div></div>
+    <div class="field"><label class="t" for="${px}hh">태어난 시간</label>
+      <div class="row2"><select id="${px}hh" data-f="hh" aria-label="시"></select><select data-f="mi" aria-label="분"></select></div>
+      <label class="check"><input type="checkbox" data-f="unk"> 시간을 몰라요</label></div>
+    <div class="field"><label class="t" for="${px}place">태어난 곳</label>
+      <select id="${px}place" data-f="place">${opt}</select></div>
+  </div>`;
+}
+
+const F=(root,k)=>root.querySelector(`[data-f="${k}"]`);
+const radio=(root,k)=>root.querySelector(`input[type=radio][name$="${k}"]:checked`);
+
+export function initPerson(root,onEnter){
+  const hs=F(root,"hh"), ms=F(root,"mi");
+  hs.innerHTML=Array.from({length:24},(_,i)=>`<option value="${i}">${String(i).padStart(2,"0")}시</option>`).join("");
+  ms.innerHTML=Array.from({length:12},(_,i)=>`<option value="${i*5}">${String(i*5).padStart(2,"0")}분</option>`).join("");
+  hs.value="12";
+  F(root,"unk").onchange=()=>{hs.disabled=ms.disabled=F(root,"unk").checked;};
+  root.querySelectorAll('input[name$="cal"]').forEach(r=>r.onchange=()=>{F(root,"leapWrap").hidden=radio(root,"cal").value!=="lunar";});
+  if(onEnter) root.querySelectorAll("input").forEach(i=>i.addEventListener("keydown",e=>{if(e.key==="Enter")onEnter();}));
+}
+
+// 입력값 읽기 → {f} 또는 {error}
+export function readPerson(root){
+  const y=+F(root,"y").value, m=+F(root,"m").value, d=+F(root,"d").value;
+  if(!y||y<1920||y>2030) return {error:"태어난 해를 1920~2030 사이로 입력해 주세요."};
+  if(!m||m<1||m>12) return {error:"태어난 월을 1~12 사이로 입력해 주세요."};
+  if(!d||d<1||d>31) return {error:"태어난 일을 1~31 사이로 입력해 주세요."};
+  const gender=radio(root,"g")?.value;
+  if(!gender) return {error:"성별을 선택해 주세요."};
+  const calType=radio(root,"cal").value, leap=F(root,"leap").checked;
+  const unknownTime=F(root,"unk").checked;
+  const hh=+F(root,"hh").value, mi=+F(root,"mi").value;
+  let solar={y,m,d}, lunarStr="";
+  if(calType==="lunar"){
+    const s=lunarToSolar(y,m,d,leap);
+    if(!s) return {error:`음력 ${y}년 ${leap?"윤":""}${m}월 ${d}일을 찾지 못했어요. 날짜나 윤달 여부를 확인해 주세요.`};
+    solar=s; lunarStr=`${y}.${leap?"윤":""}${m}.${d}`;
+  } else if(new Date(Date.UTC(y,m-1,d)).getUTCMonth()!==m-1) return {error:"존재하지 않는 날짜예요. 다시 확인해 주세요."};
+  const name=F(root,"name").value.trim().slice(0,20);
+  const place=F(root,"place").value;
+  const raw={n:name,g:gender,c:calType==="lunar"?"l":"s",lp:leap?1:0,y,m,d,t:unknownTime?"":String(hh).padStart(2,"0")+String(mi).padStart(2,"0"),p:place};
+  return {f:{name,gender,calType,lunarStr,solarDate:solar,hh,mi,unknownTime,lon:+place,raw}};
+}
+export const chartInput=f=>({y:f.solarDate.y,m:f.solarDate.m,d:f.solarDate.d,hh:f.hh,mi:f.mi,unknownTime:f.unknownTime,lon:f.lon,gender:f.gender,useDst:null});
+
+// 공유 링크에서 받은 값으로 폼 채우기
+export function fillPerson(root,r){
+  F(root,"name").value=r.n||"";
+  const set=(k,v)=>{const el=root.querySelector(`input[type=radio][name$="${k}"][value="${v}"]`); if(el) el.checked=true;};
+  set("g",r.g); set("cal",r.c==="l"?"lunar":"solar");
+  F(root,"leapWrap").hidden=r.c!=="l"; F(root,"leap").checked=r.lp==1;
+  F(root,"y").value=r.y; F(root,"m").value=r.m; F(root,"d").value=r.d;
+  const unk=!r.t; F(root,"unk").checked=unk; F(root,"hh").disabled=F(root,"mi").disabled=unk;
+  if(!unk){F(root,"hh").value=String(+r.t.slice(0,2)); F(root,"mi").value=String(+r.t.slice(2,4));}
+  if(PLACES.some(([v])=>v===r.p)) F(root,"place").value=r.p;
+}
+
+// ===== 공유 링크: 주소의 # 뒤에 담는다 (# 뒷부분은 서버로 전송되지 않음) =====
+const KEYS=["n","g","c","lp","y","m","d","t","p"];
+export function encodeShare(people){ // people: {a:raw, b:raw} 또는 {"":raw}
+  const q=new URLSearchParams();
+  for(const [px,r] of Object.entries(people)) KEYS.forEach(k=>{ if(r[k]!==""&&r[k]!=null&&!(k==="lp"&&!r[k])) q.set(px+k,r[k]); });
+  return q.toString();
+}
+export function decodeShare(hash,px=""){
+  const q=new URLSearchParams(hash.replace(/^#/,""));
+  if(!q.get(px+"y")) return null;
+  const r={}; KEYS.forEach(k=>r[k]=q.get(px+k)??""); return r;
+}
+
+// 공유 버튼 동작: 휴대폰은 공유 창, PC는 링크 복사
+export async function shareLink(url,title,msgEl){
+  if(navigator.share){
+    try{ await navigator.share({title,url}); return; }catch(e){ if(e&&e.name==="AbortError") return; }
+  }
+  try{ await navigator.clipboard.writeText(url); msgEl.textContent="링크를 복사했어요. 카카오톡이나 문자에 붙여 넣어 보내세요."; }
+  catch(e){ window.prompt("아래 링크를 복사해 주세요.",url); }
+}
+
+// 분석 기간: 올해 남은 달(이번 달 포함) ~ 내년 12월. 달 이름은 월운이 시작하는 양력 달 기준
+export function periodMonths(){
+  const now=new Date(), kst=new Date(now.getTime()+9*3600000);
+  const thisY=kst.getUTCFullYear(), from=thisY*12+kst.getUTCMonth()+1, to=(thisY+1)*12+12;
+  return monthlyRange(now,thisY+1).filter(mo=>{const k=mo.calYear*12+mo.calMonth; return k>=from&&k<=to;});
+}
