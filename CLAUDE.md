@@ -70,6 +70,9 @@ supabase/saju_update_2.sql  2차 확장 (deleted_at 삭제함, get_records 검�
 supabase/saju_update_1.sql  1차 확장 (전체 저장·이름 가림·궁합 한 줄·유입/기기/결과 항목·get_records·purge_before, 자동 삭제 제거) — 2026-10-07 실행 완료
 tools/build_pages.py 검색용 정적 페이지 생성기: `python tools/build_pages.py` 실행 → 2027/(띠별 신년운세 13쪽), ilju/(60일주 61쪽), gunghap-ddi/(띠 궁합 79쪽), sitemap.xml 생성. 문장을 고치면 다시 실행 후 커밋
 tools/build_more.py  60일주·띠 궁합 페이지 함수 (js/ilju.js, js/johu.js를 읽어 씀)
+tools/promo_cards.py SNS용 카드 이미지(1080×1350) 생성 → promo/2027/ (배포 제외)
+tools/og_make.py     링크 미리보기 이미지 생성 (Pretendard 글꼴 필요)
+js/kakao.js          카카오톡 공유 (KAKAO_JS_KEY 비어 있으면 버튼 숨김)
 tools/data/          생성기 문장 원본 (ddi2027.json, ddi_traits.json). tools/는 배포 제외
 og.png / og-gunghap.png / og-2027.png  링크 미리보기 이미지 (그래프가 들어간 디자인)
 robots.txt, sitemap.xml  검색 등록용 (관리자 페이지는 검색 제외)

@@ -567,3 +567,7 @@ table.heat tr:last-child td.now{box-shadow:0 0 0 3.5px rgba(214,48,75,.22),0 6px
 .seo .gh-score{margin:6px 0 18px}
 .seo .chips{margin:4px 0 18px}
 table.ddi-big td a{display:block;color:inherit;text-decoration:none}
+.nav{flex-wrap:wrap}
+@media (max-width:440px){.nav{gap:6px}.nav a{font-size:14px;padding:7px 11px;gap:4px}.nav-ic{width:1.4em;height:1.4em}}
+.sbtn.kakao{background:#FEE500;color:#191919}
+.sbtn.kakao:hover{background:#FDD800}

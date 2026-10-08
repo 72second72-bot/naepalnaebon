@@ -1,9 +1,10 @@
 // ===== 결과 공유: 링크 복사 · 공유하기 · 이미지로 저장 · PDF로 저장 =====
+import {kakaoOn, kakaoShare} from "./kakao.js";
 const inKakao=/KAKAOTALK/i.test(navigator.userAgent);
 
 // 화면에 넣을 공유 카드
 export function shareCardHTML(id,note,{mini=false}={}){
-  const btns=`<button class="sbtn" data-act="copy"><span class="si">🔗</span>링크 복사</button>
+  const btns=`${kakaoOn()?`<button class="sbtn kakao" data-act="kakao"><span class="si">💬</span>카카오톡</button>`:""}<button class="sbtn" data-act="copy"><span class="si">🔗</span>링크 복사</button>
       ${navigator.share?`<button class="sbtn" data-act="share"><span class="si">📤</span>공유하기</button>`:""}
       <button class="sbtn" data-act="image"><span class="si">🖼️</span>이미지로 저장</button>
       <button class="sbtn" data-act="pdf"><span class="si">📄</span>PDF로 저장</button>`;
@@ -30,6 +31,7 @@ export function wireShareCard(card,opts){
   card.querySelectorAll("[data-act]").forEach(b=>b.onclick=async()=>{
     const act=b.dataset.act;
     opts.onShare?.(act);
+    if(act==="kakao") return kakaoShare({title:opts.title,desc:opts.kakaoDesc||"생년월일만 넣으면 사주·대운·월별 운을 무료로 풀어 드려요.",image:opts.ogImage||(location.origin+"/og.png"),url:opts.url}).catch(()=>say("카카오톡 공유를 불러오지 못했어요. 링크 복사를 이용해 주세요."));
     if(act==="copy") return copyLink(opts.url,say);
     if(act==="share"){ try{ await navigator.share({title:opts.title,url:opts.url}); }catch(e){} return; }
     if(act==="image") return saveImage(opts,say,b);

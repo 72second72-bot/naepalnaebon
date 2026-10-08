@@ -38,7 +38,7 @@ function decorate(f){
   const note=`링크에는 입력한 ${f.name?"이름과 ":""}생년월일이 담겨요.`;
   hero.querySelector(".wrap").insertAdjacentHTML("beforeend",shareCardHTML("shareTop",note));
   res.insertAdjacentHTML("beforeend",`<section class="share-end"><div class="wrap">${shareCardHTML("shareEnd",note)}</div></section>`);
-  const opts={url,title,imageEl:hero,fileName:"saju_"+(f.name||"result"),onShare:m=>track("share",{page:"index·"+m})};
+  const opts={url,title,kakaoDesc:(hero.querySelector("h2.big")?.innerText||"").replace(/\s+/g," "),imageEl:hero,fileName:"saju_"+(f.name||"result"),onShare:m=>track("share",{page:"index·"+m})};
   wireShareCard($("#shareTop"),opts); wireShareCard($("#shareEnd"),opts);
   // 용어 풀이: 본문 용어에 밑줄 + 맨 아래 용어 사전
   const terms=markTerms(res);
