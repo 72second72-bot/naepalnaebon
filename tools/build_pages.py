@@ -59,7 +59,7 @@ def page(path,title,desc,body,og="og.png",depth=1):
 <script>(function(){{var t;try{{t=localStorage.getItem("theme");}}catch(e){{}}if(t==="system")document.documentElement.removeAttribute("data-theme");else document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light");}})();</script>
 </head>
 <body>
-<div class="wrap" style="padding-top:20px"><div class="topbar"><nav class="nav" aria-label="메뉴"><a href="{up}"><span class="nav-ic" aria-hidden="true">🔮</span>사주 보기</a><a href="{up}gunghap.html"><span class="nav-ic" aria-hidden="true">💞</span>궁합 보기</a><a href="{up}2027/"{' aria-current="page"' if path.startswith("2027") else ""}><span class="nav-ic" aria-hidden="true">🐑</span>띠별 운세</a></nav></div></div>
+<div class="wrap" style="padding-top:20px"><div class="topbar"><nav class="nav" aria-label="메뉴"><a href="{up}"><span class="nav-ic" aria-hidden="true">🔮</span>사주 보기</a><a href="{up}gunghap.html"><span class="nav-ic" aria-hidden="true">💞</span>궁합 보기</a><a href="{up}2027/"{' aria-current="page"' if path.startswith("2027") else ""}><span class="nav-ic" aria-hidden="true">🐑</span>띠별 운세</a><a href="{up}today/"{' aria-current="page"' if path.startswith("today") else ""}><span class="nav-ic" aria-hidden="true">☀️</span>오늘의 운세</a></nav></div></div>
 <main class="seo"><div class="wrap">
 {body}
 <p class="foot-links"><a href="{up}">사주 보기</a> · <a href="{up}gunghap.html">궁합 보기</a> · <a href="{up}2027/">2027 띠별 운세</a> · <a href="{up}ilju/">60일주 풀이</a> · <a href="{up}gunghap-ddi/">띠 궁합</a> · <a href="{up}guide.html">이용 안내</a> · <a href="{up}privacy.html">개인정보처리방침</a></p>
@@ -147,6 +147,9 @@ def build_sitemap():
     from datetime import date
     today=date.today().isoformat()
     items="".join(f"<url><loc>{SITE}/{u}</loc><lastmod>{today}</lastmod><priority>{p}</priority></url>" for u,p in URLS)
+    # 오늘의 운세(today/) 주소는 build_today.py가 매일 넣으므로 그대로 남김
+    if os.path.exists("sitemap.xml"):
+        items+="".join(re.findall(r"<url><loc>[^<]*/today/[^<]*</loc>.*?</url>",io.open("sitemap.xml",encoding="utf-8").read()))
     io.open("sitemap.xml","w",encoding="utf-8",newline="\n").write(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{items}</urlset>\n')
     print("sitemap 주소", len(URLS))
 

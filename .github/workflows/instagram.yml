@@ -1,0 +1,19 @@
+# 매일 한국 시간 아침 7시 30분쯤 오늘의 운세 이미지를 인스타그램에 올림
+# 저장소 Settings → Secrets에 IG_USER_ID, IG_ACCESS_TOKEN 이 있어야 동작 (없으면 건너뜀)
+name: 인스타 오늘의 운세 올리기
+on:
+  schedule:
+    - cron: "30 22 * * *"  # UTC 22:30 = 한국 07:30
+  workflow_dispatch: {}
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - name: 인스타 게시
+        env:
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+        run: python tools/post_instagram.py

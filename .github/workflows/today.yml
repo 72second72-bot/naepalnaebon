@@ -1,0 +1,24 @@
+# 매일 한국 시간 00시 5분쯤 오늘의 운세 페이지·인스타 이미지를 새로 만들어 커밋 → Vercel 자동 배포
+name: 오늘의 운세 만들기
+on:
+  schedule:
+    - cron: "5 15 * * *"   # UTC 15:05 = 한국 00:05 (GitHub 사정으로 몇십 분 늦을 수 있음)
+  workflow_dispatch: {}     # Actions 화면에서 수동 실행 버튼
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install pillow==10.4.0
+      - run: python tools/build_today.py
+      - name: 커밋·푸시
+        run: |
+          git config user.name "황민수"
+          git config user.email "72second72@gmail.com"
+          git add today sitemap.xml
+          git diff --cached --quiet || git commit -m "오늘의 운세 $(TZ=Asia/Seoul date +%F)"
+          git push
