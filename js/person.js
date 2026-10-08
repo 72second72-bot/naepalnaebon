@@ -46,7 +46,7 @@ const radio=(root,k)=>root.querySelector(`input[type=radio][name$="${k}"]:checke
 export function initPerson(root,onEnter){
   const hs=F(root,"hh"), ms=F(root,"mi");
   hs.innerHTML=Array.from({length:24},(_,i)=>`<option value="${i}">${String(i).padStart(2,"0")}시</option>`).join("");
-  ms.innerHTML=Array.from({length:12},(_,i)=>`<option value="${i*5}">${String(i*5).padStart(2,"0")}분</option>`).join("");
+  ms.innerHTML=Array.from({length:60},(_,i)=>`<option value="${i}">${String(i).padStart(2,"0")}분</option>`).join("");
   hs.value="12";
   F(root,"y").addEventListener("input",()=>{ // 8자리(19960726)를 넣으면 년·월·일로 나눠 채움
     const v=F(root,"y").value.replace(/\D/g,"");
