@@ -11,7 +11,7 @@ uid=os.environ.get("IG_USER_ID",""); tok=os.environ.get("IG_ACCESS_TOKEN","")
 if not uid or not tok:
     print("IG_USER_ID / IG_ACCESS_TOKEN 이 없어 건너뜀"); sys.exit(0)
 import build_today as T
-API="https://graph.facebook.com/v21.0"
+API="https://graph.facebook.com/v26.0"
 d=(datetime.utcnow()+timedelta(hours=9)).date()
 F=[T.fortune(d,b) for b in range(12)]
 cnt={}
