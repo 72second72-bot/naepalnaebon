@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /admin.html
 
-Sitemap: https://hms-saju.vercel.app/sitemap.xml
+Sitemap: https://naepalnaebon.vercel.app/sitemap.xml

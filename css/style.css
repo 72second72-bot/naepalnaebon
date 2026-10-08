@@ -578,3 +578,7 @@ table.ddi-big td a{display:block;color:inherit;text-decoration:none}
 .today-card .kv dt{white-space:nowrap}
 .today-years{margin:10px 0 6px;padding-left:18px}
 .today-years li{margin:3px 0}
+/* 로고 글씨: 내팔내본 */
+.brand{font-weight:900;font-size:24px;letter-spacing:-0.04em;color:var(--ink);text-decoration:none;margin-right:auto;white-space:nowrap}
+.brand b{color:var(--accent);font-weight:900}
+@media (max-width:520px){.topbar{gap:10px}.brand{font-size:22px}}

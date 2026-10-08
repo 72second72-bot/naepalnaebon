@@ -49,7 +49,7 @@ def build_ilju():
 {cta("ilju-"+ilju_slug(i))}
 <section class="seo-sec"><h2>같은 {STEM_KR[s]}{STEM_EL[s]} 일주</h2><p class="seo-links">{" ".join(f'<a href="{ilju_slug(j)}.html">{STEM_KR[j%10]}{BR_KR[j%12]}일주</a>' for j in same)}</p></section>'''
         first=t["n"].split("요.")[0]+"요."
-        title=f"{kr}일주({gz}) 성격·연애·직업 풀이 | 나의 사주"
+        title=f"{kr}일주({gz}) 성격·연애·직업 풀이 | 내팔내본"
         desc=f"{kr}일주 특징: {first} 남자·여자 {kr}일주의 연애와 어울리는 직업, 계절별 차이까지."
         write(f"ilju/{ilju_slug(i)}.html",page(f"ilju/{ilju_slug(i)}.html",title,desc,body))
         URLS.append((f"ilju/{ilju_slug(i)}.html",0.7))
@@ -61,7 +61,7 @@ def build_ilju():
 <p class="seo-lead">일주는 태어난 날의 두 글자로, 사주에서 <b>나 자신과 배우자 자리</b>를 보여 줘요. 내 일주를 모르면 아래 버튼으로 생년월일을 넣어 바로 확인할 수 있어요.</p>
 {cta("ilju-index")}
 {lists}'''
-    write("ilju/",page("ilju/","60일주 성격·연애·직업 풀이 - 갑자일주부터 계해일주까지 | 나의 사주","갑자일주부터 계해일주까지 60일주의 성격, 남녀 연애 스타일, 어울리는 직업과 계절별 차이를 무료로 확인하세요.",body))
+    write("ilju/",page("ilju/","60일주 성격·연애·직업 풀이 - 갑자일주부터 계해일주까지 | 내팔내본","갑자일주부터 계해일주까지 60일주의 성격, 남녀 연애 스타일, 어울리는 직업과 계절별 차이를 무료로 확인하세요.",body))
     URLS.append(("ilju/",0.8))
     print("60일주 페이지 61개")
 
@@ -105,7 +105,7 @@ def build_ddi_gunghap():
 <div class="seo-cta"><p><b>진짜 궁합은 띠보다 일주가 더 중요해요.</b> 두 사람의 생년월일로 정밀 궁합을 무료로 확인해 보세요.</p>
 <a class="seo-btn" href="../gunghap.html?utm_source=ddi-{slug}">두 사람 궁합 무료로 보기 →</a><a class="seo-btn line" href="../?utm_source=ddi-{slug}">내 사주 보기</a></div>
 <section class="seo-sec"><h2>{A}띠의 다른 궁합</h2><p class="seo-links">{" ".join(f'<a href="{SLUG[min(a,j)]}-{SLUG[max(a,j)]}.html">{A}띠 {ANIMALS[j]}띠</a>' for j in range(12) if j!=b)}</p></section>'''
-            title=f"{pair} 궁합 {score}점 - {name} | 나의 사주"
+            title=f"{pair} 궁합 {score}점 - {name} | 내팔내본"
             desc=f"{pair} 궁합은 {name} 관계로 {score}점. {txt[:60]} 두 띠의 성격과 연애 스타일까지 확인하세요."
             write(f"gunghap-ddi/{slug}.html",page(f"gunghap-ddi/{slug}.html",title,desc,body,og="og-gunghap.png"))
             URLS.append((f"gunghap-ddi/{slug}.html",0.6))
@@ -124,6 +124,6 @@ def build_ddi_gunghap():
 <p class="small">◎ 잘 맞음(삼합·육합) · ○ 무난 · △ 사소한 마찰(형·원진) · ✕ 부딪힘(충)</p>
 <div class="seo-cta"><p><b>진짜 궁합은 띠보다 일주가 더 중요해요.</b> 두 사람의 생년월일로 정밀 궁합을 무료로 확인해 보세요.</p>
 <a class="seo-btn" href="../gunghap.html?utm_source=ddi-index">두 사람 궁합 무료로 보기 →</a></div>'''
-    write("gunghap-ddi/",page("gunghap-ddi/","12띠 궁합표 - 띠별 궁합 한눈에 보기 | 나의 사주","쥐띠부터 돼지띠까지 12띠 궁합표. 삼합·육합·충·원진 관계와 점수, 두 띠의 성격과 연애 스타일을 무료로 확인하세요.",body,og="og-gunghap.png"))
+    write("gunghap-ddi/",page("gunghap-ddi/","12띠 궁합표 - 띠별 궁합 한눈에 보기 | 내팔내본","쥐띠부터 돼지띠까지 12띠 궁합표. 삼합·육합·충·원진 관계와 점수, 두 띠의 성격과 연애 스타일을 무료로 확인하세요.",body,og="og-gunghap.png"))
     URLS.append(("gunghap-ddi/",0.8))
     print("띠 궁합 페이지 79개")

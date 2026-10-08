@@ -63,16 +63,16 @@ def five(img,x,y,s=58,gap=10):
         px=x+i*(s+gap); d.rounded_rectangle([px,y,px+s,y+s],radius=14,fill=c)
         d.text((px+s/2,y+s/2+2),ch,font=HAN(36),fill="white",anchor="mm")
 
-# ---------- 1) 메인: 나의 사주 능력치는? ----------
+# ---------- 1) 메인: 내팔내본 (내 팔자 내가 본다) ----------
 img=base(); d=ImageDraw.Draw(img)
 five(img,70,62)
-d.text((70,170),"나의 사주",font=B(78),fill=INK)
-d.text((70,262),"능력치는?",font=B(78),fill=ACC)
-d.text((72,372),"타고난 성향 · 10년 대운 · 월별 운 · 궁합",font=R(30),fill=SUB)
+d.text((70,165),"내 팔자,",font=B(78),fill=INK)
+d.text((70,257),"내가 본다",font=B(78),fill=ACC)
+d.text((72,370),"내팔내본 · 무료 사주 · 궁합 · 오늘의 운세",font=R(30),fill=SUB)
 grad_pill(img,(70,430),"무료로 바로 보기 →",B(28))
 heat(img,72,560-0,[3,2,4,4,5,3,4],now=2,cell=50,gap=8)
 radar(img,910,330,170,[3,4,3,2,4,5],["자립심","표현력","재물","책임감","배움","매력"])
-d.text((W-40,H-28),"hms-saju.vercel.app",font=B(22),fill=SUB,anchor="rs")
+d.text((W-40,H-28),"내팔내본 · naepalnaebon.vercel.app",font=B(22),fill=SUB,anchor="rs")
 img.save("og.png",optimize=True)
 
 # ---------- 2) 궁합: 우리 궁합 몇 점? ----------
@@ -90,7 +90,7 @@ img.paste(card,(0,0),card); d=ImageDraw.Draw(img)
 d.text((920,105),"큰 나무와 태양 커플",font=B(28),fill=ACC,anchor="mm")
 d.text((900,180),"87",font=B(104),fill=ACC,anchor="mm"); d.text((988,202),"점",font=B(34),fill=SUB,anchor="mm")
 radar(img,920,420,92,[5,4,4,3,5,4],["성격","생활","대화","돈","감정","띠"])
-d.text((W-40,H-28),"hms-saju.vercel.app",font=B(22),fill=SUB,anchor="rs")
+d.text((W-40,H-28),"내팔내본 · naepalnaebon.vercel.app",font=B(22),fill=SUB,anchor="rs")
 img.save("og-gunghap.png",optimize=True)
 
 # ---------- 3) 2027 신년운세 ----------
@@ -110,6 +110,6 @@ for a in ["쥐","소","범","토끼","용","뱀","말","양","원숭이","닭","
     w=d.textlength(a,font=B(24))+28
     d.rounded_rectangle([x,470,x+w,514],radius=22,fill=(255,255,255))
     d.text((x+w/2,492),a,font=B(24),fill=ACC2,anchor="mm"); x+=w+10
-d.text((W-40,H-28),"hms-saju.vercel.app",font=B(22),fill=(255,214,220),anchor="rs")
+d.text((W-40,H-28),"내팔내본 · naepalnaebon.vercel.app",font=B(22),fill=(255,214,220),anchor="rs")
 img.save("og-2027.png",optimize=True)
 print("ok")

@@ -58,7 +58,7 @@ x0=(W-6*150)/2
 for i in range(12):
     cx=x0+(i%6)*150+75; cy=1110+(i//6)*90
     d.text((cx,cy),ICON[i],font=EMO(64),embedded_color=True,anchor="mm")
-d.text((W/2,1300),"넘겨서 내 띠 찾기 →  hms-saju.vercel.app/2027",font=B(32),fill=(255,214,220),anchor="mm")
+d.text((W/2,1300),"넘겨서 내 띠 찾기 →  naepalnaebon.vercel.app/2027",font=B(32),fill=(255,214,220),anchor="mm")
 img.save("promo/2027/00_cover.png",optimize=True)
 
 # 띠별: 글이 아래 띠에 닿으면 글자 크기를 한 단계씩 줄여 다시 그림
@@ -79,7 +79,7 @@ def card(i,a,t,fs):
     for k,lab in [("love","연애"),("money","재물")]:
         d.text((80,y),lab,font=EB(38),fill=ACC); y=para(d,(200,y+2),t[k].split("요.")[0]+"요.",R(fs-2),W-280,(60,64,78),gap=1.5)+12
     d.rectangle([0,H-110,W,H],fill=ACC)
-    d.text((W/2,H-55),f"전체 풀이·좋은 달 → hms-saju.vercel.app/2027/{SLUG[i]}.html",font=B(32),fill="white",anchor="mm")
+    d.text((W/2,H-55),f"전체 풀이·좋은 달 → naepalnaebon.vercel.app/2027/{SLUG[i]}.html",font=B(32),fill="white",anchor="mm")
     return img,y
 for i,a in enumerate(ANIMALS):
     for fs in (34,32,30,28):

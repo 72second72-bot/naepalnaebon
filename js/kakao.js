@@ -1,6 +1,6 @@
 // ===== 카카오톡 공유 =====
 // 카카오 개발자 사이트(developers.kakao.com)에서 받은 'JavaScript 키'를 아래에 넣으면 공유 카드에 카카오톡 버튼이 생긴다.
-// 이 키는 공개용이라 코드에 있어도 괜찮지만, 카카오 설정에서 사이트 도메인(https://hms-saju.vercel.app)을 꼭 등록해야 동작한다.
+// 이 키는 공개용이라 코드에 있어도 괜찮지만, 카카오 설정에서 사이트 도메인(https://naepalnaebon.vercel.app)을 꼭 등록해야 동작한다.
 export const KAKAO_JS_KEY="";
 
 let ready=null;

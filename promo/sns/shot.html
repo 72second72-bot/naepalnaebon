@@ -15,6 +15,7 @@ html,body{margin:0;overflow:hidden;background:#fff}
 #frame.red{background:linear-gradient(160deg,#E5484D 0%,#C2185B 70%,#9A1450 100%);color:#fff}
 .brand{display:flex;align-items:center;justify-content:space-between;padding:0 30px;font-weight:800;font-size:15px}
 .brand .pill{background:#fff;color:#D6304B;border-radius:99px;padding:7px 14px;box-shadow:0 2px 10px rgba(214,48,75,.15)}
+.brand .pill .bb{color:#D6304B}.red .brand .pill .bb{color:#FFE1E6}
 .red .brand .pill{background:rgba(255,255,255,.18);color:#fff;box-shadow:none}
 .brand .no{color:#D6304B;opacity:.8;font-size:14px}
 .red .brand .no{color:#fff}
@@ -39,13 +40,15 @@ html,body{margin:0;overflow:hidden;background:#fff}
 .red .foot b{background:#fff;color:#C2185B}
 /* 마지막 안내 장 */
 .cta{position:absolute;left:30px;right:30px;text-align:center}
-.cta .big{font-size:40px;font-weight:800;line-height:1.25;letter-spacing:-1px}
-.cta .menu{display:grid;gap:12px;margin:34px 0}
-.cta .menu div{background:#fff;color:#1c2438;border-radius:20px;padding:18px 20px;font-size:21px;font-weight:800;text-align:left;display:flex;gap:14px;align-items:center}
-.cta .menu span{font-size:30px}
+.cta .logo{font-size:44px;font-weight:900;letter-spacing:-2px;line-height:1}.cta .logo b{color:#FFE1E6;font-weight:900}
+.cta .tag{font-size:19px;font-weight:700;color:#FFE1E6;margin:10px 0 22px}
+.cta .big{font-size:30px;font-weight:800;line-height:1.25;letter-spacing:-1px}
+.cta .menu{display:grid;gap:8px;margin:18px 0}
+.cta .menu>div{background:#fff;color:#1c2438;border-radius:18px;padding:10px 18px;font-size:19px;font-weight:800;text-align:left;display:flex;gap:14px;align-items:center}
+.cta .menu span{font-size:26px}
 .cta .menu small{display:block;font-size:14px;color:#8a7d84;font-weight:600;margin-top:2px}
-.cta .url{display:inline-block;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.6);border-radius:99px;padding:12px 24px;font-size:22px;font-weight:800}
-.cta .tags{margin-top:18px;font-size:15px;color:#FFE1E6;font-weight:600}
+.cta .url{display:inline-block;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.6);border-radius:99px;padding:10px 22px;font-size:20px;font-weight:800}
+.cta .tags{text-align:center;margin-top:18px;font-size:15px;color:#FFE1E6;font-weight:600}
 iframe{position:absolute;left:-9999px;top:0;width:480px;height:900px;border:0}
 </style>
 </head>
@@ -91,23 +94,24 @@ const F=document.getElementById("frame");
 F.style.height=H+"px";
 F.className=S.cover||S.cta?"red":"light";
 const top=story?120:34;   // 스토리는 위아래 가림 영역을 비움
-const brand=`<div class="brand" style="padding-top:${top}px"><span class="pill">${SET==="saju"?"🔮 무료 사주 풀이":"💞 무료 궁합 보기"}</span><span class="no">${I+1} / ${N}</span></div>`;
+const brand=`<div class="brand" style="padding-top:${top}px"><span class="pill">내팔<b class="bb">내본</b> · ${SET==="saju"?"무료 사주":"무료 궁합"}</span><span class="no">${I+1} / ${N}</span></div>`;
 
 if(S.cta){
-  F.innerHTML=brand+`<div class="cta" style="top:${story?260:110}px">
+  F.innerHTML=brand+`<div class="cta" style="top:${story?230:88}px">
+    <div class="logo">내팔<b>내본</b></div><div class="tag">내 팔자, 내가 본다</div>
     <div class="big">지금 바로<br>무료로 확인해 보세요</div>
     <div class="menu">
       <div><span>🔮</span><div>사주 보기<small>사주 원국 · 대운 · 월별 운세 · 상세 풀이</small></div></div>
       <div><span>💞</span><div>궁합 보기<small>점수 · 케미 그래프 · 싸움 TOP3 · 좋은 날</small></div></div>
       <div><span>🐑</span><div>2027 띠별 운세<small>정미년 붉은 양의 해, 내 띠의 한 해</small></div></div>
     </div>
-    <div class="url">hms-saju.vercel.app</div>
+    <div class="url">naepalnaebon.vercel.app</div>
     <div class="tags">회원가입 없이 · 생년월일만 넣으면 끝</div></div>`;
   document.title="READY";
 }else{
   F.innerHTML=brand+`<div class="head" style="padding-top:${S.cover?(story?70:30):(story?36:18)}px"><h1 style="${S.cover?"font-size:42px":""}">${S.h}</h1><p>${S.p}</p></div>
     <div class="phone"><div class="bar"><i></i></div><div class="shot"></div><div class="fade"></div></div>
-    <div class="foot"><b>hms-saju.vercel.app</b></div>`;
+    <div class="foot"><b>naepalnaebon.vercel.app</b></div>`;
   const head=F.querySelector(".head"), phone=F.querySelector(".phone"), foot=F.querySelector(".foot");
   foot.style.bottom=(story?122:22)+"px";
   const fr=document.createElement("iframe"); fr.src=src; document.body.appendChild(fr);

@@ -38,7 +38,7 @@ def publish(params):
         if get(c,{"fields":"status_code"}).get("status_code")=="FINISHED": break
         time.sleep(5)
     return call(f"{uid}/media_publish",{"creation_id":c})["id"]
-site="https://hms-saju.vercel.app/today/"
+site="https://naepalnaebon.vercel.app/today/"
 v=d.strftime("%Y%m%d")
 print("게시물", publish({"image_url":f"{site}insta.jpg?d={v}","caption":caption}))
 try: print("스토리", publish({"image_url":f"{site}insta-story.jpg?d={v}","media_type":"STORIES"}))

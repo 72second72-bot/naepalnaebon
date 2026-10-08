@@ -29,6 +29,7 @@
 - 공유 링크 형식: #s=코드 (궁합 #a=..&b=..), 코드는 입력값 JSON을 base64url로 바꾼 것. 예전 #y=… 형식도 읽음
 
 ## 배포
+- 이름(2026-10-08 사용자 결정): **내팔내본** (내 팔자 내가 본다) · 사주/궁합/운세, 영문 naepalnaebon. 도메인은 구입 안 함 → https://naepalnaebon.vercel.app 이 기본 주소, 옛 hms-saju.vercel.app은 301로 넘김
 - 사이트: https://hms-saju.vercel.app
 - 저장소: https://github.com/72second72-bot/HMS-saju (main 브랜치에 push하면 Vercel이 자동 배포)
 - `.vercelignore`로 인수인계파일·CLAUDE.md·tests·.claude는 배포에서 제외 (공개 주소로 404 확인)

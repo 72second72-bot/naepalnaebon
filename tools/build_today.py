@@ -90,7 +90,7 @@ def build_page(d,F,path,recent):
 </section>''' for b,f in enumerate(F))
     jump="".join(f'<a href="#{SLUG[b]}">{ICON[b]} {ANIMALS[b]}띠</a>' for b in range(12))
     rec="".join(f'<a href="{x.isoformat()}.html">{x.month}월 {x.day}일</a>' for x in recent)
-    title=f"오늘의 운세 {d.month}월 {d.day}일 {WEEK[d.weekday()]}요일 띠별 무료 운세 | 나의 사주"
+    title=f"오늘의 운세 {d.month}월 {d.day}일 {WEEK[d.weekday()]}요일 띠별 무료 운세 | 내팔내본"
     desc=f"{kdate(d)} {gz}일 오늘의 운세. 쥐띠부터 돼지띠까지 12띠와 년생별 총운·연애·금전·건강, 행운의 색과 숫자를 무료로 확인하세요."
     body=f'''<p class="crumb"><a href="../">홈</a> › 오늘의 운세</p>
 <p class="seo-kicker">매일 새로 쓰는 무료 운세</p>
@@ -128,7 +128,7 @@ def build_images(d,F):
         img=Image.new("RGB",(W,H),(255,248,247)); dr=ImageDraw.Draw(img)
         for y in range(headH):      # 빨간 그라데이션 머리
             t=y/headH; dr.line([(0,y),(W,y)],fill=(int(229*(1-t)+194*t),int(72*(1-t)+24*t),int(77*(1-t)+91*t)))
-        dr.text((W/2,top+40),f"{d.month}월 {d.day}일 {WEEK[d.weekday()]}요일 · {STEM_KR[ts]}{BR_KR[tb]}일",font=BD(38),fill=(255,226,230),anchor="mm")
+        dr.text((W/2,top+40),f"내팔내본 · {d.month}월 {d.day}일 {WEEK[d.weekday()]}요일 · {STEM_KR[ts]}{BR_KR[tb]}일",font=BD(38),fill=(255,226,230),anchor="mm")
         dr.text((W/2,top+125),"오늘의 띠별 운세",font=EB(96),fill="white",anchor="mm")
         y0=headH+(H-headH-110-rowH*12)//2
         for b,f in enumerate(F):
@@ -141,7 +141,7 @@ def build_images(d,F):
             for k in range(5): star(dr,sx+k*int(fs*0.95),cy,fs*0.42,ACC if k<f["total"] else (232,214,218))
             dr.text((sx+int(fs*4.85),cy),f["short"],font=RG(int(fs*0.86)),fill=(60,64,78),anchor="lm")
         dr.rectangle([0,H-110,W,H],fill=ACC)
-        dr.text((W/2,H-55),"띠·년생별 자세한 운세 → hms-saju.vercel.app/today",font=BD(34),fill="white",anchor="mm")
+        dr.text((W/2,H-55),"띠·년생별 운세는 내팔내본 → naepalnaebon.vercel.app/today",font=BD(34),fill="white",anchor="mm")
         return img
     os.makedirs("today",exist_ok=True)
     make(1080,1350,10,230,82,40).save("today/insta.jpg",quality=88,optimize=True)

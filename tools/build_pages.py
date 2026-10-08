@@ -8,7 +8,7 @@
 import io, os, json, re, html
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
-SITE="https://hms-saju.vercel.app"
+SITE="https://naepalnaebon.vercel.app"
 DATA=os.path.join(ROOT,"tools","data")
 def load(name):
     p=os.path.join(DATA,name)
@@ -44,11 +44,11 @@ def page(path,title,desc,body,og="og.png",depth=1):
 <link rel="canonical" href="{SITE}/{path}">
 <link rel="icon" href="{up}favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="article">
-<meta property="og:site_name" content="나의 사주">
+<meta property="og:site_name" content="내팔내본">
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:url" content="{SITE}/{path}">
-<meta property="og:image" content="{SITE}/{og}?v=2">
+<meta property="og:image" content="{SITE}/{og}?v=3">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#D6304B">
@@ -59,7 +59,7 @@ def page(path,title,desc,body,og="og.png",depth=1):
 <script>(function(){{var t;try{{t=localStorage.getItem("theme");}}catch(e){{}}if(t==="system")document.documentElement.removeAttribute("data-theme");else document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light");}})();</script>
 </head>
 <body>
-<div class="wrap" style="padding-top:20px"><div class="topbar"><nav class="nav" aria-label="메뉴"><a href="{up}"><span class="nav-ic" aria-hidden="true">🔮</span>사주 보기</a><a href="{up}gunghap.html"><span class="nav-ic" aria-hidden="true">💞</span>궁합 보기</a><a href="{up}2027/"{' aria-current="page"' if path.startswith("2027") else ""}><span class="nav-ic" aria-hidden="true">🐑</span>띠별 운세</a><a href="{up}today/"{' aria-current="page"' if path.startswith("today") else ""}><span class="nav-ic" aria-hidden="true">☀️</span>오늘의 운세</a></nav></div></div>
+<div class="wrap" style="padding-top:20px"><div class="topbar"><a class="brand" href="{up}">내팔<b>내본</b></a><nav class="nav" aria-label="메뉴"><a href="{up}"><span class="nav-ic" aria-hidden="true">🔮</span>사주 보기</a><a href="{up}gunghap.html"><span class="nav-ic" aria-hidden="true">💞</span>궁합 보기</a><a href="{up}2027/"{' aria-current="page"' if path.startswith("2027") else ""}><span class="nav-ic" aria-hidden="true">🐑</span>띠별 운세</a><a href="{up}today/"{' aria-current="page"' if path.startswith("today") else ""}><span class="nav-ic" aria-hidden="true">☀️</span>오늘의 운세</a></nav></div></div>
 <main class="seo"><div class="wrap">
 {body}
 <p class="foot-links"><a href="{up}">사주 보기</a> · <a href="{up}gunghap.html">궁합 보기</a> · <a href="{up}2027/">2027 띠별 운세</a> · <a href="{up}ilju/">60일주 풀이</a> · <a href="{up}gunghap-ddi/">띠 궁합</a> · <a href="{up}guide.html">이용 안내</a> · <a href="{up}privacy.html">개인정보처리방침</a></p>
@@ -127,7 +127,7 @@ def build_2027():
  <p class="small">같은 {a}띠라도 태어난 해의 천간에 따라 2027년 기운을 받는 방식이 달라요.</p></section>
 {cta("2027-"+slug)}
 <section class="seo-sec"><h2>다른 띠 운세</h2><p class="seo-links">{" ".join(f'<a href="{SLUG[i]}.html">{ICON[i]} {ANIMALS[i]}띠</a>' for i in range(12) if i!=b)}</p></section>'''
-        title=f"2027년 {a}띠 운세 - 정미년 총운·연애·재물·건강 | 나의 사주"
+        title=f"2027년 {a}띠 운세 - 정미년 총운·연애·재물·건강 | 내팔내본"
         desc=f"2027년 정미년 {a}띠 운세: {t['one']}. 총운, 연애, 재물, 건강, 좋은 달과 태어난 해별 운세까지 무료로 확인하세요."
         write(f"2027/{slug}.html",page(f"2027/{slug}.html",title,desc,body,og="og-2027.png"))
         URLS.append((f"2027/{slug}.html",0.8))
@@ -138,7 +138,7 @@ def build_2027():
 <p class="seo-lead">2027년은 촛불처럼 따뜻한 불(丁)과 여름 끝의 흙(未)이 만나는 <b>붉은 양의 해</b>예요. 내 띠를 눌러 총운·연애·재물·건강과 좋은 달을 확인해 보세요.</p>
 <div class="seo-cards">{"".join(cards)}</div>
 {cta("2027-index")}'''
-    write("2027/",page("2027/","2027년 띠별 신년운세 - 정미년 붉은 양의 해 | 나의 사주","2027년 정미년 쥐띠부터 돼지띠까지 12띠 신년운세. 총운, 연애, 재물, 건강, 좋은 달을 무료로 확인하세요.",body,og="og-2027.png"))
+    write("2027/",page("2027/","2027년 띠별 신년운세 - 정미년 붉은 양의 해 | 내팔내본","2027년 정미년 쥐띠부터 돼지띠까지 12띠 신년운세. 총운, 연애, 재물, 건강, 좋은 달을 무료로 확인하세요.",body,og="og-2027.png"))
     URLS.append(("2027/",0.9))
     print("2027 페이지 13개")
 
