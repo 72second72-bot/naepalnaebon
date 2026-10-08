@@ -19,13 +19,18 @@ for b,f in enumerate(F):   # build_today와 같은 규칙으로 한 줄 문장 �
     k=cnt.get(f["rel"],0); cnt[f["rel"]]=k+1
     L=T.T["short"][f["rel"]]; f["short"]=L[(T.seed(d,f["rel"])+k)%len(L)]
 lines="\n".join(f'{T.ICON[b]} {T.ANIMALS[b]}띠 {"★"*f["total"]}{"☆"*(5-f["total"])} {f["short"]}' for b,f in enumerate(F))
+best=[T.ANIMALS[b] for b,f in enumerate(F) if f["total"]==max(x["total"] for x in F)]
+care=[T.ANIMALS[b] for b,f in enumerate(F) if f["rel"]=="chung"]
 caption=f"""📅 {d.month}월 {d.day}일 {T.WEEK[d.weekday()]}요일 오늘의 띠별 운세
+오늘 가장 운 좋은 띠는 {"·".join(best)}띠 🍀{f" / 조심할 띠는 {'·'.join(care)}띠" if care else ""}
 
 {lines}
 
-띠·년생별 자세한 운세와 내 사주 무료 풀이는 프로필 링크에서 👉
+📩 {"·".join(best)}띠 친구에게 보내 주세요! 오늘 운이 좋대요
+🔖 매일 아침 7시 30분에 올라와요. 팔로우하고 받아 보세요
+👉 년생별 자세한 운세 · 내 사주 무료 풀이는 프로필 링크에서
 
-#오늘의운세 #띠별운세 #무료운세 #오늘운세 #운세 #사주 #무료사주 #궁합 #무료궁합 #2027신년운세"""
+#오늘의운세 #띠별운세 #무료운세 #운세 #사주 #내팔내본"""
 def call(path,params):
     data=urllib.parse.urlencode({**params,"access_token":tok}).encode()
     with urllib.request.urlopen(urllib.request.Request(f"{API}/{path}",data=data),timeout=60) as r: return json.load(r)

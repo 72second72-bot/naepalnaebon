@@ -607,3 +607,13 @@ table.ddi-big td a{display:block;color:inherit;text-decoration:none}
 .gd-row.me .gd-bar i{background:linear-gradient(90deg,#E5484D,#C2185B)}
 .gd-v{text-align:right}
 @media print{.gh-pct-btn{display:none}}
+/* 첫 화면 신뢰 배지: 광고·결제·가입·설치 없음 */
+.trust{display:flex;flex-wrap:wrap;gap:8px;margin:-4px 0 20px;padding:0}
+.trust span{font-size:14px;font-weight:700;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:999px;padding:6px 12px}
+/* AI에게 더 물어보기 */
+.ask-ai .ask-q{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+.ask-ai .ask-q button{font:inherit;font-size:14.5px;font-weight:700;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:999px;padding:7px 13px;cursor:pointer}
+.ask-ai .ask-q button:hover{border-color:var(--accent);color:var(--accent)}
+.ask-ai .ask-copy{font:inherit;font-size:16px;font-weight:800;color:#fff;background:linear-gradient(135deg,#E5484D 0%,#C2185B 100%);border:0;border-radius:12px;padding:12px 20px;cursor:pointer}
+.ask-ai .ask-msg{color:var(--accent);font-weight:700;min-height:1.4em;margin:8px 0 0}
+@media print{.ask-ai{display:none}}

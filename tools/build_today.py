@@ -149,9 +149,14 @@ def build_images(d,F):
     st.save("today/insta-story.jpg",quality=88,optimize=True)
 
 # ---------- 사이트맵 ----------
+KEEP_DAYS=30   # 날짜별 보관 페이지는 최근 30일만 검색에 노출 (비슷한 페이지가 쌓여 '얇은 콘텐츠'로 보이지 않게)
 def update_sitemap(d):
     p="sitemap.xml"; s=io.open(p,encoding="utf-8").read()
     s=re.sub(r"<url><loc>[^<]*/today/</loc>.*?</url>","",s)
+    def old(m):
+        try: return "" if (d-date.fromisoformat(m.group(1))).days>KEEP_DAYS else m.group(0)
+        except ValueError: return m.group(0)
+    s=re.sub(r"<url><loc>[^<]*/today/(\d{4}-\d{2}-\d{2})\.html</loc>.*?</url>",old,s)
     add=f"<url><loc>{B.SITE}/today/</loc><lastmod>{d.isoformat()}</lastmod><priority>0.9</priority></url>"
     arch=f"{B.SITE}/today/{d.isoformat()}.html"
     if arch not in s: add+=f"<url><loc>{arch}</loc><lastmod>{d.isoformat()}</lastmod><priority>0.4</priority></url>"
@@ -173,4 +178,12 @@ if __name__=="__main__":
     build_page(d,F,"today/",recent)
     build_images(d,F)
     update_sitemap(d)
+    # 30일 지난 보관 페이지는 검색에서 빼기(링크는 그대로 열림)
+    for f in os.listdir("today"):
+        m=re.match(r"(\d{4}-\d{2}-\d{2})\.html$",f)
+        if m and (d-date.fromisoformat(m.group(1))).days>KEEP_DAYS:
+            fp=os.path.join("today",f); t=io.open(fp,encoding="utf-8").read()
+            if 'name="robots"' not in t:
+                t=t.replace("<head>",'<head>\n<meta name="robots" content="noindex, follow">',1)
+                io.open(fp,"w",encoding="utf-8",newline="\n").write(t)
     print("오늘의 운세", d.isoformat(), "".join(f"{ANIMALS[b]}{F[b]['total']} " for b in range(12)))

@@ -32,6 +32,21 @@ def hap(a,b): return {a,b} in YUKHAP
 def samhap(a,b): return a!=b and any(a in g and b in g for g in SAMHAP)
 
 # ---------- 공통 틀 ----------
+# 검색엔진용 구조화 데이터: 글(Article) + 위치(BreadcrumbList)
+CRUMB={"ilju":"60일주 풀이","gunghap-ddi":"띠 궁합","today":"오늘의 운세"}
+def jsonld(path,title,desc):
+    from datetime import date
+    seg=path.strip("/").split("/")
+    items=[{"@type":"ListItem","position":1,"name":"내팔내본","item":SITE+"/"}]
+    if seg and seg[0]:
+        items.append({"@type":"ListItem","position":2,"name":CRUMB.get(seg[0],seg[0] if not seg[0].isdigit() else seg[0]+" 띠별 운세"),"item":f"{SITE}/{seg[0]}/"})
+        if len(seg)>1 and seg[1] and seg[1]!="index.html":
+            items.append({"@type":"ListItem","position":3,"name":title.split(" | ")[0].split(" - ")[0],"item":f"{SITE}/{path}"})
+    data=[{"@context":"https://schema.org","@type":"Article","headline":title.split(" | ")[0][:110],"description":desc,"inLanguage":"ko",
+           "mainEntityOfPage":f"{SITE}/{path}","dateModified":date.today().isoformat(),
+           "author":{"@type":"Organization","name":"내팔내본","url":SITE+"/"},"publisher":{"@type":"Organization","name":"내팔내본","logo":{"@type":"ImageObject","url":SITE+"/og.png"}}},
+          {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":items}]
+    return '<script type="application/ld+json">'+json.dumps(data,ensure_ascii=False)+'</script>'
 def page(path,title,desc,body,og="og.png",depth=1):
     up="../"*depth
     return f'''<!DOCTYPE html>
@@ -52,6 +67,7 @@ def page(path,title,desc,body,og="og.png",depth=1):
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#D6304B">
+{jsonld(path,title,desc)}
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;900&display=swap">
