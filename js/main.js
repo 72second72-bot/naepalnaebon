@@ -7,6 +7,7 @@ import {shareCardHTML, wireShareCard, scrollToResult} from "./share.js";
 import {buildNav} from "./resultnav.js";
 import {markTerms, glossarySection, initTermTips} from "./glossary.js";
 import {showLoading} from "./loading.js";
+import {myDayHTML} from "./myday.js";
 import {track, trackVisit, personInfo} from "./stats.js";
 import {PLACES} from "./person.js";
 
@@ -30,13 +31,14 @@ async function run(fromLink){
 }
 
 // 결과 화면 꾸미기: 공유 카드(위·아래)와 항목 바로가기 탭
-const NAV_LABEL={"평생 지니고 갈 운의 열쇠":"운의 열쇠","타고난 성향":"성향","연애 성향":"연애","일평생 대운 흐름":"대운","한눈에 보는 월별 운":"월별 표","월별 흐름":"월별 흐름","종합 정리":"정리","상세 풀이":"상세 풀이","나의 능력치":"능력치"};
+const NAV_LABEL={"오늘의 내 운세":"오늘","평생 지니고 갈 운의 열쇠":"운의 열쇠","타고난 성향":"성향","연애 성향":"연애","일평생 대운 흐름":"대운","한눈에 보는 월별 운":"월별 표","월별 흐름":"월별 흐름","종합 정리":"정리","상세 풀이":"상세 풀이","나의 능력치":"능력치"};
 function decorate(f){
   const res=$("#result"), hero=res.querySelector(".r-hero"); if(!hero) return;
   const url=location.origin+location.pathname+"#"+encodeShare({s:f.raw});
   const title=`${f.name?f.name+"님의 ":""}사주 풀이`;
   const note=`링크에는 입력한 ${f.name?"이름과 ":""}생년월일이 담겨요.`;
   hero.querySelector(".wrap").insertAdjacentHTML("beforeend",shareCardHTML("shareTop",note));
+  { const ch=computeChart(chartInput(f)); hero.insertAdjacentHTML("afterend",myDayHTML(ch,analyze(ch),f.gender,f.name?esc(f.name)+"님":"당신")); }
   res.insertAdjacentHTML("beforeend",`<section class="share-end"><div class="wrap">${shareCardHTML("shareEnd",note)}</div></section>`);
   const storyEl=()=>{
     const box=document.createElement("div"); box.className="story-card";

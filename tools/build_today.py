@@ -100,8 +100,8 @@ def build_page(d,F,path,recent):
 <div class="seo-links">{jump}</div>
 {cards}
 <div class="seo-cta">
-  <p><b>띠별 운세는 태어난 해 하나로만 본 운세예요.</b> 생년월일시를 넣으면 사주 여덟 글자로 나만의 월별 운세를 무료로 볼 수 있어요.</p>
-  <a class="seo-btn" href="../?utm_source=today">내 사주 무료로 보기 →</a><a class="seo-btn line" href="../gunghap.html?utm_source=today">무료 궁합 보기</a>
+  <p><b>띠별 운세는 태어난 해 하나로만 본 운세예요.</b> 생년월일시를 넣으면 내 사주 여덟 글자와 오늘 일진을 맞춘 <b>'오늘의 내 운세'</b>와 월별 운세까지 무료로 볼 수 있어요. 결과 화면을 즐겨찾기해 두면 매일 그날의 내 운세로 바뀌어요.</p>
+  <a class="seo-btn" href="../?utm_source=today">오늘의 내 운세 보기 →</a><a class="seo-btn line" href="../gunghap.html?utm_source=today">무료 궁합 보기</a>
 </div>
 <section class="seo-sec"><h2>지난 운세</h2><div class="seo-links">{rec}</div>
 <p class="small">띠와 그날의 일진(日辰)이 만나는 관계(합·충 등)와 오행의 흐름으로 매일 계산해요. 재미로 참고해 주세요.</p></section>'''
