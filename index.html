@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>나의 사주 · 월별 운세 보기</title>
 <meta name="description" content="이름, 성별, 생년월일시를 입력하면 사주 원국과 대운, 앞으로의 월별 연애·일·건강운을 풀어드려요.">
+<link rel="canonical" href="https://hms-saju.vercel.app/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="나의 사주">
@@ -40,6 +41,7 @@ else document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light
     <h1>태어난 순간에 담긴<br>나의 사주 읽기</h1>
     <p class="lead">생년월일시를 입력하면 사주 여덟 글자와 타고난 성향, 10년 단위 대운, 올해 남은 달과 내년 12월까지의 연애·일·건강 흐름을 쉬운 말로 풀어드려요.</p>
 
+    <a class="promo" href="2027/"><span aria-hidden="true">🐑</span><span><b>2027년 띠별 신년운세</b> 정미년, 내 띠의 한 해 흐름 보기 →</span></a>
     <div class="card" id="inputs">
       <div id="person"></div>
       <div class="actions"><button class="btn" id="go">사주 보기</button><p class="err" id="err" role="alert"></p></div>
@@ -52,7 +54,7 @@ else document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light
   <button class="btn" onclick="document.querySelector('#inputs').scrollIntoView({behavior:'smooth'})">다른 사람 사주 보기</button><br>
   사주는 재미와 자기 성찰을 위한 참고용이에요. 중요한 결정이나 건강 문제는 꼭 전문가와 상의하세요.<br>
   절기 시각은 천문 계산식으로 구해 실제와 몇 분 차이가 날 수 있어요. 절기 바뀌는 날 경계에 태어났다면 결과가 달라질 수 있어요.
-  <p class="foot-links"><a href="gunghap.html">궁합 보기</a> · <a href="guide.html">이용 안내</a> · <a href="privacy.html"><b>개인정보처리방침</b></a></p>
+  <p class="foot-links"><a href="gunghap.html">궁합 보기</a> · <a href="2027/">2027 띠별 운세</a> · <a href="guide.html">이용 안내</a> · <a href="privacy.html"><b>개인정보처리방침</b></a></p>
   <div class="foot-theme"><span class="small">화면</span><div class="seg theme-seg" role="radiogroup" aria-label="화면 테마"><label><input type="radio" name="theme" value="light"><span>밝게</span></label><label><input type="radio" name="theme" value="dark"><span>어둡게</span></label><label><input type="radio" name="theme" value="system"><span>시스템</span></label></div></div>
 </div></footer>
 <script type="module" src="js/main.js"></script>
