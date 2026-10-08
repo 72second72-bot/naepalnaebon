@@ -326,7 +326,18 @@ export function renderResult(r){
   const note="링크에는 두 사람의 입력 정보가 담겨요.";
   res.querySelector(".r-hero .wrap").insertAdjacentHTML("beforeend",shareCardHTML("shareTop",note));
   res.insertAdjacentHTML("beforeend",`<section class="share-end"><div class="wrap">${shareCardHTML("shareEnd",note)}</div></section>`);
-  const opts={url,title:`${r.A}과 ${r.B}의 궁합 ${r.total}점`,kakaoDesc:`${typeName} · ${r.grade}`,ogImage:location.origin+"/og-gunghap.png",imageEl:res.querySelector(".r-hero"),fileName:"gunghap_result",onShare:m=>track("share",{page:"gunghap·"+m})};
+  const storyEl=()=>{
+    const box=document.createElement("div"); box.className="story-card";
+    box.innerHTML=`<div class="sc-brand">내팔<b>내본</b></div>
+      <p class="sc-who">${RL.n} 궁합 · ${A} × ${B}</p>
+      <h2>두 사람은<br>${r.grade}이에요</h2>
+      <div class="sc-score"><b>${r.total}</b><span>점</span><em>상위 ${r.top}%</em></div>
+      <div class="gh-type"><span class="gt-ic">${STEM_ICON[sP]}${STEM_ICON[sQ]}</span><div><b>${typeName}</b></div></div>
+      <div class="sc-radar">${res.querySelector("#gh-chem svg")?.outerHTML||""}</div>
+      <div class="sc-foot"><b>우리도 궁합 보기</b><span>naepalnaebon.vercel.app</span></div>`;
+    document.body.appendChild(box); return box;
+  };
+  const opts={storyEl,url,title:`${r.A}과 ${r.B}의 궁합 ${r.total}점`,kakaoDesc:`${typeName} · ${r.grade}`,ogImage:location.origin+"/og-gunghap.png",imageEl:res.querySelector(".r-hero"),fileName:"gunghap_result",onShare:m=>track("share",{page:"gunghap·"+m})};
   wireShareCard($("#shareTop"),opts); wireShareCard($("#shareEnd"),opts);
   const terms=markTerms(res);
   if(terms.length) res.querySelector(".share-end").insertAdjacentHTML("beforebegin",glossarySection(terms));
@@ -365,4 +376,12 @@ if($("#personA")){
   const rq=new URLSearchParams(location.hash.slice(1)).get("r");
   if(rq&&REL[rq]){ const el=document.querySelector(`input[name=rel][value=${rq}]`); if(el) el.checked=true; }
   if(a&&b){ fillPerson($("#personA"),a); fillPerson($("#personB"),b); run(true); }
+  // 초대 링크(#i=…): 보낸 사람을 두 번째 칸에 채우고, 받은 사람은 첫 번째 칸에 자기 정보만 넣으면 됨
+  const inv=decodeShare(location.hash,"i");
+  if(inv&&!a){
+    fillPerson($("#personB"),inv);
+    const who=inv.n?esc(inv.n)+"님":"친구";
+    $("#personA").insertAdjacentHTML("beforebegin",`<div class="invite-banner">💌 <b>${who}</b>이 궁합을 보자고 초대했어요! 아래 첫 번째 칸에 <b>내 정보</b>를 넣고 '궁합 보기'를 눌러 주세요.</div>`);
+    setTimeout(()=>$("#personA").querySelector("input")?.focus(),300);
+  }
 }

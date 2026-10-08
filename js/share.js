@@ -7,6 +7,7 @@ export function shareCardHTML(id,note,{mini=false}={}){
   const btns=`${kakaoOn()?`<button class="sbtn kakao" data-act="kakao"><span class="si">💬</span>카카오톡</button>`:""}<button class="sbtn" data-act="copy"><span class="si">🔗</span>링크 복사</button>
       ${navigator.share?`<button class="sbtn" data-act="share"><span class="si">📤</span>공유하기</button>`:""}
       <button class="sbtn" data-act="image"><span class="si">🖼️</span>이미지로 저장</button>
+      <button class="sbtn" data-act="story"><span class="si">📱</span>스토리 이미지</button>
       <button class="sbtn" data-act="pdf"><span class="si">📄</span>PDF로 저장</button>`;
   if(mini) return `<div class="share-mini" id="${id}"><span class="share-mini-t">공유</span>${btns}<p class="share-msg small" role="status"></p></div>`;
   return `<div class="share-card" id="${id}">
@@ -35,6 +36,7 @@ export function wireShareCard(card,opts){
     if(act==="copy") return copyLink(opts.url,say);
     if(act==="share"){ try{ await navigator.share({title:opts.title,url:opts.url}); }catch(e){} return; }
     if(act==="image") return saveImage(opts,say,b);
+    if(act==="story") return saveStory(opts,say,b);
     if(act==="pdf") return savePdf(say);
   });
 }
@@ -67,21 +69,39 @@ async function saveImage(opts,say,btn){
     const bg=getComputedStyle(document.body).backgroundColor;
     const canvas=await h2c(el,{backgroundColor:bg,scale:Math.min(2,window.devicePixelRatio||1)*1.2,useCORS:true,logging:false});
     el.classList.remove("capturing");
-    const blob=await new Promise(r=>canvas.toBlob(r,"image/png"));
-    const file=new File([blob],opts.fileName+".png",{type:"image/png"});
-    // 휴대폰은 공유 창으로 (사진 저장·카톡 전송), 아니면 파일로 내려받기
-    if(navigator.canShare&&navigator.canShare({files:[file]})&&/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)){
-      try{ await navigator.share({files:[file],title:opts.title}); say("공유 창에서 '이미지 저장'이나 원하는 앱을 고르세요."); }catch(e){ say(""); }
-    } else {
-      const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=file.name; a.click();
-      setTimeout(()=>URL.revokeObjectURL(a.href),2000);
-      say("이미지를 저장했어요.");
-    }
+    await outputCanvas(canvas,opts.fileName,opts,say);
   }catch(e){
     el.classList.remove("capturing");
     say("이미지를 만들지 못했어요. 잠시 뒤 다시 시도해 주세요.");
   }
   btn.disabled=false;
+}
+
+// 캔버스를 휴대폰은 공유 창(사진 저장·카톡)으로, PC는 파일로 내려받기
+async function outputCanvas(canvas,name,opts,say){
+  const blob=await new Promise(r=>canvas.toBlob(r,"image/png"));
+  const file=new File([blob],name+".png",{type:"image/png"});
+  if(navigator.canShare&&navigator.canShare({files:[file]})&&/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)){
+    try{ await navigator.share({files:[file],title:opts.title}); say("공유 창에서 '이미지 저장'이나 인스타그램을 고르세요."); }catch(e){ say(""); }
+  } else {
+    const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=file.name; a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+    say("이미지를 저장했어요.");
+  }
+}
+
+// 인스타 스토리용 세로(9:16) 이미지: opts.storyEl()이 만든 카드를 화면 밖에서 캡처
+async function saveStory(opts,say,btn){
+  if(!opts.storyEl) return;
+  btn.disabled=true; say("스토리 이미지를 만드는 중이에요…");
+  let el=null;
+  try{
+    const h2c=await loadH2C(); await document.fonts?.ready;
+    el=opts.storyEl();
+    const canvas=await h2c(el,{scale:2,useCORS:true,logging:false,backgroundColor:null,width:540,height:960});
+    await outputCanvas(canvas,opts.fileName+"_story",opts,say);
+  }catch(e){ say("이미지를 만들지 못했어요. 잠시 뒤 다시 시도해 주세요."); }
+  el?.remove(); btn.disabled=false;
 }
 
 function savePdf(say){

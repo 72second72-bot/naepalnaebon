@@ -38,7 +38,19 @@ function decorate(f){
   const note=`링크에는 입력한 ${f.name?"이름과 ":""}생년월일이 담겨요.`;
   hero.querySelector(".wrap").insertAdjacentHTML("beforeend",shareCardHTML("shareTop",note));
   res.insertAdjacentHTML("beforeend",`<section class="share-end"><div class="wrap">${shareCardHTML("shareEnd",note)}</div></section>`);
-  const opts={url,title,kakaoDesc:(hero.querySelector("h2.big")?.innerText||"").replace(/\s+/g," "),imageEl:hero,fileName:"saju_"+(f.name||"result"),onShare:m=>track("share",{page:"index·"+m})};
+  const storyEl=()=>{
+    const box=document.createElement("div"); box.className="story-card";
+    const radar=res.querySelector("section.ability svg")?.outerHTML||"";
+    box.innerHTML=`<div class="sc-brand">내팔<b>내본</b></div>
+      <p class="sc-who">${esc(hero.querySelector(".who")?.textContent||"")}</p>
+      <h2>${hero.querySelector("h2.big")?.innerHTML||""}</h2>
+      <div class="chips">${hero.querySelector(".chips")?.innerHTML||""}</div>
+      ${hero.querySelector(".gauges-wrap")?.outerHTML||""}
+      <div class="sc-radar">${radar}</div>
+      <div class="sc-foot"><b>나도 내 사주 보기</b><span>naepalnaebon.vercel.app</span></div>`;
+    document.body.appendChild(box); return box;
+  };
+  const opts={storyEl,url,title,kakaoDesc:(hero.querySelector("h2.big")?.innerText||"").replace(/\s+/g," "),imageEl:hero,fileName:"saju_"+(f.name||"result"),onShare:m=>track("share",{page:"index·"+m})};
   wireShareCard($("#shareTop"),opts); wireShareCard($("#shareEnd"),opts);
   // 용어 풀이: 본문 용어에 밑줄 + 맨 아래 용어 사전
   const terms=markTerms(res);
@@ -51,6 +63,7 @@ function decorate(f){
   const gl=document.getElementById("glossary"); if(gl) items.push({el:gl,label:"용어"});
   buildNav(res,items);
   addAskAI(res,f);
+  addInvite(res,f);
   scrollToResult(res);
 }
 
@@ -90,4 +103,25 @@ function addAskAI(res,f){
   const copy=async q=>{ const t=text+(q||""); try{ await navigator.clipboard.writeText(t); msg.textContent="복사했어요! AI 대화창에 붙여 넣어 보세요."; }catch(e){ const ta=document.createElement("textarea"); ta.value=t; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); msg.textContent="복사했어요! AI 대화창에 붙여 넣어 보세요."; } track("share",{page:"index·ai"}); };
   sec.querySelector(".ask-copy").onclick=()=>copy("");
   sec.querySelectorAll(".ask-q button").forEach(b=>b.onclick=()=>copy(b.dataset.q));
+}
+
+// 궁합 초대: 내 정보가 담긴 궁합 링크를 친구에게 보내면, 친구는 자기 정보만 넣으면 됨
+function addInvite(res,f){
+  const url=location.origin+location.pathname.replace(/[^/]*$/,"")+"gunghap.html#"+encodeShare({i:f.raw});
+  const nm=f.name?f.name+"님":"친구";
+  const msg=`${nm}이 궁합을 보자고 해요 💞 생년월일만 넣으면 우리 둘 궁합 점수가 바로 나와요!`;
+  const sec=document.createElement("section"); sec.className="invite";
+  sec.innerHTML=`<div class="wrap"><h2>💌 친구와 궁합 보기</h2>
+    <p>내 정보가 담긴 궁합 초대 링크를 보내 보세요. 친구가 자기 생년월일만 넣으면 우리 둘의 궁합 점수와 케미가 바로 나와요.</p>
+    <button type="button" class="inv-btn">💌 궁합 초대 링크 보내기</button>
+    <p class="inv-msg small" role="status"></p>
+    <p class="small">링크에는 내가 입력한 ${f.name?"이름과 ":""}생년월일시가 담겨요.</p></div>`;
+  res.querySelector(".ask-ai")?.before(sec);
+  const out=sec.querySelector(".inv-msg");
+  sec.querySelector(".inv-btn").onclick=async()=>{
+    track("share",{page:"index·invite"});
+    if(navigator.share&&/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)){ try{ await navigator.share({title:"우리 궁합 볼래?",text:msg,url}); return; }catch(e){ return; } }
+    try{ await navigator.clipboard.writeText(msg+" "+url); out.textContent="초대 문구와 링크를 복사했어요. 카톡이나 DM에 붙여 넣어 보내세요."; }
+    catch(e){ window.prompt("아래 링크를 복사해 보내세요.",url); }
+  };
 }
