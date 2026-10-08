@@ -65,13 +65,28 @@ def five(img,x,y,s=58,gap=10):
 
 # ---------- 1) 메인: 내팔내본 (내 팔자 내가 본다) ----------
 img=base(); d=ImageDraw.Draw(img)
-five(img,70,62)
-d.text((70,165),"내 팔자,",font=B(78),fill=INK)
-d.text((70,257),"내가 본다",font=B(78),fill=ACC)
-d.text((72,370),"내팔내본 · 무료 사주 · 궁합 · 오늘의 운세",font=R(30),fill=SUB)
-grad_pill(img,(70,430),"무료로 바로 보기 →",B(28))
-heat(img,72,560-0,[3,2,4,4,5,3,4],now=2,cell=50,gap=8)
-radar(img,910,330,170,[3,4,3,2,4,5],["자립심","표현력","재물","책임감","배움","매력"])
+five(img,70,50,s=50,gap=9)
+d.text((70,128),"내 팔자,",font=B(76),fill=INK)
+d.text((70,218),"내가 본다",font=B(76),fill=ACC)
+d.text((72,326),"생년월일만 넣으면 끝 · 전부 무료",font=R(29),fill=SUB)
+# 세 가지 서비스: 사주 · 궁합 · 오늘의 운세
+EMO=lambda n: ImageFont.truetype(F+"seguiemj.ttf",n)
+x=70
+for ic,t,hi in [("🔮","사주",True),("💞","궁합",False),("☀️","오늘의 운세",False)]:
+    tw=d.textlength(t,font=B(28)); w=int(tw+86); y=384
+    if hi:
+        mask=Image.new("L",(w,56),0); ImageDraw.Draw(mask).rounded_rectangle([0,0,w-1,55],radius=28,fill=255)
+        g=Image.new("RGB",(w,56)); gd=ImageDraw.Draw(g)
+        for k in range(w): tt=k/w; gd.line([(k,0),(k,56)],fill=(int(229*(1-tt)+194*tt),int(72*(1-tt)+24*tt),int(77*(1-tt)+91*tt)))
+        img.paste(g,(x,y),mask); d=ImageDraw.Draw(img); col="white"
+    else:
+        d.rounded_rectangle([x,y,x+w,y+56],radius=28,fill="white",outline=(240,200,206),width=3); col=INK
+    d.text((x+22,y+29),ic,font=EMO(28),embedded_color=True,anchor="lm")
+    d.text((x+62,y+29),t,font=B(28),fill=col,anchor="lm")
+    x+=w+12
+heat(img,72,508,[3,2,4,4,5,3,4],now=2,cell=44,gap=8)
+radar(img,920,320,165,[3,4,3,2,4,5],["자립심","표현력","재물","책임감","배움","매력"])
+d=ImageDraw.Draw(img)
 d.text((W-40,H-28),"내팔내본 · naepalnaebon.vercel.app",font=B(22),fill=SUB,anchor="rs")
 img.save("og.png",optimize=True)
 
