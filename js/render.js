@@ -152,7 +152,7 @@ export function render(data){
   let duText="";
   if(cur>=0){
     const d=ch.daeun[cur], sg=tenGod(ds,d.p.s), bg=godOfBranch(ds,d.p.b);
-    duText=`지금은 <b>${gzKr(d.p)}(${gzName(d.p)}) 대운</b>(${d.age}~${d.age+9}세)이에요. 위 글자 ${STEM_KR[d.p.s]}은 ${sg}, 아래 글자 ${BR_KR[d.p.b]}은 ${bg}에 해당해서, ${GOD[sg].gist} 10년이에요. ${GOD[bg].work}`;
+    duText=`지금은 <b>${gzKr(d.p)}(${gzName(d.p)}) 대운</b>(${d.age}~${d.age+9}세)이에요. 위 글자 ${STEM_KR[d.p.s]}${J(STEM_KR[d.p.s],"은","는")} ${sg}, 아래 글자 ${BR_KR[d.p.b]}${J(BR_KR[d.p.b],"은","는")} ${bg}에 해당해서, ${GOD[sg].gist} 10년이에요. ${GOD[bg].work}`;
   } else if(ch.daeun.length && nowAge<ch.daeun[0].age) duText=`첫 대운은 ${ch.daeun[0].age}세에 시작해요.`;
   // 월운
   const evals=months.map(mo=>({mo,ev:evalMonth(ch,an,mo,gender)}));
@@ -226,7 +226,7 @@ export function render(data){
   const abilityHTML=`<section class="ability"><div class="wrap">
     <h2>나의 능력치</h2>
     <div class="ab-grid">${radarSVG(abil,"나의 능력치")}
-      <div><p>가장 돋보이는 능력은 <b>${topA[0].k}</b>(${ABIL_TXT[topA[0].k]})${J(ABIL_TXT[topA[0].k],"과","와")} <b>${topA[1].k}</b>(${ABIL_TXT[topA[1].k]})이에요.</p>
+      <div><p>가장 돋보이는 능력은 <b>${topA[0].k}</b>(${ABIL_TXT[topA[0].k]})${J(topA[0].k,"과","와")} <b>${topA[1].k}</b>(${ABIL_TXT[topA[1].k]})${J(topA[1].k,"이에요","예요")}.</p>
       <p>${lowText}</p>
       <p class="small">사주 여덟 글자 속 기운의 개수와 매력 요소로 1~5점을 매긴 재미용 지표예요. 점수가 낮다고 부족하다는 뜻은 아니에요.</p></div></div>
   </div></section>`;
