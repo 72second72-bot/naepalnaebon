@@ -74,7 +74,7 @@ export function detailHTML(ch,an,gender,nm,evals,cur){
   const topGroup=Object.entries(g).sort((a,b)=>b[1]-a[1])[0][0];
   const sinsal=natalSinsal(ch).slice(0,2);
   const johu=(JOHU[STEM_H[ds]]||{})[SEASON[ch.monthP.b]];
-  const sec1=P([il.n, johu, TOP_GROUP_DEEP[topGroup], ...sinsal.map(s=>SINSAL[s])]);
+  const sec1=P([`${nm}은 ${gzKr(ch.dayP)}일주예요. `+il.n, johu, TOP_GROUP_DEEP[topGroup], ...sinsal.map(s=>SINSAL[s])]);
 
   // 사주의 짜임새
   const pats=chartPatterns(an);
@@ -161,13 +161,13 @@ export function detailHTML(ch,an,gender,nm,evals,cur){
   <section class="detail"><div class="wrap">
     <h2>상세 풀이</h2>
     <p class="sec-desc">${nm}의 일주 ${gzKr(ch.dayP)}(${gz})${J(gzKr(ch.dayP),"과","와")} 사주 전체의 균형, 앞으로의 운 흐름을 바탕으로 풀어 썼어요.</p>
-    ${block("타고난 성격과 강점",sec1)}
-    ${block("사주의 짜임새",secP)}
-    ${block("연애와 인연",sec2)}
-    ${block("일과 재물",sec3)}
-    ${block("건강 관리",sec4)}
-    ${block("어린 시절과 말년",secL)}
-    ${block("올해와 내년, 그리고 지금의 대운",sec5)}
-    ${block("앞으로의 조언",sec6)}
+    ${block(`${nm}의 타고난 성격과 강점`,sec1)}
+    ${block(`${nm}의 사주 짜임새`,secP)}
+    ${block(`${nm}의 연애와 인연`,sec2)}
+    ${block(`${nm}의 일과 재물`,sec3)}
+    ${block(`${nm}의 건강 관리`,sec4)}
+    ${block(`${nm}의 어린 시절과 말년`,secL)}
+    ${block(`${nm}의 올해와 내년, 그리고 지금의 대운`,sec5)}
+    ${block(`${nm}에게 드리는 조언`,sec6)}
   </div></section>`;
 }

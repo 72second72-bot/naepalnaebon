@@ -61,7 +61,7 @@ export function lifeHTML(ch,an,gender,nm){
     </div>
   </div></section>`;
 }
-export function daeunLifeHTML(ch,an,gender,birthY,cur){
+export function daeunLifeHTML(ch,an,gender,birthY,cur,nm="당신"){
   const le=lifeElements(ch,an);
   const ev=ch.daeun.map(d=>({d,e:evalDaeun(ch,an,le,d,gender)}));
   const primeIdx=ev.map((x,i)=>({i,raw:x.e.raw,age:x.d.age})).filter(x=>x.age>=14&&x.age<=74&&x.raw>=3.5)
@@ -89,7 +89,7 @@ export function daeunLifeHTML(ch,an,gender,birthY,cur){
   return `
   <section><div class="wrap">
     <h2>일평생 대운 흐름</h2>
-    <p class="sec-desc">대운은 10년마다 바뀌는 인생의 계절이에요. ${ch.forward?"순행":"역행"} 대운으로 ${firstAge}세부터 시작하고, 막대가 높을수록 순탄한 시기예요.</p>
+    <p class="sec-desc">대운은 10년마다 바뀌는 인생의 계절이에요. ${nm}은 ${ch.forward?"순행":"역행"} 대운으로 ${firstAge}세부터 시작하고, 막대가 높을수록 순탄한 시기예요.${primeIdx.length?` ${nm}의 전성기는 <b>${primeIdx.map(i=>ev[i].d.age).sort((a,b)=>a-b).map(a=>`${a}~${a+9}세`).join(", ")}</b> 무렵이에요.`:""}</p>
     <div class="life-graph"><p class="lg-t">인생 운 흐름</p>${lineSVG(ev.map(({d,e})=>({x:d.age,v:e.score,label:`${d.age}~${d.age+9}세 ${gzKr(d.p)} 대운`})),new Date(Date.now()+9*3600000).getUTCFullYear()-birthY,"10년 단위 대운 점수 흐름")}</div>
     <div class="du-scroll"><div class="du-row">${chart}</div></div>
     <ol class="dlist">${pre}${items}</ol>
@@ -123,9 +123,9 @@ export function render(data){
   const topGroup=Object.entries(an.groups).sort((a,b)=>b[1]-a[1])[0][0];
   const zeroGroups=Object.entries(an.groups).filter(([,v])=>v===0).map(([k])=>k);
   const strengthText={
-    신강:"나를 돕는 기운이 강한 ‘신강’ 사주예요. 에너지가 넘치고 주관이 뚜렷해서, 그 힘을 밖으로 쓰는 일(표현, 재물, 책임)을 맡을 때 운이 살아나요.",
-    신약:"나를 돕는 기운이 약한 ‘신약’ 사주예요. 혼자 다 짊어지기보다 배움과 사람의 도움을 활용할 때 운이 크게 열려요.",
-    중화:"나를 돕는 기운과 내가 쓰는 기운이 비슷한 ‘중화’에 가까운 사주예요. 균형이 잡혀 있어 상황에 맞게 유연하게 대처하는 힘이 있어요."
+    신강:`${nm}은 자신을 받쳐 주는 기운이 강한 ‘신강’ 사주예요. 에너지가 넘치고 주관이 뚜렷해서, 그 힘을 밖으로 쓰는 일(표현, 재물, 책임)을 맡을 때 운이 살아나요.`,
+    신약:`${nm}은 자신을 받쳐 주는 기운이 약한 ‘신약’ 사주예요. 혼자 다 짊어지기보다 배움과 사람의 도움을 활용할 때 운이 크게 열려요.`,
+    중화:`${nm}은 자신을 받쳐 주는 기운과 밖으로 쓰는 기운이 비슷한 ‘중화’에 가까운 사주예요. 균형이 잡혀 있어 상황에 맞게 유연하게 대처하는 힘이 있어요.`
   }[an.strength];
   let elText=an.missing.length?`사주에 ${an.missing.join("·")} 기운이 없어요. ${an.missing.map(e=>`${e}${J(e,"은","는")} ${EL_MEAN[e]}${J(EL_MEAN[e],"을","를")} 뜻하는데`).join(", ")}, 이 기운이 들어오는 시기에 부족한 부분이 채워져요.`:`다섯 가지 기운이 모두 있는 사주예요.`;
   if(an.excess.length) elText+=` ${an.excess.join("·")} 기운이 많은 편이라 ${an.excess.map(e=>EL_MEAN[e]).join(", ")}의 성향이 강하게 드러나요.`;
@@ -134,7 +134,7 @@ export function render(data){
   const loverCnt=an.groups[loverGroup];
   const dayBGod=godOfBranch(ds,ch.dayP.b);
   const stemHapLover=[ch.yearP,ch.monthP,ch.hourP].filter(Boolean).some(p=>STEM_HAP(ds,p.s)&&GOD_GROUP[tenGod(ds,p.s)]===loverGroup);
-  let loveText=`${gender==="M"?"남자 사주에서 연인·배우자를 뜻하는 별은 재성(정재·편재)":"여자 사주에서 연인·배우자를 뜻하는 별은 관성(정관·편관)"}이에요. `;
+  let loveText=`${nm}의 연애를 볼 때 살펴보는 별은 ${gender==="M"?"재성(정재·편재)이에요. 남자 사주에서 연인·배우자를 뜻해요":"관성(정관·편관)이에요. 여자 사주에서 연인·배우자를 뜻해요"}. `;
   loveText+= loverCnt===0?`원국에는 이 별이 없어서, 연애를 서두르기보다 운에서 이 기운이 들어오는 시기에 인연이 자연스럽게 닿는 편이에요. `
     : loverCnt>=3?`원국에 이 별이 많아 이성 인연이 많고 연애에 관심이 큰 편이에요. 그만큼 선택이 중요해요. `
     : `원국에 이 별이 ${loverCnt}개 있어 인연이 꾸준히 이어지는 편이에요. `;
@@ -177,7 +177,7 @@ export function render(data){
   const yearsHTML=Object.keys(byYear).sort().map(y=>{
     const yp=byYear[y][0].mo.yearP;
     const ysg=tenGod(ds,yp.s), ybg=godOfBranch(ds,yp.b);
-    let ytext=`${STEM_KR[yp.s]}(${ysg})${J(STEM_KR[yp.s],"과","와")} ${BR_KR[yp.b]}(${ybg})의 해로, ${GOD[ysg].gist} 한 해예요. ${GOD[ybg].work}`;
+    let ytext=`${nm}에게 ${y}년은 ${STEM_KR[yp.s]}(${ysg})${J(STEM_KR[yp.s],"과","와")} ${BR_KR[yp.b]}(${ybg})의 해로, ${GOD[ysg].gist} 한 해예요. ${GOD[ybg].work}`;
     if(CHUNG(yp.b,ch.dayP.b)) ytext+=` 한 해의 글자가 태어난 날과 충돌해 생활과 관계에 변화가 생기기 쉬운 해예요. 다만 충은 고인 것을 깨고 움직이게 하는 힘이기도 해요.`;
     else if(isHap(yp.b,ch.dayP.b)) ytext+=` 태어난 날과 합을 이뤄 안정과 결실이 따르는 해예요.`;
     else if(isWonjin(yp.b,ch.dayP.b)) ytext+=` 태어난 날과 원진이라 가까운 사람과 사소한 서운함이 생기기 쉬워요.`;
@@ -226,7 +226,7 @@ export function render(data){
   const abilityHTML=`<section class="ability"><div class="wrap">
     <h2>나의 능력치</h2>
     <div class="ab-grid">${radarSVG(abil,"나의 능력치")}
-      <div><p>가장 돋보이는 능력은 <b>${topA[0].k}</b>(${ABIL_TXT[topA[0].k]})${J(topA[0].k,"과","와")} <b>${topA[1].k}</b>(${ABIL_TXT[topA[1].k]})${J(topA[1].k,"이에요","예요")}.</p>
+      <div><p>${nm}에게 가장 돋보이는 능력은 <b>${topA[0].k}</b>(${ABIL_TXT[topA[0].k]})${J(topA[0].k,"과","와")} <b>${topA[1].k}</b>(${ABIL_TXT[topA[1].k]})${J(topA[1].k,"이에요","예요")}.</p>
       <p>${lowText}</p>
       <p class="small">사주 여덟 글자 속 기운의 개수와 매력 요소로 1~5점을 매긴 재미용 지표예요. 점수가 낮다고 부족하다는 뜻은 아니에요.</p></div></div>
   </div></section>`;
@@ -257,7 +257,7 @@ export function render(data){
     <h2>타고난 성향</h2>
     <div class="two">
       <div>
-        <p>${dm[1]}</p>
+        <p>${nm}의 일간은 ${dm[1]}</p>
         <p>${strengthText}</p>
         <p>사주에서 가장 많은 기운은 <b>${topGroup}</b>이에요. ${GROUP_TEXT[topGroup]} ${zeroGroups.length?zeroGroups.map(g=>GROUP_ZERO[g]).join(" "):""}</p>
       </div>
@@ -273,7 +273,7 @@ export function render(data){
     <p>${loveText}</p>
   </div></section>
 
-  ${daeunLifeHTML(ch,an,gender,solarDate.y,cur)}
+  ${daeunLifeHTML(ch,an,gender,solarDate.y,cur,nm)}
 
   <section><div class="wrap">
     <h2>한눈에 보는 월별 운</h2>
@@ -291,9 +291,9 @@ export function render(data){
   <section><div class="wrap">
     <h2>종합 정리</h2>
     <div class="sum-grid">
-      <div class="sum-item"><h3>연애</h3><p>가장 기대되는 달은 ${listMonths(top("l",true))}이에요.</p></div>
-      <div class="sum-item"><h3>일 · 재물</h3><p>가장 기대되는 달은 ${listMonths(top("w",true))}이에요.</p></div>
-      <div class="sum-item"><h3>건강</h3><p>컨디션 관리가 필요한 달은 ${listMonths(top("h",false))}이에요. 평소엔 ${an.missing.length?an.missing.map(e=>ORGAN[e]).join(", ")+" 쪽을 챙기세요.":ORGAN[STEM_EL[ds]]+" 쪽을 챙기세요."}</p></div>
+      <div class="sum-item"><h3>연애</h3><p>${nm}의 연애운이 가장 기대되는 달은 ${listMonths(top("l",true))}이에요.</p></div>
+      <div class="sum-item"><h3>일 · 재물</h3><p>${nm}의 일·재물운이 가장 기대되는 달은 ${listMonths(top("w",true))}이에요.</p></div>
+      <div class="sum-item"><h3>건강</h3><p>${nm}이 컨디션 관리를 해야 할 달은 ${listMonths(top("h",false))}이에요. 평소엔 ${an.missing.length?an.missing.map(e=>ORGAN[e]).join(", ")+" 쪽을 챙기세요.":ORGAN[STEM_EL[ds]]+" 쪽을 챙기세요."}</p></div>
     </div>
   </div></section>
 
