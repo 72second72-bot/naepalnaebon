@@ -50,6 +50,9 @@ def ten_god(me,o):
     d=(ELS.index(STEM_EL[o])-ELS.index(STEM_EL[me]))%5; same=(me%2)==(o%2)
     return [("비견","겁재"),("식신","상관"),("편재","정재"),("편관","정관"),("편인","정인")][d][0 if same else 1]
 clamp=lambda v:max(1,min(5,int(round(v))))
+half=lambda v:max(1.0,min(5.0,round(v*2)/2))   # 0.5점 단위 (1, 1.5 … 5)
+def star_text(n):   # 캡션용: ★★★☆☆ (반 점이면 뒤에 3.5 표기)
+    return "★"*int(n)+"☆"*(5-int(n))+(f" {n:g}" if n%1 else "")
 REL_SC={"yukhap":1.5,"samhap":1,"same":0.3,"plain":0,"hyung":-0.5,"wonjin":-0.8,"chung":-1.3}
 
 def fortune(d,b):
@@ -57,12 +60,12 @@ def fortune(d,b):
     rel=relation(b,tb); er=el_rel(BR_EL[b],STEM_EL[ts])
     base=3+REL_SC[rel]+{"gen_me":0.5,"same":0.2,"i_gen":0.2,"i_ctrl":0.4,"ctrl_me":-0.4}[er]
     jit=lambda k:((seed(d,b,k)%3)-1)*0.5      # 날마다 조금씩 흔들기 (-0.5, 0, +0.5)
-    love=clamp(base+(0.6 if er=="i_gen" or rel=="yukhap" else 0)+(-0.5 if rel=="wonjin" else 0)+jit("l"))
-    money=clamp(base+(0.8 if er=="i_ctrl" else 0)+(-0.4 if er=="same" else 0)+jit("m"))
-    health=clamp(base+(-0.6 if rel in("chung","hyung") or er=="ctrl_me" else 0.2)+jit("h"))
+    love=half(base+(0.6 if er=="i_gen" or rel=="yukhap" else 0)+(-0.5 if rel=="wonjin" else 0)+jit("l"))
+    money=half(base+(0.8 if er=="i_ctrl" else 0)+(-0.4 if er=="same" else 0)+jit("m"))
+    health=half(base+(-0.6 if rel in("chung","hyung") or er=="ctrl_me" else 0.2)+jit("h"))
     # 총운은 기본 흐름과 세 항목의 평균 — 세 항목 중 가장 낮은 값과 가장 높은 값 사이로 맞춤(어긋나 보이지 않게)
     subs=(love,money,health)
-    total=max(min(subs),min(max(subs),clamp((base+sum(subs))/4)))
+    total=max(min(subs),min(max(subs),half((base+sum(subs))/4)))
     lv=lambda v:"hi" if v>=4 else "lo" if v<=2 else "mid"
     lucky_el=pick([B.GEN[BR_EL[b]],BR_EL[b],ELS[(ELS.index(BR_EL[b])+1)%5]],d,b,"luck")
     color,num,direc=B.LUCK[lucky_el]
@@ -75,7 +78,7 @@ def fortune(d,b):
         color=color.split("·")[0],num=num.split(",")[seed(d,b,"n")%2].strip(),dir=direc,years=ylines)
 
 # ---------- 웹 페이지 ----------
-def stars(n): return f'<span class="dots{" hi" if n>=4 else ""}" aria-label="{n}점">'+"".join(f'<i class="{"on" if i<=n else ""}"></i>' for i in range(1,6))+"</span>"
+def stars(n): return f'<span class="dots{" hi" if n>=4 else ""}" aria-label="{n:g}점">'+"".join(f'<i class="{"on" if i<=n else "half" if i-0.5==n else ""}"></i>' for i in range(1,6))+"</span>"
 def kdate(d): return f"{d.year}년 {d.month}월 {d.day}일 {WEEK[d.weekday()]}요일"
 def build_page(d,F,path,recent):
     ts,tb=day_pillar(d)
@@ -119,13 +122,17 @@ def build_images(d,F):
     ICD=os.path.join(ROOT,"tools","data","icons")
     ts,tb=day_pillar(d)
     ACC=(214,48,75); INK=(28,36,56); SUB=(110,100,108)
-    def star(dr,cx,cy,r,fill):
+    def star(dr,cx,cy,r,fill,img=None,halfv=False):
         import math
         pts=[]
         for k in range(10):
             a=-math.pi/2+k*math.pi/5; rr=r if k%2==0 else r*0.45
             pts.append((cx+rr*math.cos(a),cy+rr*math.sin(a)))
-        dr.polygon(pts,fill=fill)
+        if not halfv: dr.polygon(pts,fill=fill); return
+        dr.polygon(pts,fill=(232,214,218))   # 반 별: 회색 별 위에 왼쪽 반만 색칠
+        lay=Image.new("L",img.size,0); ImageDraw.Draw(lay).polygon(pts,fill=255)
+        ImageDraw.Draw(lay).rectangle([cx,0,img.size[0],img.size[1]],fill=0)
+        img.paste(ACC,(0,0),lay)
     def make(W,H,top,headH,rowH,fs):
         img=Image.new("RGB",(W,H),(255,248,247)); dr=ImageDraw.Draw(img)
         for y in range(headH):      # 빨간 그라데이션 머리
@@ -140,7 +147,7 @@ def build_images(d,F):
             img.paste(ic,(66,cy-ic.height//2),ic)
             dr.text((66+ic.width+18,cy),f"{ANIMALS[b]}띠",font=EB(fs),fill=INK,anchor="lm")
             sx=66+ic.width+18+int(fs*4.25)   # '원숭이띠'까지 들어가는 고정 칸
-            for k in range(5): star(dr,sx+k*int(fs*0.95),cy,fs*0.42,ACC if k<f["total"] else (232,214,218))
+            for k in range(5): star(dr,sx+k*int(fs*0.95),cy,fs*0.42,ACC if k+1<=f["total"] else (232,214,218),img,k+0.5==f["total"])
             dr.text((sx+int(fs*4.85),cy),f["short"],font=RG(int(fs*0.86)),fill=(60,64,78),anchor="lm")
         dr.rectangle([0,H-110,W,H],fill=ACC)
         dr.text((W/2,H-55),"띠·년생별 운세는 내팔내본 → naepalnaebon.vercel.app/today",font=BD(34),fill="white",anchor="mm")

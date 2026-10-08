@@ -39,11 +39,21 @@ def wrap(d,text,font,maxw):
 def para(d,x,y,text,font,maxw,fill,gap=1.6):
     for ln in wrap(d,text,font,maxw): d.text((x,y),ln,font=font,fill=fill); y+=int(font.size*gap)
     return y
-def star(d,cx,cy,r,fill):
+GREY=(232,214,218)
+def star(d,cx,cy,r,fill,img=None,halfv=False):
     import math
-    d.polygon([(cx+(r if k%2==0 else r*.45)*math.cos(-math.pi/2+k*math.pi/5),cy+(r if k%2==0 else r*.45)*math.sin(-math.pi/2+k*math.pi/5)) for k in range(10)],fill=fill)
+    pts=[(cx+(r if k%2==0 else r*.45)*math.cos(-math.pi/2+k*math.pi/5),cy+(r if k%2==0 else r*.45)*math.sin(-math.pi/2+k*math.pi/5)) for k in range(10)]
+    if not halfv: d.polygon(pts,fill=fill); return
+    d.polygon(pts,fill=GREY)   # 반 별: 왼쪽 반만 색칠
+    lay=Image.new("L",img.size,0); ImageDraw.Draw(lay).polygon(pts,fill=255); ImageDraw.Draw(lay).rectangle([cx,0,img.size[0],img.size[1]],fill=0)
+    img.paste(ACC,(0,0),lay)
+def stars(d,img,x,cy,r,gap,n):
+    for k in range(5): star(d,x+k*gap,cy,r,ACC if k+1<=n else GREY,img,k+0.5==n)
 def dots(d,x,cy,n,r=9,gap=26):
-    for k in range(5): d.ellipse([x+k*gap-r,cy-r,x+k*gap+r,cy+r],fill=ACC if k<n else (232,214,218))
+    for k in range(5):
+        box=[x+k*gap-r,cy-r,x+k*gap+r,cy+r]
+        d.ellipse(box,fill=ACC if k+1<=n else GREY)
+        if k+0.5==n: d.pieslice(box,90,270,fill=ACC)   # 반 점: 왼쪽 반
 def foot(d,page,total,light=True):
     d.rectangle([0,H-96,W,H],fill=ACC)
     d.text((60,H-48),"내팔내본",font=EB(34),fill="white",anchor="lm")
@@ -57,9 +67,9 @@ def build_week(today):
     TX=T.T["week"]; rows=[]
     for b in range(12):
         fs=[T.fortune(dd,b) for dd in days]
-        tot=[f["total"] for f in fs]; sc=max(1,min(5,round(sum(tot)/7+0.2)))
+        tot=[f["total"] for f in fs]; sc=T.half(sum(tot)/7+0.1)
         best=tot.index(max(tot))
-        rows.append(dict(b=b,score=sc,best=WEEK[best],love=round(sum(f["love"] for f in fs)/7),money=round(sum(f["money"] for f in fs)/7)))
+        rows.append(dict(b=b,score=sc,best=WEEK[best],love=T.half(sum(f["love"] for f in fs)/7),money=T.half(sum(f["money"] for f in fs)/7)))
     cnt={}
     for r in rows:   # 같은 등급끼리 문장이 겹치지 않게
         lv="hi" if r["score"]>=4 else "lo" if r["score"]<=2 else "mid"; k=cnt.get(lv,0); cnt[lv]=k+1
@@ -88,7 +98,7 @@ def build_week(today):
             ic=icon(r["b"],150); img.paste(ic,(90,y+40),ic)
             d.text((270,y+75),f"{T.ANIMALS[r['b']]}띠",font=EB(62),fill=INK,anchor="lm")
             nx=270+d.textlength(f"{T.ANIMALS[r['b']]}띠",font=EB(62))+30
-            for s in range(5): star(d,nx+s*48,y+77,21,ACC if s<r["score"] else (232,214,218))
+            stars(d,img,nx,y+77,21,48,r["score"])
             d.text((270,y+150),r["line"],font=BD(38),fill=(60,64,78),anchor="lm")
             d.text((270,y+215),f"최고의 날  {r['best']}요일",font=BD(32),fill=ACC,anchor="lm")
             d.text((270,y+280),"연애",font=BD(30),fill=SUB,anchor="lm"); dots(d,360,y+280,r["love"])
@@ -104,13 +114,13 @@ def build_week(today):
         d.text((210,y+80),f"{i+1}",font=EB(72),fill=ACC,anchor="mm")
         ic=icon(r["b"],110); img.paste(ic,(270,y+25),ic)
         d.text((410,y+80),f"{T.ANIMALS[r['b']]}띠",font=EB(60),fill=INK,anchor="lm")
-        for s in range(5): star(d,680+s*44,y+80,19,ACC if s<r["score"] else (232,214,218))
+        stars(d,img,680,y+80,19,44,r["score"])
     d.text((W/2,1000),"띠는 사주 여덟 글자 중 한 글자예요",font=BD(38),fill=(255,226,230),anchor="mm")
     d.text((W/2,1065),"내 사주로 보는 월별 운세는 프로필 링크에서",font=EB(42),fill="white",anchor="mm")
     d.text((W/2,1150),"naepalnaebon.vercel.app",font=BD(36),fill=(255,214,220),anchor="mm")
     foot(d,6,6); files.append(img)
     best=[T.ANIMALS[r["b"]] for r in top]
-    lines="\n".join(f'{T.ICON[r["b"]]} {T.ANIMALS[r["b"]]}띠 {"★"*r["score"]}{"☆"*(5-r["score"])} {r["line"]}' for r in rows)
+    lines="\n".join(f'{T.ICON[r["b"]]} {T.ANIMALS[r["b"]]}띠 {T.star_text(r["score"])} {r["line"]}' for r in rows)
     caption=f"""📅 이번 주({rng}) 띠별 운세
 이번 주 운 좋은 띠는 {"·".join(best)}띠 🍀
 

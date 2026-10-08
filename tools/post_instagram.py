@@ -18,7 +18,7 @@ cnt={}
 for b,f in enumerate(F):   # build_today와 같은 규칙으로 한 줄 문장 배정
     k=cnt.get(f["rel"],0); cnt[f["rel"]]=k+1
     L=T.T["short"][f["rel"]]; f["short"]=L[(T.seed(d,f["rel"])+k)%len(L)]
-lines="\n".join(f'{T.ICON[b]} {T.ANIMALS[b]}띠 {"★"*f["total"]}{"☆"*(5-f["total"])} {f["short"]}' for b,f in enumerate(F))
+lines="\n".join(f'{T.ICON[b]} {T.ANIMALS[b]}띠 {T.star_text(f["total"])} {f["short"]}' for b,f in enumerate(F))
 best=[T.ANIMALS[b] for b,f in enumerate(F) if f["total"]==max(x["total"] for x in F)]
 care=[T.ANIMALS[b] for b,f in enumerate(F) if f["rel"]=="chung"]
 caption=f"""📅 {d.month}월 {d.day}일 {T.WEEK[d.weekday()]}요일 오늘의 띠별 운세

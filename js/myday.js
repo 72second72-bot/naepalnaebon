@@ -26,7 +26,7 @@ const BR_DAY={
   none:""
 };
 const pick=(arr,d)=>arr[(d.getDate()+d.getMonth())%arr.length];
-const clamp=v=>Math.max(1,Math.min(5,Math.round(v)));
+const clamp=v=>Math.max(1,Math.min(5,Math.round(v*2)/2));   // 0.5점 단위
 
 export function myDay(ch,an,gender,date=new Date()){
   const k=new Date(date.getTime()+(9*60+date.getTimezoneOffset())*60000);   // 한국 날짜 기준
@@ -47,7 +47,7 @@ export function myDay(ch,an,gender,date=new Date()){
     text:[pick(GOD_DAY[god],k),BR_DAY[rel]].filter(Boolean).join(" "), color:luck.color.split("·")[0], num:luck.num.split(",")[k.getDate()%2].trim()};
 }
 
-const stars=n=>`<span class="dots${n>=4?" hi":""}" aria-label="${n}점">${[1,2,3,4,5].map(i=>`<i class="${i<=n?"on":""}"></i>`).join("")}</span>`;
+const stars=n=>`<span class="dots${n>=4?" hi":""}" aria-label="${n}점">${[1,2,3,4,5].map(i=>`<i class="${i<=n?"on":i-0.5===n?"half":""}"></i>`).join("")}</span>`;
 export function myDayHTML(ch,an,gender,nm){
   const r=myDay(ch,an,gender), W="일월화수목금토";
   return `<section class="myday" id="myday"><div class="wrap">
