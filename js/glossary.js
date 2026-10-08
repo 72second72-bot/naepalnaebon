@@ -63,6 +63,12 @@ const T=[
  ["재생관","재물(재성)이 명예·직장(관성)을 받쳐 주는 구조예요. 실속이 신용과 지위로 이어져요.",/재생관/]
 ];
 export const GLOSSARY=Object.fromEntries(T.map(([k,d])=>[k,d]));
+// 용어 사전 페이지(/terms/주소.html) 연결
+const SLUG={사주:"saju",원국:"wonguk",일간:"ilgan",일주:"ilju",천간:"cheongan",지지:"jiji",오행:"ohaeng",절기:"jeolgi",진태양시:"jintaeyangsi",대운:"daeun",월운:"wolun",조후:"johu",신강:"singang",신약:"sinyak",중화:"junghwa",용신:"yongsin",
+  십신:"sipsin",비견:"bigyeon",겁재:"geopjae",식신:"siksin",상관:"sanggwan",편재:"pyeonjae",정재:"jeongjae",편관:"pyeongwan",정관:"jeonggwan",편인:"pyeonin",정인:"jeongin",비겁:"bigeop",식상:"siksang",재성:"jaeseong",관성:"gwanseong",인성:"inseong",
+  합:"hap",육합:"yukhap",삼합:"samhap",반합:"banhap",충:"chung",형:"hyeong",원진:"wonjin",도화:"dohwasal",역마:"yeokmasal",화개:"hwagaesal",괴강:"goegangsal",백호:"baekhosal",양인:"yanginsal",
+  식상생재:"siksangsaengjae",관인상생:"gwaninsangsaeng",살인상생:"salinsangsaeng",재다신약:"jaedasinyak",군겁쟁재:"gungeopjaengjae",관살혼잡:"gwansalhonjap",상관견관:"sanggwangyeongwan",식신제살:"siksinjesal",재생관:"jaesaenggwan"};
+const termLink=k=>SLUG[k]?`<a class="tip-more" href="/terms/${SLUG[k]}.html">자세히 보기 →</a>`:"";
 
 const SKIP="a,button,.term,.glyph,.hanja,table.heat,.rnav,.share-card,.share-end,.gh-pillars,.pillars,.du-row,script,style,h2,.who,.glossary";
 
@@ -105,8 +111,8 @@ export function glossarySection(terms){
   const list=terms.slice().sort((a,b)=>a.localeCompare(b,"ko"));
   return `<section class="glossary" id="glossary"><div class="wrap">
     <h2>용어 사전</h2>
-    <p class="sec-desc">풀이에 나온 어려운 말을 가나다순으로 모았어요. 본문에서 점선 밑줄이 그어진 말을 누르면 바로 뜻을 볼 수 있어요.</p>
-    <dl class="gl-list">${list.map(k=>`<div><dt>${k}</dt><dd>${GLOSSARY[k]}</dd></div>`).join("")}</dl>
+    <p class="sec-desc">풀이에 나온 어려운 말을 가나다순으로 모았어요. 본문에서 점선 밑줄이 그어진 말을 누르면 바로 뜻을 볼 수 있어요. 용어 이름을 누르면 자세한 풀이 페이지로 가요. <a href="/terms/">사주 용어 사전 전체 보기</a></p>
+    <dl class="gl-list">${list.map(k=>`<div><dt>${SLUG[k]?`<a href="/terms/${SLUG[k]}.html">${k}</a>`:k}</dt><dd>${GLOSSARY[k]}</dd></div>`).join("")}</dl>
   </div></section>`;
 }
 
@@ -119,7 +125,7 @@ export function initTermTips(){
   document.body.appendChild(tip);
   const show=btn=>{
     const k=btn.dataset.term;
-    tip.innerHTML=`<b>${k}</b><span>${GLOSSARY[k]||""}</span>`;
+    tip.innerHTML=`<b>${k}</b><span>${GLOSSARY[k]||""}</span>${termLink(k)}`;
     tip.hidden=false; openFor=btn; btn.setAttribute("aria-describedby","termTip");
     const r=btn.getBoundingClientRect(), w=Math.min(300,innerWidth-24);
     tip.style.width=w+"px";
@@ -137,7 +143,8 @@ export function initTermTips(){
   });
   if(matchMedia("(hover:hover)").matches){
     document.addEventListener("mouseover",e=>{ const b=e.target.closest(".term"); if(b&&openFor!==b) show(b); });
-    document.addEventListener("mouseout",e=>{ const b=e.target.closest(".term"); if(b&&!b.contains(e.relatedTarget)) hide(); });
+    document.addEventListener("mouseout",e=>{ const b=e.target.closest(".term"); if(b&&!b.contains(e.relatedTarget)&&!tip.contains(e.relatedTarget)) hide(); });
+    tip.addEventListener("mouseleave",e=>{ if(!openFor?.contains(e.relatedTarget)) hide(); });
   }
   document.addEventListener("keydown",e=>{ if(e.key==="Escape") hide(); });
   addEventListener("scroll",hide,{passive:true});

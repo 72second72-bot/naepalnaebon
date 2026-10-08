@@ -33,7 +33,7 @@ def samhap(a,b): return a!=b and any(a in g and b in g for g in SAMHAP)
 
 # ---------- 공통 틀 ----------
 # 검색엔진용 구조화 데이터: 글(Article) + 위치(BreadcrumbList)
-CRUMB={"ilju":"60일주 풀이","gunghap-ddi":"띠 궁합","today":"오늘의 운세"}
+CRUMB={"terms":"사주 용어 사전","ilju":"60일주 풀이","gunghap-ddi":"띠 궁합","today":"오늘의 운세"}
 def jsonld(path,title,desc):
     from datetime import date
     seg=path.strip("/").split("/")
@@ -78,7 +78,7 @@ def page(path,title,desc,body,og="og.png",depth=1):
 <div class="wrap" style="padding-top:20px"><div class="topbar"><a class="brand" href="{up}">내팔<b>내본</b></a><nav class="nav" aria-label="메뉴"><a href="{up}"><span class="nav-ic" aria-hidden="true">🔮</span>사주 보기</a><a href="{up}gunghap.html"><span class="nav-ic" aria-hidden="true">💞</span>궁합 보기</a><a href="{up}{DDI_Y}/"{' aria-current="page"' if path[:4].isdigit() else ""}><span class="nav-ic" aria-hidden="true">{DDI_IC}</span>띠별 운세</a><a href="{up}today/"{' aria-current="page"' if path.startswith("today") else ""}><span class="nav-ic" aria-hidden="true">☀️</span>오늘의 운세</a></nav></div></div>
 <main class="seo"><div class="wrap">
 {body}
-<p class="foot-links"><a href="{up}">사주 보기</a> · <a href="{up}gunghap.html">궁합 보기</a> · <a href="{up}{DDI_Y}/">{DDI_Y} 띠별 운세</a> · <a href="{up}ilju/">60일주 풀이</a> · <a href="{up}gunghap-ddi/">띠 궁합</a> · <a href="{up}guide.html">이용 안내</a> · <a href="{up}privacy.html">개인정보처리방침</a></p>
+<p class="foot-links"><a href="{up}">사주 보기</a> · <a href="{up}gunghap.html">궁합 보기</a> · <a href="{up}{DDI_Y}/">{DDI_Y} 띠별 운세</a> · <a href="{up}ilju/">60일주 풀이</a> · <a href="{up}gunghap-ddi/">띠 궁합</a> · <a href="{up}terms/">사주 용어 사전</a> · <a href="{up}guide.html">이용 안내</a> · <a href="{up}privacy.html">개인정보처리방침</a></p>
 </div></main>
 <script type="module">import {{initTheme}} from "{up}js/theme.js"; import {{trackVisit}} from "{up}js/stats.js"; initTheme(); trackVisit("{esc(path.split('/')[0] or 'seo')}");</script>
 </body>
@@ -123,5 +123,6 @@ if __name__=="__main__":
     for y in DDI["ddi_years"]: build_year.build_year(y,URLS)
     import build_more   # 60일주·띠 궁합 (build_more가 이 파일을 모듈로 다시 불러오므로 주소 목록은 합쳐 줌)
     build_more.build_ilju(); build_more.build_ddi_gunghap()
+    import build_terms; build_terms.build_terms(URLS)
     URLS.extend(u for u in build_more.URLS if u not in URLS)
     build_sitemap()

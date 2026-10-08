@@ -80,6 +80,9 @@ tools/build_today.py 오늘의 띠별 운세: today/index.html + today/날짜.ht
 .github/workflows/newyear.yml   매년 한국 10월 1일 tools/build_year.py 실행 → 다음 해 {연도}/ 띠별 운세 13쪽 + og-{연도}.png + 메뉴·배너 링크를 새해로 (tools/data/site.json에 연도 목록·현재 연도)
 tools/build_year.py  연도별 띠별 신년운세 생성기 + 년생별 페이지({연도}/{출생년도}.html, 그해 기준 17~77세 61쪽: 천간 십신 10종×나이대 7구간 문장(tools/data/born_texts.json) + 납음 30종 + 삼재 + 띠 흐름). tools/data/ddi{연도}.json(직접 쓴 글)이 있으면 우선, 없으면 tools/data/newyear_texts.json 규칙(그해 띠와의 관계 7종 + 천간 오행 5종 + 띠 성향)으로 조합. 2027은 직접 쓴 글
 .github/workflows/instagram.yml 매일 한국 07:30 tools/post_instagram.py로 인스타 게시물+스토리 (Secrets IG_USER_ID·IG_ACCESS_TOKEN 없으면 건너뜀)
+tools/build_terms.py 사주 용어 사전 terms/ (67개 + 목록). 문장 tools/data/terms_A~D.json (A 기본 B 십신 C 합충·신살 D 구조 패턴). 결과 화면 용어 말풍선의 '자세히 보기'가 여기로 연결(js/glossary.js SLUG)
+tools/build_weekly.py + post_weekly.py + .github/workflows/weekly.yml  인스타 주간 캐러셀: 월 20:30 이번 주 띠별 운세(6장), 화 20:30 60일주 시리즈 #n(5장, 2026-10-13=#1 갑자부터 매주). 이미지는 share/weekly/에 커밋·배포 후 게시. 수동 실행 시 dry=true면 시험만
+tools/ig.py          인스타 게시 공통 함수(사진·캐러셀·스토리, 배포 대기)
 js/kakao.js          카카오톡 공유 (KAKAO_JS_KEY 비어 있으면 버튼 숨김)
 tools/data/          생성기 문장 원본 (ddi2027.json, ddi_traits.json). tools/는 배포 제외
 og.png / og-gunghap.png / og-2027.png  링크 미리보기 이미지 (그래프가 들어간 디자인)
