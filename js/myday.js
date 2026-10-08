@@ -40,7 +40,8 @@ export function myDay(ch,an,gender,date=new Date()){
   const love=clamp(base+(lover||rel==="hap"?0.8:0)+(grp==="식상"?0.4:0)+(rel==="wonjin"?-0.5:0));
   const money=clamp(base+(grp==="재성"?0.8:0)+(god==="식신"?0.4:0)+(god==="겁재"?-0.7:0));
   const health=clamp(base+(rel==="chung"||god==="편관"?-0.8:0.2));
-  const total=clamp(base);
+  // 총운은 기본 흐름과 세 항목의 평균 — 세 항목의 최저~최고 사이로 맞춤
+  const total=Math.max(Math.min(love,money,health),Math.min(Math.max(love,money,health),clamp((base+love+money+health)/4)));
   const luck=EL_LUCK[good[0]]||EL_LUCK[se];
   return {date:k, gz:`${STEM_KR[dp.s]}${BR_KR[dp.b]}`, gzh:`${STEMS[dp.s]}${BRANCHES[dp.b]}`, god, total, love, money, health,
     text:[pick(GOD_DAY[god],k),BR_DAY[rel]].filter(Boolean).join(" "), color:luck.color.split("·")[0], num:luck.num.split(",")[k.getDate()%2].trim()};

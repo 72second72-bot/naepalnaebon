@@ -57,10 +57,12 @@ def fortune(d,b):
     rel=relation(b,tb); er=el_rel(BR_EL[b],STEM_EL[ts])
     base=3+REL_SC[rel]+{"gen_me":0.5,"same":0.2,"i_gen":0.2,"i_ctrl":0.4,"ctrl_me":-0.4}[er]
     jit=lambda k:((seed(d,b,k)%3)-1)*0.5      # 날마다 조금씩 흔들기 (-0.5, 0, +0.5)
-    total=clamp(base+jit("t"))
     love=clamp(base+(0.6 if er=="i_gen" or rel=="yukhap" else 0)+(-0.5 if rel=="wonjin" else 0)+jit("l"))
     money=clamp(base+(0.8 if er=="i_ctrl" else 0)+(-0.4 if er=="same" else 0)+jit("m"))
     health=clamp(base+(-0.6 if rel in("chung","hyung") or er=="ctrl_me" else 0.2)+jit("h"))
+    # 총운은 기본 흐름과 세 항목의 평균 — 세 항목 중 가장 낮은 값과 가장 높은 값 사이로 맞춤(어긋나 보이지 않게)
+    subs=(love,money,health)
+    total=max(min(subs),min(max(subs),clamp((base+sum(subs))/4)))
     lv=lambda v:"hi" if v>=4 else "lo" if v<=2 else "mid"
     lucky_el=pick([B.GEN[BR_EL[b]],BR_EL[b],ELS[(ELS.index(BR_EL[b])+1)%5]],d,b,"luck")
     color,num,direc=B.LUCK[lucky_el]
