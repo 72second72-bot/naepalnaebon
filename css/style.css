@@ -582,3 +582,15 @@ table.ddi-big td a{display:block;color:inherit;text-decoration:none}
 .brand{font-weight:900;font-size:24px;letter-spacing:-0.04em;color:var(--ink);text-decoration:none;margin-right:auto;white-space:nowrap}
 .brand b{color:var(--accent);font-weight:900}
 @media (max-width:520px){.topbar{gap:10px}.brand{font-size:22px}}
+/* 스크롤하면 위쪽에 붙는 바 (로고 누르면 맨 위로) */
+.sitebar{position:fixed;left:0;right:0;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line);box-shadow:0 2px 10px rgba(0,0,0,.05);transform:translateY(-110%);transition:transform .2s}
+.sitebar.show{transform:none}
+.sb-in{max-width:860px;margin:0 auto;padding:0 16px;height:50px;display:flex;align-items:center;justify-content:space-between}
+.sb-brand{font-weight:900;font-size:20px;letter-spacing:-0.04em;color:var(--ink);text-decoration:none}
+.sb-brand b,.rnav-brand b{color:var(--accent);font-weight:900}
+.sb-nav{display:flex;gap:4px}
+.sb-nav a{width:38px;height:38px;display:grid;place-items:center;border-radius:999px;text-decoration:none;font-size:19px}
+.sb-nav a.on{background:var(--tint)}
+.rnav .rnav-brand{font-weight:900;color:var(--ink);letter-spacing:-0.04em;padding-right:14px;margin-right:4px;border-right:1px solid var(--line);border-bottom-color:transparent}
+@media print{.sitebar{display:none!important}}
+.today-card{scroll-margin-top:62px}
