@@ -70,8 +70,8 @@ def build_year(Y,URLS):
     cards=[]
     for b in range(12):
         a=ANIMALS[b]; t=d[a]; slug=SLUG[b]
-        years=[y for y in range(Y-91,Y-3) if (y-4)%12==b]
-        yrows="".join(f'<tr><th>{y%100:02d}년생 <span class="small">({y})</span></th><td><span class="hanja">{STEMS[(y-4)%10]}{BR[b]}</span> {STEM_KR[(y-4)%10]}{BR_KR[b]}생</td><td>{T["by"][el_rel(STEM_EL[(y-4)%10],STEM_EL[ys])]}</td></tr>' for y in years)
+        years=[y for y in born_years(Y) if (y-4)%12==b]
+        yrows="".join(f'<tr><th><a href="{y}.html">{y%100:02d}년생</a> <span class="small">({y})</span></th><td><span class="hanja">{STEMS[(y-4)%10]}{BR[b]}</span> {STEM_KR[(y-4)%10]}{BR_KR[b]}생</td><td>{T["by"][el_rel(STEM_EL[(y-4)%10],STEM_EL[ys])]}</td></tr>' for y in years)
         good=[mname(m) for m,br in MONTHS if B.hap(br,b) or B.samhap(br,b)]
         bad=[mname(m) for m,br in MONTHS if B.chung(br,b)]
         le=B.GEN[BR_EL[b]]; col,num,dirn=B.LUCK[le]
@@ -112,11 +112,75 @@ def build_year(Y,URLS):
 <h1>{Y}년 띠별 신년운세</h1>
 <p class="seo-lead">{I["lead"]} 내 띠를 눌러 총운·연애·재물·건강과 좋은 달을 확인해 보세요.</p>
 <div class="seo-cards">{"".join(cards)}</div>
+<section class="seo-sec"><h2>년생별 {Y}년 운세</h2><p class="small">태어난 해를 누르면 그해 천간까지 반영한 풀이를 볼 수 있어요.</p><p class="seo-links">{" ".join(f'<a href="{y}.html">{y}년생</a>' for y in born_years(Y))}</p></section>
 {B.cta(f"{Y}-index")}
 {other_html}'''
     B.write(f"{Y}/",B.page(f"{Y}/",f"{Y}년 띠별 신년운세 - {I['kr']} {I['nick']} | 내팔내본",f"{Y}년 {I['kr']} 쥐띠부터 돼지띠까지 12띠 신년운세. 총운, 연애, 재물, 건강, 좋은 달을 무료로 확인하세요.",body,og=og))
     URLS.append((f"{Y}/",0.9))
+    build_born(Y,URLS,d)
     print(f"{Y} 띠별 운세 13쪽 ({'직접 쓴 글' if B.load(f'ddi{Y}.json') else '자동 조합'})")
+
+# ---------- 년생별 신년운세 ({Y}/{출생년도}.html) ----------
+SAMJAE=[({8,0,4},(2,3,4)),({2,6,10},(8,9,10)),({5,9,1},(11,0,1)),({11,3,7},(5,6,7))]  # 띠 묶음 → 삼재 드는 해의 지지(들·눌·날)
+TG_PAIR={"same":("비견","겁재"),"i_gen":("식신","상관"),"i_ctrl":("편재","정재"),"ctrl_me":("편관","정관"),"gen_me":("편인","정인")}
+TG_GROUP={"same":"비겁","i_gen":"식상","i_ctrl":"재성","ctrl_me":"관성","gen_me":"인성"}
+TG_HJ={"비견":"比肩","겁재":"劫財","식신":"食神","상관":"傷官","편재":"偏財","정재":"正財","편관":"偏官","정관":"正官","편인":"偏印","정인":"正印"}
+def samjae(b,yb):
+    for grp,yrs in SAMJAE:
+        if b in grp and yb in yrs: return ["들삼재","눌삼재","날삼재"][yrs.index(yb)]
+    return None
+def stage_of(age):
+    return "10대" if age<20 else "70대 이상" if age>=70 else f"{age//10*10}대"
+def born_years(Y): return list(range(Y-77,Y-16))
+def build_born(Y,URLS,d):
+    I=year_info(Y); ys,yb=I["ys"],I["yb"]
+    BT=json.load(io.open(os.path.join(B.DATA,"born_texts.json"),encoding="utf-8"))
+    og=f"og-{Y}.png" if os.path.exists(os.path.join(ROOT,f"og-{Y}.png")) else "og.png"
+    MONTHS=[(2+i if 2+i<=12 else 1,(2+i)%12) for i in range(12)]
+    mname=lambda m: f"{Y+1}년 1월" if m==1 else f"{m}월"
+    yrs=born_years(Y)
+    for by in yrs:
+        bs,bb=(by-4)%10,(by-4)%12; a=ANIMALS[bb]; slug=SLUG[bb]; age=Y-by
+        er=el_rel(STEM_EL[bs],STEM_EL[ys]); tg=TG_PAIR[er][0 if bs%2==ys%2 else 1]; T=BT["tg"][tg]
+        stage=BT["stage"][stage_of(age)][TG_GROUP[er]]
+        ni=((by-4)%60)//2; nk,nh,nd=BT["napeum"][ni]
+        sj=samjae(bb,yb); t=d[a]
+        rel_tag=t.get("tag") or year_info(Y)["T"]["rel"][relation(bb,yb)]["tag"]
+        good=[mname(m) for m,br in MONTHS if B.hap(br,bb) or B.samhap(br,bb)]
+        bad=[mname(m) for m,br in MONTHS if B.chung(br,bb)]
+        le=B.GEN[BR_EL[bb]]; col,num,dirn=B.LUCK[le]
+        gz=f"{STEM_KR[bs]}{BR_KR[bb]}"; gzh=f"{STEMS[bs]}{BR[bb]}"
+        sj_html=(f'<p><b class="acc">{sj}</b>에 해당해요. 삼재는 12년마다 3년씩 돌아오는 조심할 시기로, '
+                 +{"들삼재":"들어오는 첫해라 새로 벌이는 일은 한 번 더 살피는 게 좋아요.","눌삼재":"한가운데 해라 무리한 확장보다 지키는 쪽이 안전해요.","날삼재":"마지막 해라 큰 고비는 지나가고 마무리를 잘하면 돼요."}[sj]
+                 +' 다만 삼재는 띠 하나로만 보는 참고 사항이라, 실제 운은 사주 전체로 봐야 정확해요.</p>') if sj else f'<p>{Y}년에는 삼재에 해당하지 않아요.</p>'
+        same=[y for y in yrs if (y-4)%12==bb and y!=by]
+        near=[y for y in (by-1,by+1) if y in yrs]
+        body=f'''<nav class="crumb"><a href="../">홈</a> › <a href="./">{Y} 띠별 운세</a> › <a href="{slug}.html">{a}띠</a> › {by}년생</nav>
+<p class="seo-kicker">{Y}년 {I["kr"]}({I["hj"]}) · {I["nick"]}</p>
+<h1>{ICON[bb]} {by}년생 {Y}년 운세</h1>
+<p class="seo-lead"><b>{gz}({gzh})생 {a}띠</b> · {Y}년 만 {age}세(생일 이후)<br><b>{esc(T["one"])}</b></p>
+<p class="seo-badge">{tg}({TG_HJ[tg]}) · {T["key"]}</p>
+<section class="seo-sec"><h2>총운</h2><p>{Y}년 하늘의 기운 {STEMS[ys]}({STEM_KR[ys]}){J(STEM_KR[ys],"은","는")} {by}년생의 타고난 천간 {STEMS[bs]}({STEM_KR[bs]})에게 <b>{tg}</b>{J(tg,"이","가")} 돼요. {esc(T["total"])}</p><p>{esc(stage)}</p></section>
+<div class="seo-grid">
+ <section class="seo-sec"><h2>연애·인간관계</h2><p>{esc(T["love"])}</p></section>
+ <section class="seo-sec"><h2>일·재물</h2><p>{esc(T["money"])}</p></section>
+</div>
+<section class="seo-sec"><h2>{a}띠 전체의 {Y}년 흐름</h2><p><b>{esc(t["one"])}</b> <span class="small">({rel_tag})</span></p><p>{esc(t["total"].split(". ")[0].rstrip("."))}. <a href="{slug}.html">{Y}년 {a}띠 운세 전체 보기 →</a></p></section>
+<section class="seo-sec"><h2>삼재</h2>{sj_html}</section>
+<section class="seo-sec"><h2>타고난 기질 · 납음 {nk}({nh})</h2><p>{gz}생의 납음은 <b>{nk}({nh})</b>{J(nk,"이에요","예요")}. {nd}이에요. 올해는 이 기질을 살려 {T["key"].replace("기운","흐름")}을 잘 타 보세요.</p></section>
+<section class="seo-sec"><h2>{Y}년 좋은 달 · 조심할 달</h2>
+ <p><b class="acc">좋은 달</b> {", ".join(good) or "고르게 무난해요"} <span class="small">({a}띠와 합을 이루는 달)</span></p>
+ <p><b>조심할 달</b> {", ".join(bad) or "없어요"}</p>
+ <p class="small">사주의 한 달은 절기 기준이라 매달 4~8일경에 바뀌어요.</p></section>
+<section class="seo-sec"><h2>행운의 색 · 숫자 · 방향</h2><p>{col} / {num} / {dirn}</p></section>
+<section class="seo-sec"><h2>1~2월 초에 태어났다면</h2><p>사주에서 해가 바뀌는 기준은 1월 1일이 아니라 입춘(2월 4일경)이에요. {by}년 1월 1일부터 입춘 전에 태어났다면 사주로는 {by-1}년생({ANIMALS[(by-5)%12]}띠)으로 봐요.{f' <a href="{by-1}.html">{by-1}년생 운세 보기 →</a>' if by-1 in yrs else ""}</p></section>
+{B.cta(f"{Y}-born-{by}")}
+<section class="seo-sec"><h2>다른 년생 운세</h2><p class="seo-links">{" ".join(f'<a href="{y}.html">{y}년생</a>' for y in near+same)}</p></section>'''
+        title=f"{by}년생 {Y}년 운세 - {gz}생 {a}띠 총운·연애·재물 | 내팔내본"
+        desc=f"{by}년생({gz}생 {a}띠) {Y}년 신년운세. {T['one']}. 총운, 연애, 재물, 삼재, 좋은 달까지 무료로 확인하세요."
+        B.write(f"{Y}/{by}.html",B.page(f"{Y}/{by}.html",title,desc,body,og=og))
+        URLS.append((f"{Y}/{by}.html",0.7))
+    print(f"{Y} 년생별 운세 {len(yrs)}쪽")
 
 def make_og(Y):
     """연도 미리보기 이미지 (한자 글꼴 없이 Pretendard + 띠 아이콘만 써서 GitHub에서도 그려짐)"""
