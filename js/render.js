@@ -29,7 +29,7 @@ export function lifeHTML(ch,an,gender,nm){
   return `
   <section class="life"><div class="wrap">
     <h2>평생 지니고 갈 운의 열쇠</h2>
-    <p class="sec-desc">${nm}에게 힘이 되는 기운은 <b>${good.map(e=>`${e}(${EL_HANJA[e]})`).join("·")}</b>, 과하면 짐이 되는 기운은 ${bad.length?`<b>${bad.map(e=>`${e}(${EL_HANJA[e]})`).join("·")}</b>${J(bad[bad.length-1],"이에요","예요")}`:"뚜렷하지 않아요"}. 아래 내용은 모두 이 균형에서 나왔어요.</p>
+    <p class="sec-desc">${nm}에게 힘이 되는 기운은 <b>${good.map(e=>`${e}(${EL_HANJA[e]})`).join("·")}</b>, 과하면 짐이 되는 기운은 ${bad.length?`<b>${bad.map(e=>`${e}(${EL_HANJA[e]})`).join("·")}</b>${J(bad[bad.length-1],"이에요","예요")}`:"뚜렷하지 않아요"}. 아래 내용은 모두 이 균형에서 나왔어요. 힘이 되는 기운은 대개 사주에 <b>적어서 채워 주면 좋은 기운</b>이라, 능력치에서 점수가 낮은 쪽이 여기서 ‘좋은 일’로 나오기도 해요.</p>
     <div class="lg">
       <div class="lbox good">
         <h3>평생 좋은 일</h3>
@@ -216,11 +216,18 @@ export function render(data){
   const abil=[{k:"자립심",v:lv(g.비겁)},{k:"표현력",v:lv(g.식상)},{k:"재물 감각",v:lv(g.재성)},{k:"책임감",v:lv(g.관성)},{k:"배움",v:lv(g.인성)},{k:"매력",v:charm}];
   const ABIL_TXT={자립심:"스스로 해내는 힘",표현력:"생각을 말·글·재주로 꺼내는 힘","재물 감각":"돈과 실속을 챙기는 감각",책임감:"맡은 일을 끝까지 지키는 힘",배움:"배우고 깊이 생각하는 힘",매력:"사람을 끌어당기는 분위기"};
   const topA=abil.slice().sort((a,b)=>b.v-a.v).slice(0,2), lowA=abil.slice().sort((a,b)=>a.v-b.v)[0];
+  // 점수가 낮은 능력이 '힘이 되는 기운'(운의 열쇠에서 권하는 쪽)이면 그 연결을 설명해 모순처럼 읽히지 않게 함
+  const AB_GROUP={자립심:"비겁",표현력:"식상","재물 감각":"재성",책임감:"관성",배움:"인성"};
+  const leA=lifeElements(ch,an), goodGrp=new Set(leA.good.map(leA.grp));
+  const lowFill=abil.filter(a=>a.v<=2&&goodGrp.has(AB_GROUP[a.k])).map(a=>a.k);
+  const lowText=lowFill.length
+    ?`<b>${lowFill.join("·")}</b>${J(lowFill[lowFill.length-1],"은","는")} 타고난 양은 적지만, 사주 균형상 <b>채울수록 운이 열리는 능력</b>이에요. 그래서 아래 ‘운의 열쇠’에서 이쪽 일을 권해요. 처음엔 어색해도 맡아 볼수록 내 것이 돼요.`
+    :`상대적으로 <b>${lowA.k}</b>${J(lowA.k,"은","는")} 운에서 그 기운이 들어올 때 키우기 좋아요.`;
   const abilityHTML=`<section class="ability"><div class="wrap">
     <h2>나의 능력치</h2>
     <div class="ab-grid">${radarSVG(abil,"나의 능력치")}
       <div><p>가장 돋보이는 능력은 <b>${topA[0].k}</b>(${ABIL_TXT[topA[0].k]})${J(ABIL_TXT[topA[0].k],"과","와")} <b>${topA[1].k}</b>(${ABIL_TXT[topA[1].k]})이에요.</p>
-      <p>상대적으로 <b>${lowA.k}</b>은 운에서 그 기운이 들어올 때 키우기 좋아요.</p>
+      <p>${lowText}</p>
       <p class="small">사주 여덟 글자 속 기운의 개수와 매력 요소로 1~5점을 매긴 재미용 지표예요. 점수가 낮다고 부족하다는 뜻은 아니에요.</p></div></div>
   </div></section>`;
   // 결과 맨 위 키워드 칩
