@@ -1,0 +1,24 @@
+# 매년 10월 1일(한국 00시) 다음 해 띠별 신년운세 페이지를 만들고 사이트의 '띠별 운세'를 새해로 바꿈
+name: 띠별 신년운세 만들기
+on:
+  schedule:
+    - cron: "0 15 30 9 *"   # UTC 9월 30일 15:00 = 한국 10월 1일 00:00
+  workflow_dispatch: {}
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install pillow==10.4.0
+      - run: python tools/build_year.py
+      - name: 커밋·푸시
+        run: |
+          git config user.name "황민수"
+          git config user.email "72second72@gmail.com"
+          git add -A
+          git diff --cached --quiet || git commit -m "띠별 신년운세 $(TZ=Asia/Seoul date +%Y) 자동 갱신"
+          git push

@@ -86,7 +86,7 @@ def build_page(d,F,path,recent):
   <dl class="kv"><dt>연애 {stars(f["love"])}</dt><dd>{esc(f["love_t"])}</dd><dt>금전 {stars(f["money"])}</dt><dd>{esc(f["money_t"])}</dd><dt>건강 {stars(f["health"])}</dt><dd>{esc(f["health_t"])}</dd>
   <dt>행운</dt><dd>색 {f["color"]} · 숫자 {f["num"]} · 방향 {f["dir"]}</dd></dl>
   <ul class="today-years">{"".join(f"<li><b>{str(y)[2:]}년생</b> {esc(t)}</li>" for y,t in f["years"])}</ul>
-  <p class="small"><a href="../2027/{SLUG[b]}.html">2027년 {ANIMALS[b]}띠 신년운세 보기 →</a></p>
+  <p class="small"><a href="../{B.DDI_Y}/{SLUG[b]}.html">{B.DDI_Y}년 {ANIMALS[b]}띠 신년운세 보기 →</a></p>
 </section>''' for b,f in enumerate(F))
     jump="".join(f'<a href="#{SLUG[b]}">{ICON[b]} {ANIMALS[b]}띠</a>' for b in range(12))
     rec="".join(f'<a href="{x.isoformat()}.html">{x.month}월 {x.day}일</a>' for x in recent)
