@@ -1,0 +1,16 @@
+# 수동 실행 전용: tools/data/insta_batch.json에 적힌 게시물을 순서대로 인스타에 올림
+name: 인스타 여러 개 올리기
+on:
+  workflow_dispatch: {}
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - name: 게시
+        env:
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+        run: python tools/post_instagram_batch.py
