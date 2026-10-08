@@ -328,13 +328,14 @@ export function renderResult(r){
   res.insertAdjacentHTML("beforeend",`<section class="share-end"><div class="wrap">${shareCardHTML("shareEnd",note)}</div></section>`);
   const storyEl=()=>{
     const box=document.createElement("div"); box.className="story-card";
-    box.innerHTML=`<div class="sc-brand">내팔<b>내본</b></div>
-      <p class="sc-who">${RL.n} 궁합 · ${A} × ${B}</p>
+    box.innerHTML=`<div class="sc-head"><span class="sc-brand">내팔<b>내본</b></span><span class="sc-tag">우리 궁합 카드</span></div>
+      <div class="sc-body"><p class="sc-who">${RL.n} 궁합 · ${A} × ${B}</p>
       <h2>두 사람은<br>${r.grade}이에요</h2>
       <div class="sc-score"><b>${r.total}</b><span>점</span><em>상위 ${r.top}%</em></div>
       <div class="gh-type"><span class="gt-ic">${STEM_ICON[sP]}${STEM_ICON[sQ]}</span><div><b>${typeName}</b></div></div>
-      <div class="sc-radar">${res.querySelector("#gh-chem svg")?.outerHTML||""}</div>
-      <div class="sc-foot"><b>우리도 궁합 보기</b><span>naepalnaebon.vercel.app</span></div>`;
+      <div class="sc-two">${res.querySelector(".gh-two")?.innerHTML||""}</div>
+      <div class="sc-radar"><p class="sc-cap">두 사람 케미</p>${res.querySelector("#gh-chem svg")?.outerHTML||""}</div></div>
+      <div class="sc-foot"><b>우리도 궁합 보기 👉</b><span>naepalnaebon.vercel.app</span><span class="sc-ig">인스타 @naepalnaebon_official</span></div>`;
     document.body.appendChild(box); return box;
   };
   const opts={storyEl,url,title:`${r.A}과 ${r.B}의 궁합 ${r.total}점`,kakaoDesc:`${typeName} · ${r.grade}`,ogImage:location.origin+"/og-gunghap.png",imageEl:res.querySelector(".r-hero"),fileName:"gunghap_result",onShare:m=>track("share",{page:"gunghap·"+m})};

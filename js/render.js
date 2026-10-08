@@ -211,9 +211,13 @@ export function render(data){
   const curEv=evals[0];
   const gaugesHTML=curEv?`<div class="gauges-wrap"><p class="gg-title">이번 달(${curEv.mo.calMonth}월) 운세</p><div class="gauges">${gaugeSVG(curEv.ev.l,"연애")}${gaugeSVG(curEv.ev.w,"일·재물")}${gaugeSVG(curEv.ev.h,"건강")}</div></div>`:"";
   // 나의 능력치 육각형 (십신 묶음 개수와 매력 요소로 1~5점)
-  const lv=n=>Math.min(5,1+n), g=an.groups, ss=natalSinsal(ch);
-  const charm=Math.min(5,2+(ss.includes("도화")?2:0)+(an.count.화>=2?1:0)+(g.식상>=2?1:0));
-  const abil=[{k:"자립심",v:lv(g.비겁)},{k:"표현력",v:lv(g.식상)},{k:"재물 감각",v:lv(g.재성)},{k:"책임감",v:lv(g.관성)},{k:"배움",v:lv(g.인성)},{k:"매력",v:charm}];
+  // 글자 자리마다 힘을 다르게 쳐서(월지 1.5, 일지 1.2, 나머지 1) 0.5점 단위로 매김
+  const half=v=>Math.max(1,Math.min(5,Math.round(v*2)/2));
+  const wg={비겁:0,식상:0,재성:0,관성:0,인성:0};
+  an.glyphs.forEach(x=>{ if(!x.god) return; wg[GOD_GROUP[x.god]]+=x.t==="b"?(x.pos==="월"?1.5:x.pos==="일"?1.2:1):1; });
+  const lv=k=>half(1+wg[k]*0.85), g=an.groups, ss=natalSinsal(ch);
+  const charm=half(2+(ss.includes("도화")?1.5:0)+Math.min(1,an.count.화*0.35)+(wg.식상>=2?0.5:wg.식상>=1?0.25:0));
+  const abil=[{k:"자립심",v:lv("비겁")},{k:"표현력",v:lv("식상")},{k:"재물 감각",v:lv("재성")},{k:"책임감",v:lv("관성")},{k:"배움",v:lv("인성")},{k:"매력",v:charm}];
   const ABIL_TXT={자립심:"스스로 해내는 힘",표현력:"생각을 말·글·재주로 꺼내는 힘","재물 감각":"돈과 실속을 챙기는 감각",책임감:"맡은 일을 끝까지 지키는 힘",배움:"배우고 깊이 생각하는 힘",매력:"사람을 끌어당기는 분위기"};
   const topA=abil.slice().sort((a,b)=>b.v-a.v).slice(0,2), lowA=abil.slice().sort((a,b)=>a.v-b.v)[0];
   // 점수가 낮은 능력이 '힘이 되는 기운'(운의 열쇠에서 권하는 쪽)이면 그 연결을 설명해 모순처럼 읽히지 않게 함
@@ -228,7 +232,7 @@ export function render(data){
     <div class="ab-grid">${radarSVG(abil,"나의 능력치")}
       <div><p>${nm}에게 가장 돋보이는 능력은 <b>${topA[0].k}</b>(${ABIL_TXT[topA[0].k]})${J(topA[0].k,"과","와")} <b>${topA[1].k}</b>(${ABIL_TXT[topA[1].k]})${J(topA[1].k,"이에요","예요")}.</p>
       <p>${lowText}</p>
-      <p class="small">사주 여덟 글자 속 기운의 개수와 매력 요소로 1~5점을 매긴 재미용 지표예요. 점수가 낮다고 부족하다는 뜻은 아니에요.</p></div></div>
+      <p class="small">사주 여덟 글자 속 기운의 개수와 자리(태어난 달·날의 글자는 더 크게), 매력 요소로 1~5점(0.5점 단위)을 매긴 재미용 지표예요. 점수가 낮다고 부족하다는 뜻은 아니에요.</p></div></div>
   </div></section>`;
   // 결과 맨 위 키워드 칩
   const STR_CHIP={신강:"주관이 뚜렷한",신약:"도움을 잘 받는",중화:"균형 잡힌"};

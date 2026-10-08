@@ -42,14 +42,22 @@ function decorate(f){
   res.insertAdjacentHTML("beforeend",`<section class="share-end"><div class="wrap">${shareCardHTML("shareEnd",note)}</div></section>`);
   const storyEl=()=>{
     const box=document.createElement("div"); box.className="story-card";
-    const radar=res.querySelector("section.ability svg")?.outerHTML||"";
-    box.innerHTML=`<div class="sc-brand">내팔<b>내본</b></div>
-      <p class="sc-who">${esc(hero.querySelector(".who")?.textContent||"")}</p>
-      <h2>${hero.querySelector("h2.big")?.innerHTML||""}</h2>
-      <div class="chips">${hero.querySelector(".chips")?.innerHTML||""}</div>
-      ${hero.querySelector(".gauges-wrap")?.outerHTML||""}
-      <div class="sc-radar">${radar}</div>
-      <div class="sc-foot"><b>나도 내 사주 보기</b><span>naepalnaebon.vercel.app</span></div>`;
+    const q=sel=>res.querySelector(sel);
+    const radar=q("section.ability svg")?.outerHTML||"";
+    const good=q("section.life .sec-desc b")?.textContent||"";
+    const prime=(q("section .sec-desc")&&[...res.querySelectorAll(".sec-desc")].map(x=>x.textContent.match(/전성기는 ([^무]+)무렵/)).find(Boolean)?.[1]?.trim())||"";
+    const today=q("#myday .md-total .dots")?.outerHTML||"";
+    box.innerHTML=`<div class="sc-head"><span class="sc-brand">내팔<b>내본</b></span><span class="sc-tag">나의 사주 카드</span></div>
+      <div class="sc-body">
+        <p class="sc-who">${esc(hero.querySelector(".who")?.textContent||"")}</p>
+        <h2>${hero.querySelector("h2.big")?.innerHTML||""}</h2>
+        <div class="chips">${hero.querySelector(".chips")?.innerHTML||""}</div>
+        <div class="pillars">${hero.querySelector(".pillars")?.innerHTML||""}</div>
+        ${hero.querySelector(".gauges-wrap")?.outerHTML||""}
+        <div class="sc-mid"><div class="sc-radar"><p class="sc-cap">나의 능력치</p>${radar}</div>
+          <ul class="sc-facts">${today?`<li><span>오늘의 내 운세</span>${today}</li>`:""}${good?`<li><span>힘이 되는 기운</span><b>${esc(good)}</b></li>`:""}${prime?`<li><span>인생 전성기</span><b>${esc(prime)}</b></li>`:""}</ul></div>
+      </div>
+      <div class="sc-foot"><b>나도 내 사주 보기 👉</b><span>naepalnaebon.vercel.app</span><span class="sc-ig">인스타 @naepalnaebon_official</span></div>`;
     document.body.appendChild(box); return box;
   };
   const opts={storyEl,url,title,kakaoDesc:(hero.querySelector("h2.big")?.innerText||"").replace(/\s+/g," "),imageEl:hero,fileName:"saju_"+(f.name||"result"),onShare:m=>track("share",{page:"index·"+m})};
