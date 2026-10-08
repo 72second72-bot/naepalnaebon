@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SNS 카드</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&family=Noto+Serif+KR:wght@600;900&display=swap">
+<link rel="stylesheet" href="../../css/style.css">
+<style>
+/* SNS용 카드 틀: 게시물 540×675, 스토리 540×960 (2배로 캡처 → 1080×1350 / 1080×1920) */
+html,body{margin:0;overflow:hidden;background:#fff}
+#frame{position:relative;width:540px;overflow:hidden;font-family:"Pretendard Variable",Pretendard,sans-serif;color:#1c2438}
+#frame.light{background:linear-gradient(180deg,#FFF1F3 0%,#FFF8F7 45%,#FFFFFF 100%)}
+#frame.red{background:linear-gradient(160deg,#E5484D 0%,#C2185B 70%,#9A1450 100%);color:#fff}
+.brand{display:flex;align-items:center;justify-content:space-between;padding:0 30px;font-weight:800;font-size:15px}
+.brand .pill{background:#fff;color:#D6304B;border-radius:99px;padding:7px 14px;box-shadow:0 2px 10px rgba(214,48,75,.15)}
+.red .brand .pill{background:rgba(255,255,255,.18);color:#fff;box-shadow:none}
+.brand .no{color:#D6304B;opacity:.8;font-size:14px}
+.red .brand .no{color:#fff}
+.head{padding:0 30px}
+.head h1{font-size:33px;line-height:1.28;font-weight:800;letter-spacing:-.8px;margin:0}
+.head h1 em{font-style:normal;color:#D6304B}
+.red .head h1 em{color:#FFE1E6}
+.head p{font-size:15.5px;line-height:1.5;color:#6e646c;margin:10px 0 0;font-weight:500}
+.red .head p{color:#FFE1E6}
+.phone{color:var(--ink,#1c2438);position:absolute;left:28px;right:28px;background:var(--bg,#fff);border-radius:30px;overflow:hidden;
+  box-shadow:0 18px 50px rgba(150,30,60,.22),0 0 0 1px rgba(214,48,75,.08)}
+.phone .shot{pointer-events:none;zoom:.8}
+.phone .shot section{border-bottom:0;padding:26px 0 30px}
+.phone .shot .wrap{padding:0 20px}
+.phone .shot .r-hero{padding-top:26px}
+.phone .fade{position:absolute;left:0;right:0;bottom:0;height:90px;background:linear-gradient(rgba(255,255,255,0),var(--bg,#fff))}
+.phone .bar{height:26px;display:flex;align-items:center;justify-content:center;gap:6px;background:var(--bg,#fff);border-bottom:1px solid var(--line)}
+.phone .bar i{width:46px;height:5px;border-radius:9px;background:#e6dde0;display:block}
+.foot{position:absolute;left:0;right:0;text-align:center;font-weight:700;font-size:14px;color:#D6304B}
+.red .foot{color:#fff}
+.foot b{background:#D6304B;color:#fff;border-radius:99px;padding:8px 18px;display:inline-block}
+.red .foot b{background:#fff;color:#C2185B}
+/* 마지막 안내 장 */
+.cta{position:absolute;left:30px;right:30px;text-align:center}
+.cta .big{font-size:40px;font-weight:800;line-height:1.25;letter-spacing:-1px}
+.cta .menu{display:grid;gap:12px;margin:34px 0}
+.cta .menu div{background:#fff;color:#1c2438;border-radius:20px;padding:18px 20px;font-size:21px;font-weight:800;text-align:left;display:flex;gap:14px;align-items:center}
+.cta .menu span{font-size:30px}
+.cta .menu small{display:block;font-size:14px;color:#8a7d84;font-weight:600;margin-top:2px}
+.cta .url{display:inline-block;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.6);border-radius:99px;padding:12px 24px;font-size:22px;font-weight:800}
+.cta .tags{margin-top:18px;font-size:15px;color:#FFE1E6;font-weight:600}
+iframe{position:absolute;left:-9999px;top:0;width:480px;height:900px;border:0}
+</style>
+</head>
+<body>
+<div id="frame"></div>
+<script type="module">
+import {encodeShare} from "../../js/person.js";
+const q=new URLSearchParams(location.search);
+const SET=q.get("set")||"saju", I=+(q.get("i")||0), FMT=q.get("fmt")||"post";
+const H=FMT==="story"?960:675, story=FMT==="story";
+
+// 예시 인물 (가상의 사람)
+const ME={n:"하늘",g:"F",c:"s",lp:0,y:"1995",m:"3",d:"15",t:"1430",p:"126.98"};
+const A={n:"민준",g:"M",c:"s",lp:0,y:"1994",m:"5",d:"10",t:"0900",p:"126.98"};
+const B={n:"서연",g:"F",c:"s",lp:0,y:"1996",m:"2",d:"14",t:"1800",p:"129.08"};
+const src=SET==="saju"?"../../index.html#"+encodeShare({s:ME}):"../../gunghap.html#"+encodeShare({a:A,b:B})+"&r=lover";
+
+const h2is=t=>doc=>[...doc.querySelectorAll("#result > section")].find(s=>s.querySelector("h2")?.textContent.trim()===t);
+const SLIDES={
+ saju:[
+  {cover:1,pick:d=>d.querySelector(".r-hero"),h:"생년월일만 넣으면<br><em>내 사주</em>가 한눈에",p:"사주 원국 · 평생 대운 · 월별 연애·재물·건강운까지 전부 무료"},
+  {pick:d=>d.querySelector(".r-hero"),h:"사주 여덟 글자와<br><em>나를 말해 주는 키워드</em>",p:"출생지 기준 진태양시로 보정해 정확하게 계산해요"},
+  {pick:d=>d.querySelector("section.ability"),h:"육각형으로 보는<br><em>나의 능력치</em>",p:"자립심 · 표현력 · 재물 감각 · 책임감 · 배움 · 매력"},
+  {pick:h2is("일평생 대운 흐름"),parts:["h2",".life-graph"],rest:true,h:"10년마다 바뀌는<br><em>인생 운 흐름</em>",p:"언제 오르고 언제 쉬어 갈지, 대운 그래프로 미리 보기"},
+  {pick:h2is("한눈에 보는 월별 운"),h:"올해 남은 달부터<br><em>내년 12월까지</em> 월별 운",p:"연애 · 일·재물 · 건강 별점을 색으로 한눈에"},
+  {pick:h2is("월별 흐름"),h:"달마다 펼쳐 읽는<br><em>월별 운세 풀이</em>",p:"좋은 달엔 밀어붙이고, 조심할 달엔 쉬어 가기"},
+  {pick:h2is("상세 풀이"),h:"읽을거리 가득한<br><em>상세 풀이</em>",p:"성격 · 연애 · 일과 재물 · 건강 · 말년까지 3,000자 안팎"},
+  {cta:1}
+ ],
+ gh:[
+  {cover:1,pick:d=>d.querySelector("#gh-top"),h:"우리 둘 궁합,<br><em>몇 점일까?</em>",p:"연인 · 친구 · 직장 동료 · 가족, 관계별 궁합을 무료로"},
+  {pick:d=>d.querySelector("#gh-top"),h:"궁합 점수와<br><em>우리 커플 유형 이름</em>",p:"성격 · 생활 · 띠 · 서로 채워 주는 기운으로 계산"},
+  {pick:d=>d.querySelector("#gh-chem"),h:"성격·대화·돈·감정<br><em>6가지 케미 그래프</em>",p:"어디가 잘 맞고 어디를 맞춰 가야 할지 한눈에"},
+  {pick:d=>d.querySelector("#gh-fight"),h:"<em>싸움 포인트 TOP 3</em><br>그리고 화해하는 법",p:"서로에게 하면 좋은 말, 피해야 할 말까지"},
+  {pick:d=>d.querySelector("#gh-date"),h:"둘에게 좋은 날 TOP 5<br><em>데이트 추천</em>까지",p:"앞으로 45일 중 두 사람 기운이 맞는 날을 골라 드려요"},
+  {pick:d=>d.querySelector("#gh-ddi"),h:"첫인상을 좌우하는<br><em>12띠 궁합표</em>",p:"우리 띠 조합은 어떤 사이일까?"},
+  {pick:d=>d.querySelector("#gh-flow"),h:"두 사람이 함께 웃는<br><em>좋은 달</em> 찾기",p:"월별 연애운을 나란히 놓고 겹치는 달을 알려 드려요"},
+  {cta:1}
+ ]
+};
+const list=SLIDES[SET], S=list[I], N=list.length;
+const F=document.getElementById("frame");
+F.style.height=H+"px";
+F.className=S.cover||S.cta?"red":"light";
+const top=story?120:34;   // 스토리는 위아래 가림 영역을 비움
+const brand=`<div class="brand" style="padding-top:${top}px"><span class="pill">${SET==="saju"?"🔮 무료 사주 풀이":"💞 무료 궁합 보기"}</span><span class="no">${I+1} / ${N}</span></div>`;
+
+if(S.cta){
+  F.innerHTML=brand+`<div class="cta" style="top:${story?260:110}px">
+    <div class="big">지금 바로<br>무료로 확인해 보세요</div>
+    <div class="menu">
+      <div><span>🔮</span><div>사주 보기<small>사주 원국 · 대운 · 월별 운세 · 상세 풀이</small></div></div>
+      <div><span>💞</span><div>궁합 보기<small>점수 · 케미 그래프 · 싸움 TOP3 · 좋은 날</small></div></div>
+      <div><span>🐑</span><div>2027 띠별 운세<small>정미년 붉은 양의 해, 내 띠의 한 해</small></div></div>
+    </div>
+    <div class="url">hms-saju.vercel.app</div>
+    <div class="tags">회원가입 없이 · 생년월일만 넣으면 끝</div></div>`;
+  document.title="READY";
+}else{
+  F.innerHTML=brand+`<div class="head" style="padding-top:${S.cover?(story?70:30):(story?36:18)}px"><h1 style="${S.cover?"font-size:42px":""}">${S.h}</h1><p>${S.p}</p></div>
+    <div class="phone"><div class="bar"><i></i></div><div class="shot"></div><div class="fade"></div></div>
+    <div class="foot"><b>hms-saju.vercel.app</b></div>`;
+  const head=F.querySelector(".head"), phone=F.querySelector(".phone"), foot=F.querySelector(".foot");
+  foot.style.bottom=(story?122:22)+"px";
+  const fr=document.createElement("iframe"); fr.src=src; document.body.appendChild(fr);
+  const wait=()=>{
+    const d=fr.contentDocument;
+    const res=d&&d.querySelector("#result");
+    if(!res||res.hidden||!res.querySelector("section")||!S.pick(d)){ setTimeout(wait,200); return; }
+    const sec=S.pick(d).cloneNode(true);
+    sec.querySelectorAll(".share-card,.share-end,.rnav,.result-nav").forEach(e=>e.remove());
+    sec.querySelectorAll("details").forEach((e,i)=>{ if(i<2) e.open=true; });
+    let node=sec;
+    if(S.parts){
+      const w=sec.querySelector(".wrap"), keep=S.parts.map(s=>w.querySelector(s)).filter(Boolean);
+      const nw=document.createElement("div"); nw.className="wrap"; keep.forEach(k=>nw.appendChild(k));
+      if(S.rest) [...w.children].forEach(c=>nw.appendChild(c));
+      node=document.createElement("section"); node.appendChild(nw);
+    }
+    F.querySelector(".shot").appendChild(node);
+    const pTop=head.offsetTop+head.offsetHeight+(story?34:22);
+    phone.style.top=pTop+"px";
+    phone.style.height=((story?H-178:H-74)-pTop)+"px";
+    if(S.cover){ phone.style.transform="rotate(-2deg)"; phone.style.transformOrigin="center top"; }
+    setTimeout(()=>document.title="READY",600);
+  };
+  wait();
+}
+</script>
+</body>
+</html>
