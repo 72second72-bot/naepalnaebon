@@ -65,7 +65,7 @@ js/charts.js        그래프 부품 (육각형 레이더·꺾은선·반원 게
 js/resultnav.js     결과 화면 위쪽 항목 바로가기 탭 (sticky, 읽는 위치 따라 강조)
 js/share.js         공유 카드: 링크 복사·공유하기·이미지로 저장(html2canvas, 요약 카드)·PDF로 저장(인쇄 CSS)
 js/stats.js         통계 기록 (Supabase URL·공개 키 설정 위치, 비어 있으면 통계 꺼짐)
-js/admin.js, admin.html  관리자 통계 페이지 (비밀번호는 Supabase saju.admin에 bcrypt로 저장)
+js/admin.js, manage-1eb34d.html  관리자 통계 페이지 (2026-10-08 admin.html에서 주소 변경, robots.txt에도 적지 않음 — 주소는 운영자만 앎) (비밀번호는 Supabase saju.admin에 bcrypt로 저장)
 supabase/saju_setup.sql  최초 설정 (saju 스키마, events/admin 테이블, log_event/get_stats) — 2026-10-07 실행 완료
 supabase/saju_update_2.sql  2차 확장 (deleted_at 삭제함, get_records 검색·삭제함 보기, trash/restore/destroy_records, empty_trash) — 2026-10-07 실행 완료 (get_stats는 DB 안에서 해당 줄만 치환해 적용, 결과는 파일과 동일)
 supabase/saju_update_1.sql  1차 확장 (전체 저장·이름 가림·궁합 한 줄·유입/기기/결과 항목·get_records·purge_before, 자동 삭제 제거) — 2026-10-07 실행 완료
