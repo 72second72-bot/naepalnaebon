@@ -3,3 +3,5 @@
 .vercel
 node_modules/
 .claude/settings.local.json
+__pycache__/
+*.pyc

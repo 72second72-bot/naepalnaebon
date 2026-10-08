@@ -20,5 +20,5 @@ jobs:
           git config user.name "황민수"
           git config user.email "72second72@gmail.com"
           git add -A
-          git diff --cached --quiet || git commit -m "띠별 신년운세 $(TZ=Asia/Seoul date +%Y) 자동 갱신"
+          git diff --cached --quiet || git commit -m "띠별 신년운세 자동 갱신"
           git push
