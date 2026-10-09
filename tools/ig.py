@@ -4,11 +4,19 @@ import os, json, time, urllib.request, urllib.parse, urllib.error
 API="https://graph.facebook.com/v26.0"
 UID=os.environ.get("IG_USER_ID",""); TOK=os.environ.get("IG_ACCESS_TOKEN","")
 def ready(): return bool(UID and TOK)
-def _call(path,params):
+def _call(path,params,tries=4):
+    """인스타 쪽 일시적 오류(is_transient, code 1·2)는 잠깐 쉬었다가 다시 시도"""
     data=urllib.parse.urlencode({**params,"access_token":TOK}).encode()
-    try:
-        with urllib.request.urlopen(urllib.request.Request(f"{API}/{path}",data=data),timeout=90) as r: return json.load(r)
-    except urllib.error.HTTPError as e: print("오류:",e.read().decode()[:500]); raise
+    for k in range(tries):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(f"{API}/{path}",data=data),timeout=90) as r: return json.load(r)
+        except urllib.error.HTTPError as e:
+            body=e.read().decode()[:500]; print("오류:",body)
+            try: err=json.loads(body).get("error",{})
+            except Exception: err={}
+            if k<tries-1 and (err.get("is_transient") or err.get("code") in (1,2,4,-1)):
+                time.sleep(20*(k+1)); print("다시 시도",k+2); continue
+            raise
 def _get(path,params):
     with urllib.request.urlopen(f"{API}/{path}?{urllib.parse.urlencode({**params,'access_token':TOK})}",timeout=60) as r: return json.load(r)
 def _wait(cid):
