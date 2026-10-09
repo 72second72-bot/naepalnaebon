@@ -215,8 +215,10 @@ def tip_story(kind,no,title,sub,one,icons=None):
     d.text((W/2,y+90),title,font=EB(170 if len(title)<=4 else 120 if len(title)<=7 else 96),fill="white",anchor="mm")
     d.text((W/2,y+250),sub,font=EB(70),fill=(255,226,230),anchor="mm")
     fit_para(d,130,y+360,one,W-260,320,"white",sizes=(46,42,38))
-    d.rounded_rectangle([140,1500,W-140,1620],radius=60,fill="white")
-    d.text((W/2,1560),"게시물에서 자세히 보기",font=EB(46),fill=(194,24,91),anchor="mm")
+    # 스토리 속 그림은 눌리지 않으므로 버튼 모양 대신 안내 문구로
+    d.line([(W/2-200,1490),(W/2+200,1490)],fill=(255,190,200),width=2)
+    d.text((W/2,1555),"자세한 풀이는 오늘 올라온 게시물에서",font=EB(44),fill="white",anchor="mm")
+    d.text((W/2,1620),"프로필 → 게시물 5장 넘겨 보기",font=BD(36),fill=(255,214,220),anchor="mm")
     d.text((W/2,1700),"내팔내본 · naepalnaebon.vercel.app",font=BD(36),fill=(255,214,220),anchor="mm")
     return img
 def build_tip(today):
