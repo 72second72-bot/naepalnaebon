@@ -2,7 +2,11 @@
 name: 오늘의 운세 만들기
 on:
   schedule:
-    - cron: "5 15 * * *"   # UTC 15:05 = 한국 00:05 (GitHub 사정으로 몇십 분 늦을 수 있음)
+    - cron: "5 15 * * *"   # 한국 00:05 (GitHub 사정으로 늦거나 빠질 수 있어 여러 번, 이미 만들었으면 바뀐 게 없어 그냥 끝남)
+    - cron: "35 16 * * *"  # 01:35
+    - cron: "5 18 * * *"   # 03:05
+    - cron: "5 20 * * *"   # 05:05
+    - cron: "5 21 * * *"   # 06:05
   workflow_dispatch: {}     # Actions 화면에서 수동 실행 버튼
 permissions:
   contents: write
@@ -21,4 +25,4 @@ jobs:
           git config user.email "72second72@gmail.com"
           git add today sitemap.xml
           git diff --cached --quiet || git commit -m "오늘의 운세 $(TZ=Asia/Seoul date +%F)"
-          git push
+          git pull --rebase && git push

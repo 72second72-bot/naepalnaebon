@@ -37,3 +37,8 @@ def wait_online(urls,timeout=600):
         except Exception: pass
         time.sleep(15)
     return False
+
+def recent_captions(limit=12):
+    """최근 게시물 캡션 (이미 올린 건 다시 안 올리려고 확인용)"""
+    try: return [m.get("caption","") for m in _get(f"{UID}/media",{"fields":"caption,timestamp","limit":limit}).get("data",[])]
+    except Exception as e: print("최근 게시물 확인 실패:",e); return []

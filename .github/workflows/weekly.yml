@@ -2,8 +2,9 @@
 name: 인스타 주간 콘텐츠
 on:
   schedule:
-    - cron: "30 11 * * 1"   # 월 20:30 KST
-    - cron: "30 11 * * 2"   # 화 20:30 KST
+    - cron: "30 11 * * 1,2"   # 월·화 20:30 KST (월=이번 주 띠별, 화=60일주)
+    - cron: "30 12 * * 1,2"   # 21:30 (빠질 때 대비, 이미 올렸으면 건너뜀)
+    - cron: "30 13 * * 1,2"   # 22:30
   workflow_dispatch:
     inputs:
       mode: { description: "week 또는 ilju", required: true, default: "week" }
@@ -22,7 +23,7 @@ jobs:
         id: build
         run: |
           MODE="${{ github.event.inputs.mode }}"
-          if [ -z "$MODE" ]; then if [ "${{ github.event.schedule }}" = "30 11 * * 2" ]; then MODE=ilju; else MODE=week; fi; fi
+          if [ -z "$MODE" ]; then if [ "$(TZ=Asia/Seoul date +%u)" = "2" ]; then MODE=ilju; else MODE=week; fi; fi
           OUT=$(python tools/build_weekly.py $MODE)
           echo "$OUT"
           echo "stamp=$(echo $OUT | cut -d' ' -f1)" >> $GITHUB_OUTPUT

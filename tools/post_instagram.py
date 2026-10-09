@@ -11,6 +11,7 @@ uid=os.environ.get("IG_USER_ID",""); tok=os.environ.get("IG_ACCESS_TOKEN","")
 if not uid or not tok:
     print("IG_USER_ID / IG_ACCESS_TOKEN 이 없어 건너뜀"); sys.exit(0)
 import build_today as T
+import ig
 API="https://graph.facebook.com/v26.0"
 d=(datetime.utcnow()+timedelta(hours=9)).date()
 F=[T.fortune(d,b) for b in range(12)]
@@ -31,20 +32,16 @@ caption=f"""📅 {d.month}월 {d.day}일 {T.WEEK[d.weekday()]}요일 오늘의 �
 👉 년생별 자세한 운세 · 내 사주 무료 풀이는 프로필 링크에서
 
 #오늘의운세 #띠별운세 #무료운세 #운세 #사주 #내팔내본"""
-def call(path,params):
-    data=urllib.parse.urlencode({**params,"access_token":tok}).encode()
-    with urllib.request.urlopen(urllib.request.Request(f"{API}/{path}",data=data),timeout=60) as r: return json.load(r)
-def get(path,params):
-    q=urllib.parse.urlencode({**params,"access_token":tok})
-    with urllib.request.urlopen(f"{API}/{path}?{q}",timeout=60) as r: return json.load(r)
-def publish(params):
-    c=call(f"{uid}/media",params)["id"]
-    for _ in range(30):     # 인스타 서버가 이미지를 다 가져갈 때까지 대기
-        if get(c,{"fields":"status_code"}).get("status_code")=="FINISHED": break
-        time.sleep(5)
-    return call(f"{uid}/media_publish",{"creation_id":c})["id"]
+# GitHub 예약 실행은 늦거나 빠질 수 있어 아침에 여러 번 돌림 → 이미 올렸거나 오늘 이미지가 아직이면 건너뜀
+head=f"📅 {d.month}월 {d.day}일 {T.WEEK[d.weekday()]}요일 오늘의 띠별 운세"
+if any(c.startswith(head) for c in ig.recent_captions()):
+    print("오늘 운세는 이미 올렸어요, 건너뜀"); sys.exit(0)
+import urllib.request
+page=urllib.request.urlopen("https://naepalnaebon.vercel.app/today/",timeout=30).read().decode("utf-8")
+if f"{d.month}월 {d.day}일" not in page:
+    print("오늘 운세 페이지가 아직 배포 전이라 다음 실행 때 올림"); sys.exit(0)
 site="https://naepalnaebon.vercel.app/today/"
 v=d.strftime("%Y%m%d")
-print("게시물", publish({"image_url":f"{site}insta.jpg?d={v}","caption":caption}))
-try: print("스토리", publish({"image_url":f"{site}insta-story.jpg?d={v}","media_type":"STORIES"}))
+print("게시물", ig.publish([f"{site}insta.jpg?d={v}"],caption))
+try: print("스토리", ig.publish([f"{site}insta-story.jpg?d={v}"],story=True))
 except Exception as e: print("스토리 실패(게시물은 올라감):",e)
