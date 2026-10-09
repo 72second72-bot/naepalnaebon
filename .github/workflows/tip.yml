@@ -1,0 +1,36 @@
+# 매일 낮 12:30 사주·궁합 깨알정보 카드뉴스 (사주 용어 ↔ 띠 궁합 번갈아). 빠질 때 대비해 여러 번, 이미 올렸으면 건너뜀
+name: 인스타 깨알정보
+on:
+  schedule:
+    - cron: "30 3 * * *"   # 12:30 KST
+    - cron: "30 4 * * *"   # 13:30
+    - cron: "0 6 * * *"    # 15:00
+  workflow_dispatch: {}
+permissions:
+  contents: write
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install pillow==10.4.0
+      - name: 이미지 만들기
+        id: build
+        run: |
+          OUT=$(python tools/build_weekly.py tip)
+          echo "$OUT"
+          echo "stamp=$(echo $OUT | cut -d' ' -f1)" >> $GITHUB_OUTPUT
+      - name: 커밋·배포
+        run: |
+          git config user.name "황민수"
+          git config user.email "72second72@gmail.com"
+          git add share/weekly
+          git diff --cached --quiet || git commit -m "인스타 깨알정보 ${{ steps.build.outputs.stamp }}"
+          git pull --rebase && git push
+      - name: 인스타 게시
+        env:
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+        run: python tools/post_weekly.py ${{ steps.build.outputs.stamp }}

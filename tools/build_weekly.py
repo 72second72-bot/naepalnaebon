@@ -179,10 +179,114 @@ def build_ilju(today):
 #{kr}일주 #일주 #사주 #사주풀이 #내팔내본"""
     return stamp,files,caption
 
+# ---------- 매일 깨알정보 (사주 용어 ↔ 띠 궁합 번갈아) ----------
+TIP_START=date(2026,10,9)
+import re as _re, random as _random
+def nohan(t):   # 이미지 글꼴(Pretendard)에 한자가 없어 괄호 속 한자와 남은 한자를 뺌
+    t=_re.sub(r"\s?\([一-鿿·,\s]+\)","",t or ""); return _re.sub(r"[一-鿿]","",t)
+def fit_para(d,x,y,text,maxw,maxh,fill,sizes=(56,52,48,44,40,36,33),gap=1.6):
+    """상자 높이에 맞을 때까지 글자 크기를 줄여 문단을 그림"""
+    text=nohan(text)
+    for fs in sizes:
+        lines=wrap(d,text,RG(fs),maxw)
+        if len(lines)*int(fs*gap)<=maxh: break
+    for ln in lines: d.text((x,y),ln,font=RG(fs),fill=fill); y+=int(fs*gap)
+    return y
+def body_page(title,kicker,blocks,page,total):
+    img=Image.new("RGB",(W,H),CREAM); d=ImageDraw.Draw(img)
+    d.text((70,110),kicker,font=EB(40),fill=ACC,anchor="lm")
+    d.text((70,200),title,font=EB(84),fill=INK,anchor="lm")
+    y=300; room=H-96-60-y
+    per=room//max(1,len(blocks))
+    for sub,txt in blocks:
+        y0=y
+        if sub: d.text((70,y),sub,font=EB(42),fill=ACC); y+=70
+        y=fit_para(d,70,y,txt,W-140,y0+per-y-30,(55,60,75))+30
+    foot(d,page,total); return img
+def build_tip(today):
+    n=max(0,(today-TIP_START).days)
+    terms=[]
+    for g in "ABCD":
+        p=os.path.join(ROOT,"tools","data",f"terms_{g}.json")
+        if os.path.exists(p): terms+=json.load(io.open(p,encoding="utf-8"))["terms"]
+    pairs=[(a,b) for a in range(12) for b in range(a,12)]
+    _random.Random(7).shuffle(terms); _random.Random(11).shuffle(pairs)   # 고정된 순서로 섞어 다양하게
+    HOT=["도화살","삼재","홍염살","역마살","천을귀인","대운","일주","신강","귀문관살","원진살"]   # 관심 많은 용어부터
+    terms=sorted(terms,key=lambda t:HOT.index(t["term"]) if t["term"] in HOT else len(HOT))
+    pairs=[p for p in pairs if p[0]!=p[1]][:6]+[p for p in pairs if not (p in [q for q in pairs if q[0]!=q[1]][:6])]
+    stamp=f"{today.isoformat()}_tip"; files=[]
+    if n%2==0:   # 사주 용어
+        t=terms[(n//2)%len(terms)]; no=n//2+1
+        img=Image.new("RGB",(W,H)); d=red(img)
+        d.rounded_rectangle([W/2-220,200,W/2+220,270],radius=35,fill="white"); d.text((W/2,235),f"사주 깨알정보 #{no}",font=BD(36),fill=ACC,anchor="mm")
+        d.text((W/2,470),t["term"],font=EB(200 if len(t["term"])<=3 else 150 if len(t["term"])<=4 else 120),fill="white",anchor="mm")
+        d.text((W/2,640),"무슨 뜻일까?",font=EB(72),fill=(255,226,230),anchor="mm")
+        fit_para(d,130,760,t["one"],W-260,300,"white",sizes=(44,40,36))
+        d.text((W/2,1160),"넘겨서 알아보기  →",font=BD(40),fill=(255,214,220),anchor="mm")
+        foot(d,1,5); files.append(img)
+        files.append(body_page(t["term"],"쉽게 말하면",[("",t.get("easy","").replace("쉽게 말하면:","").strip())],2,5))
+        files.append(body_page(t["term"],"자세히 알아보기",[("",t.get("detail",""))],3,5))
+        bl=[(h,t.get(k,"")) for h,k in [("연애·인간관계","love"),("일·재물","work")] if t.get(k)] or [("내 사주에서 볼 때",t.get("traits",""))]
+        files.append(body_page(t["term"],"생활 속에서는",bl,4,5))
+        f=(t.get("faq") or [{"q":"","a":""}])[0]
+        img=Image.new("RGB",(W,H)); d=red(img)
+        d.text((70,170),"Q.",font=EB(80),fill=(255,226,230)); fit_para(d,70,280,f["q"],W-140,170,"white",sizes=(48,44,40))
+        d.text((70,470),"A.",font=EB(80),fill=(255,226,230)); fit_para(d,70,580,f["a"],W-140,330,(255,236,240),sizes=(40,36,33))
+        d.rounded_rectangle([110,960,W-110,1070],radius=55,fill="white"); d.text((W/2,1015),"내 사주에도 있을까? 프로필 링크에서",font=EB(40),fill=(194,24,91),anchor="mm")
+        d.text((W/2,1135),"저장해 두고 필요할 때 꺼내 보세요",font=RG(34),fill=(255,214,220),anchor="mm")
+        foot(d,5,5); files.append(img)
+        caption=f"""사주 깨알정보 #{no} {t["term"]} 뜻 🔮
+{nohan(t["one"])}
+
+🔖 저장해 두고 필요할 때 꺼내 보세요
+💬 내 사주에 {t["term"]}{"이" if (ord(t["term"][-1])-0xAC00)%28 else "가"} 있는지 궁금하면 프로필 링크에서 생년월일만 넣어 보세요
+📖 자세한 풀이: naepalnaebon.vercel.app/terms/{t["slug"]}.html
+
+#사주공부 #사주용어 #{t["term"].replace(" ","")} #사주 #운세 #내팔내본"""
+    else:        # 띠 궁합
+        a,b=pairs[(n//2)%len(pairs)]; no=n//2+1
+        rk=M.ddi_rel(a,b); name,score,txt,tip=M.REL_INFO[rk]; TR=M.load("ddi_traits.json")
+        A,Bn=T.ANIMALS[a],T.ANIMALS[b]; pair=f"{A}띠 × {Bn}띠" if a!=b else f"{A}띠끼리"
+        img=Image.new("RGB",(W,H)); d=red(img)
+        d.rounded_rectangle([W/2-220,180,W/2+220,250],radius=35,fill="white"); d.text((W/2,215),f"궁합 깨알정보 #{no}",font=BD(36),fill=ACC,anchor="mm")
+        ia,ib=icon(a,230),icon(b,230); img.paste(ia,(int(W/2-260),330),ia); img.paste(ib,(int(W/2+30),330),ib)
+        d.text((W/2,445),"×",font=EB(90),fill="white",anchor="mm")
+        d.text((W/2,680),pair,font=EB(96),fill="white",anchor="mm")
+        d.text((W/2,800),"궁합은 몇 점?",font=EB(64),fill=(255,226,230),anchor="mm")
+        d.text((W/2,1000),"넘겨서 확인하기  →",font=BD(40),fill=(255,214,220),anchor="mm")
+        foot(d,1,5); files.append(img)
+        img=Image.new("RGB",(W,H),CREAM); d=ImageDraw.Draw(img)
+        d.text((70,110),pair,font=EB(44),fill=ACC,anchor="lm")
+        d.text((W/2,380),f"{score}",font=EB(260),fill=ACC,anchor="mm"); d.text((W/2,560),f"점 · {name}",font=EB(64),fill=INK,anchor="mm")
+        fit_para(d,90,680,txt,W-180,420,(55,60,75))
+        foot(d,2,5); files.append(img)
+        if a!=b:
+            files.append(body_page(f"{A}띠는","두 사람의 성향",[("",TR[A]["trait"]),("연애할 때",TR[A]["love"])],3,5))
+            files.append(body_page(f"{Bn}띠는","두 사람의 성향",[("",TR[Bn]["trait"]),("연애할 때",TR[Bn]["love"])],4,5))
+        else:
+            files.append(body_page(f"{A}띠는","타고난 성향",[("",TR[A]["trait"])],3,5))
+            files.append(body_page("연애할 때",f"{A}띠의 연애",[("",TR[A]["love"])],4,5))
+        img=Image.new("RGB",(W,H)); d=red(img)
+        d.text((W/2,250),"잘 지내는 팁",font=EB(84),fill="white",anchor="mm")
+        fit_para(d,110,380,tip,W-220,330,(255,236,240),sizes=(42,38,34))
+        d.text((W/2,800),"진짜 궁합은 띠보다 일주!",font=EB(54),fill="white",anchor="mm")
+        d.rounded_rectangle([110,880,W-110,990],radius=55,fill="white"); d.text((W/2,935),"두 사람 궁합, 프로필 링크에서 무료로",font=EB(40),fill=(194,24,91),anchor="mm")
+        d.text((W/2,1070),f"{A}띠·{Bn}띠 친구를 태그해 주세요",font=BD(38),fill=(255,214,220),anchor="mm")
+        foot(d,5,5); files.append(img)
+        caption=f"""궁합 깨알정보 #{no} {pair} 궁합 {score}점 💞
+{txt.split(". ")[0].rstrip(".")}.
+
+👇 {A}띠·{Bn}띠 친구나 연인을 태그해 주세요
+💬 진짜 궁합은 두 사람의 생년월일로! 프로필 링크에서 무료로 볼 수 있어요
+📖 12띠 궁합표: naepalnaebon.vercel.app/gunghap-ddi/
+
+#띠궁합 #궁합 #{A}띠 #{Bn}띠 #연애운 #내팔내본"""
+    return stamp,files,caption
+
 if __name__=="__main__":
     mode=sys.argv[1] if len(sys.argv)>1 else "week"
     today=date.fromisoformat(sys.argv[2]) if len(sys.argv)>2 else kst_today()
-    stamp,files,caption=(build_week if mode=="week" else build_ilju)(today)
+    stamp,files,caption={"week":build_week,"ilju":build_ilju,"tip":build_tip}[mode](today)
     paths=[]
     for k,img in enumerate(files,1):
         p=f"share/weekly/{stamp}_{k}.jpg"; img.save(os.path.join(ROOT,p),quality=90,optimize=True); paths.append(p)
