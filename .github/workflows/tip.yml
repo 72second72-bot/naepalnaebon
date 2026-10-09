@@ -5,7 +5,9 @@ on:
     - cron: "30 3 * * *"   # 12:30 KST
     - cron: "30 4 * * *"   # 13:30
     - cron: "0 6 * * *"    # 15:00
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      story_stamp: { description: "스토리만 올릴 때 stamp (예: 2026-10-09_tip)", required: false, default: "" }
 permissions:
   contents: write
 jobs:
@@ -16,13 +18,21 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.11" }
       - run: pip install pillow==10.4.0
+      - name: 스토리만 올리기
+        if: github.event.inputs.story_stamp != ''
+        env:
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+        run: python tools/post_weekly.py ${{ github.event.inputs.story_stamp }} story
       - name: 이미지 만들기
+        if: github.event.inputs.story_stamp == ''
         id: build
         run: |
           OUT=$(python tools/build_weekly.py tip)
           echo "$OUT"
           echo "stamp=$(echo $OUT | cut -d' ' -f1)" >> $GITHUB_OUTPUT
       - name: 커밋·배포
+        if: github.event.inputs.story_stamp == ''
         run: |
           git config user.name "황민수"
           git config user.email "72second72@gmail.com"
@@ -30,6 +40,7 @@ jobs:
           git diff --cached --quiet || git commit -m "인스타 깨알정보 ${{ steps.build.outputs.stamp }}"
           git pull --rebase && git push
       - name: 인스타 게시
+        if: github.event.inputs.story_stamp == ''
         env:
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}

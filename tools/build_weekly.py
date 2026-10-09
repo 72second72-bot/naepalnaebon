@@ -181,6 +181,7 @@ def build_ilju(today):
 
 # ---------- 매일 깨알정보 (사주 용어 ↔ 띠 궁합 번갈아) ----------
 TIP_START=date(2026,10,9)
+STORY=None
 import re as _re, random as _random
 def nohan(t):   # 이미지 글꼴(Pretendard)에 한자가 없어 괄호 속 한자와 남은 한자를 뺌
     t=_re.sub(r"\s?\([一-鿿·,\s]+\)","",t or ""); return _re.sub(r"[一-鿿]","",t)
@@ -203,6 +204,21 @@ def body_page(title,kicker,blocks,page,total):
         if sub: d.text((70,y),sub,font=EB(42),fill=ACC); y+=70
         y=fit_para(d,70,y,txt,W-140,y0+per-y-30,(55,60,75))+30
     foot(d,page,total); return img
+def tip_story(kind,no,title,sub,one,icons=None):
+    SH=1920; img=Image.new("RGB",(W,SH)); d=red(img,SH)
+    d.rounded_rectangle([W/2-240,330,W/2+240,405],radius=38,fill="white")
+    d.text((W/2,367),f"{kind} #{no}",font=BD(40),fill=ACC,anchor="mm")
+    y=560
+    if icons:
+        a,b=icons; ia,ib=icon(a,250),icon(b,250); img.paste(ia,(int(W/2-280),y),ia); img.paste(ib,(int(W/2+30),y),ib)
+        d.text((W/2,y+125),"×",font=EB(90),fill="white",anchor="mm"); y+=360
+    d.text((W/2,y+90),title,font=EB(170 if len(title)<=4 else 120 if len(title)<=7 else 96),fill="white",anchor="mm")
+    d.text((W/2,y+250),sub,font=EB(70),fill=(255,226,230),anchor="mm")
+    fit_para(d,130,y+360,one,W-260,320,"white",sizes=(46,42,38))
+    d.rounded_rectangle([140,1500,W-140,1620],radius=60,fill="white")
+    d.text((W/2,1560),"게시물에서 자세히 보기",font=EB(46),fill=(194,24,91),anchor="mm")
+    d.text((W/2,1700),"내팔내본 · naepalnaebon.vercel.app",font=BD(36),fill=(255,214,220),anchor="mm")
+    return img
 def build_tip(today):
     n=max(0,(today-TIP_START).days)
     terms=[]
@@ -243,6 +259,7 @@ def build_tip(today):
 📖 자세한 풀이: naepalnaebon.vercel.app/terms/{t["slug"]}.html
 
 #사주공부 #사주용어 #{t["term"].replace(" ","")} #사주 #운세 #내팔내본"""
+        story=tip_story("사주 깨알정보",no,t["term"],"무슨 뜻일까?",t["one"])
     else:        # 띠 궁합
         a,b=pairs[(n//2)%len(pairs)]; no=n//2+1
         rk=M.ddi_rel(a,b); name,score,txt,tip=M.REL_INFO[rk]; TR=M.load("ddi_traits.json")
@@ -281,6 +298,8 @@ def build_tip(today):
 📖 12띠 궁합표: naepalnaebon.vercel.app/gunghap-ddi/
 
 #띠궁합 #궁합 #{A}띠 #{Bn}띠 #연애운 #내팔내본"""
+        story=tip_story("궁합 깨알정보",no,pair,f"궁합 {score}점",txt.split(". ")[0].rstrip(".")+".",icons=(a,b))
+    global STORY; STORY=story
     return stamp,files,caption
 
 if __name__=="__main__":
@@ -290,5 +309,8 @@ if __name__=="__main__":
     paths=[]
     for k,img in enumerate(files,1):
         p=f"share/weekly/{stamp}_{k}.jpg"; img.save(os.path.join(ROOT,p),quality=90,optimize=True); paths.append(p)
-    io.open(os.path.join(OUT,stamp+".json"),"w",encoding="utf-8",newline="\n").write(json.dumps({"images":paths,"caption":caption},ensure_ascii=False,indent=1))
+    meta={"images":paths,"caption":caption}
+    if mode=="tip" and STORY:   # 깨알정보는 세로 스토리 이미지도 함께
+        sp=f"share/weekly/{stamp}_story.jpg"; STORY.save(os.path.join(ROOT,sp),quality=90,optimize=True); meta["story"]=sp
+    io.open(os.path.join(OUT,stamp+".json"),"w",encoding="utf-8",newline="\n").write(json.dumps(meta,ensure_ascii=False,indent=1))
     print(stamp,len(paths),"장")
