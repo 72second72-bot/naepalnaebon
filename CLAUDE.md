@@ -83,7 +83,7 @@ tools/build_year.py  연도별 띠별 신년운세 생성기 + 년생별 페이�
 tools/build_terms.py 사주 용어 사전 terms/ (67개 + 목록). 문장 tools/data/terms_A~D.json (A 기본 B 십신 C 합충·신살 D 구조 패턴). 결과 화면 용어 말풍선의 '자세히 보기'가 여기로 연결(js/glossary.js SLUG)
 tools/build_weekly.py + post_weekly.py + .github/workflows/weekly.yml  인스타 주간 캐러셀: 월 20:30 이번 주 띠별 운세(6장), 화 20:30 60일주 시리즈 #n(5장, 2026-10-13=#1 갑자부터 매주). 이미지는 share/weekly/에 커밋·배포 후 게시. 수동 실행 시 dry=true면 시험만
 tools/reply_comments.py + .github/workflows/reply.yml  2시간마다 우리 게시물 댓글에 자동 답글(일주→풀이 링크, 띠→오늘의 운세, 질문→사이트, 그 밖→감사). 토큰에 instagram_manage_comments 필요(2026-10-09 앱에 권한 추가)
-자동 게시 안정화: today/instagram/weekly 예약을 여러 번 걸고 이미 올렸으면 건너뜀(GitHub 예약 실행은 몇 시간 늦거나 빠질 수 있음)
+자동 게시 안정화: today/instagram/weekly 예약을 여러 번 걸고 이미 올렸으면 건너뜀(GitHub 예약 실행은 몇 시간 늦거나 빠질 수 있음). 모든 인스타·답글 작업이 시작할 때 tools/ensure_today.py로 오늘 운세가 없으면 만들어 커밋(답글이 2시간마다라 하루 10번 넘게 보충 기회)
 .github/workflows/tip.yml  매일 12:30 깨알정보 카드뉴스 5장(build_weekly.py tip): 홀짝으로 사주 용어(terms 67, 인기 용어부터)↔띠 궁합(78쌍). 2026-10-09=#1. 이미지 글꼴에 한자가 없어 nohan()으로 한자 제거. 세로 스토리(1080×1920)도 함께 게시(수동 실행 시 story_stamp 입력하면 스토리만). 하이라이트는 API 미지원 → 운영자가 앱에서 직접 추가
 .github/workflows/rank.yml  목·토 20:30 '사주 일간별 순위' 카드 2장(build_weekly.py rank, 문장 tools/data/rank_texts.json 12주제, 2026-10-10=#1). 포스텔러 인스타 참고
 매일 운세 게시물은 넘겨 보기 5장(띠별 + 년생별 4장, today/insta_2~5.jpg)

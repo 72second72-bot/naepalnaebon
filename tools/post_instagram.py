@@ -38,8 +38,12 @@ head=f"📅 {d.month}월 {d.day}일 {T.WEEK[d.weekday()]}요일 오늘의 띠별
 if any(c.startswith(head) for c in ig.recent_captions()):
     print("오늘 운세는 이미 올렸어요, 건너뜀"); sys.exit(0)
 import urllib.request
-page=urllib.request.urlopen("https://naepalnaebon.vercel.app/today/",timeout=30).read().decode("utf-8")
-if f"{d.month}월 {d.day}일" not in page:
+import time
+for _ in range(40):   # 방금 만든 오늘 페이지가 배포될 때까지 최대 10분 기다림
+    page=urllib.request.urlopen(f"https://naepalnaebon.vercel.app/today/?t={int(time.time())}",timeout=30).read().decode("utf-8")
+    if f"{d.month}월 {d.day}일" in page: break
+    time.sleep(15)
+else:
     print("오늘 운세 페이지가 아직 배포 전이라 다음 실행 때 올림"); sys.exit(0)
 site="https://naepalnaebon.vercel.app/today/"
 v=d.strftime("%Y%m%d")
