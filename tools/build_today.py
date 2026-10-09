@@ -156,6 +156,30 @@ def build_images(d,F):
     make(1080,1350,10,230,82,40).save("today/insta.jpg",quality=88,optimize=True)
     st=make(1080,1920,150,400,104,44)
     st.save("today/insta-story.jpg",quality=88,optimize=True)
+    # 넘겨 보기 2~5장: 년생별 한 줄 운세 (한 장에 띠 3개)
+    for k in range(4):
+        W2,H2=1080,1350; img=Image.new("RGB",(W2,H2),(255,248,247)); dr=ImageDraw.Draw(img)
+        dr.rectangle([0,0,W2,150],fill=(253,232,235))
+        dr.text((60,75),f"{d.month}월 {d.day}일 년생별 운세",font=EB(52),fill=INK,anchor="lm")
+        dr.text((W2-60,75),f"{k+2} / 5",font=BD(32),fill=ACC,anchor="rm")
+        y=185
+        for b in range(k*3,k*3+3):
+            f=F[b]; ic=Image.open(os.path.join(ICD,SLUG[b]+".png")).convert("RGBA").resize((70,70))
+            dr.rounded_rectangle([40,y,W2-40,y+345],radius=28,fill="white",outline=(242,222,226),width=3)
+            img.paste(ic,(70,y+18),ic)
+            dr.text((160,y+53),f"{ANIMALS[b]}띠",font=EB(46),fill=INK,anchor="lm")
+            nx=160+dr.textlength(f"{ANIMALS[b]}띠",font=EB(46))+24
+            for s_ in range(5): star(dr,nx+s_*40,y+53,17,ACC if s_+1<=f["total"] else (232,214,218),img,s_+0.5==f["total"])
+            yy=y+98
+            for yr,t in f["years"][:6]:
+                dr.text((70,yy),f"{str(yr)[2:]}년생",font=EB(29),fill=ACC)
+                txt=t; fnt=RG(29)
+                while dr.textlength(txt,font=fnt)>W2-260 and len(txt)>5: txt=txt[:-2]+"…"
+                dr.text((195,yy),txt,font=fnt,fill=(55,60,75)); yy+=37
+            y+=370
+        dr.rectangle([0,H2-96,W2,H2],fill=ACC)
+        dr.text((W2/2,H2-48),"내 사주로 보는 오늘의 내 운세 → naepalnaebon.vercel.app",font=BD(32),fill="white",anchor="mm")
+        img.save(f"today/insta_{k+2}.jpg",quality=88,optimize=True)
 
 # ---------- 사이트맵 ----------
 KEEP_DAYS=30   # 날짜별 보관 페이지는 최근 30일만 검색에 노출 (비슷한 페이지가 쌓여 '얇은 콘텐츠'로 보이지 않게)

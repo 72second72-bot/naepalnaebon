@@ -30,7 +30,7 @@ caption=f"""📅 {d.month}월 {d.day}일 {T.WEEK[d.weekday()]}요일 오늘의 �
 
 📩 {"·".join(best)}띠 친구에게 보내 주세요! 오늘 운이 좋대요
 🔖 매일 아침 7시 30분에 올라와요. 팔로우하고 받아 보세요
-👉 년생별 자세한 운세 · 내 사주 무료 풀이는 프로필 링크에서
+👉 넘겨서 년생별 운세도 확인하세요 · 내 사주 무료 풀이는 프로필 링크에서
 
 #오늘의운세 #띠별운세 #무료운세 #운세 #사주 #내팔내본"""
 # GitHub 예약 실행은 늦거나 빠질 수 있어 아침에 여러 번 돌림 → 이미 올렸거나 오늘 이미지가 아직이면 건너뜀
@@ -43,6 +43,7 @@ if f"{d.month}월 {d.day}일" not in page:
     print("오늘 운세 페이지가 아직 배포 전이라 다음 실행 때 올림"); sys.exit(0)
 site="https://naepalnaebon.vercel.app/today/"
 v=d.strftime("%Y%m%d")
-print("게시물", ig.publish([f"{site}insta.jpg?d={v}"],caption))
+# 1장 띠별 + 2~5장 년생별 (넘겨 보기)
+print("게시물", ig.publish([f"{site}insta.jpg?d={v}"]+[f"{site}insta_{k}.jpg?d={v}" for k in range(2,6)],caption))
 try: print("스토리", ig.publish([f"{site}insta-story.jpg?d={v}"],story=True))
 except Exception as e: print("스토리 실패(게시물은 올라감):",e)
