@@ -304,10 +304,70 @@ def build_tip(today):
     global STORY; STORY=story
     return stamp,files,caption
 
+# ---------- 사주 일간별 순위 (목·토, 포스텔러식 재미 순위표) ----------
+RANK_START=date(2026,10,10)   # 첫 회(토)
+IL_INFO={"갑목":("목","큰 나무"),"을목":("목","꽃·덩굴"),"병화":("화","태양"),"정화":("화","촛불"),"무토":("토","큰 산"),"기토":("토","논밭"),"경금":("금","바위·쇠"),"신금":("금","보석"),"임수":("수","바다"),"계수":("수","빗물")}
+EL_RGB={"목":(46,139,110),"화":(210,69,59),"토":(192,138,30),"금":(124,134,152),"수":(47,74,138)}
+def build_rank(today):
+    days=[RANK_START+timedelta(days=i) for i in range(max(0,(today-RANK_START).days)+1)]
+    n=max(0,sum(1 for x in days if x.weekday() in (3,5))-1)
+    R=json.load(io.open(os.path.join(ROOT,"tools","data","rank_texts.json"),encoding="utf-8"))["themes"]
+    t=R[n%len(R)]; no=n+1
+    stamp=f"{today.isoformat()}_rank"; files=[]
+    # 1장: 순위표
+    img=Image.new("RGB",(W,H),CREAM); d=ImageDraw.Draw(img)
+    for yy in range(300):   # 위쪽 분홍 띠
+        c=int(253-(yy/300)*2); d.line([(0,yy),(W,yy)],fill=(253,232-yy//30,235-yy//30))
+    d.rounded_rectangle([W/2-170,40,W/2+170,96],radius=28,fill=ACC); d.text((W/2,68),f"사주 일간별 #{no}",font=BD(32),fill="white",anchor="mm")
+    title=t["title"]; sp=title.rfind(" ",0,len(title)-3)
+    l1,l2=(title[:sp],title[sp+1:]) if sp>0 else (title,"")
+    d.text((W/2,150),l1,font=EB(64),fill=INK,anchor="mm"); d.text((W/2,232),l2,font=EB(78),fill=ACC,anchor="mm")
+    d.text((W/2,292),t.get("hook",""),font=BD(32),fill=SUB,anchor="mm")
+    y0=330; rh=84
+    for i,r in enumerate(t["rank"][:10]):
+        y=y0+i*rh; cy=y+rh//2
+        if i%2==0: d.rounded_rectangle([40,y+4,W-40,y+rh-4],radius=20,fill=(253,238,240))
+        medal=[(214,170,40),(160,165,175),(196,128,70)]
+        d.ellipse([62,cy-26,114,cy+26],fill=medal[i] if i<3 else (232,214,218)); d.text((88,cy),str(i+1),font=EB(32),fill="white" if i<3 else INK,anchor="mm")
+        el,img_w=IL_INFO.get(r["ilgan"],("토",""))
+        d.rounded_rectangle([140,cy-30,290,cy+30],radius=30,fill=EL_RGB[el]); d.text((215,cy),r["ilgan"],font=EB(36),fill="white",anchor="mm")
+        d.text((310,cy),img_w,font=BD(26),fill=SUB,anchor="lm")
+        line=r["line"]; fnt=BD(36)
+        while d.textlength(line,font=fnt)>W-470 and fnt.size>26: fnt=BD(fnt.size-2)
+        d.text((430,cy),line,font=fnt,fill=INK,anchor="lm")
+    d.rectangle([0,H-96,W,H],fill=ACC)
+    d.text((W/2,H-48),"내 일간 모르면? 프로필 링크에서 1초 확인  ·  내팔내본",font=BD(32),fill="white",anchor="mm")
+    files.append(img)
+    # 2장: 내 일간 찾는 법
+    img=Image.new("RGB",(W,H)); d=red(img)
+    d.text((W/2,170),"내 일간 찾는 법",font=EB(88),fill="white",anchor="mm")
+    steps=["프로필 링크 → 내팔내본 접속","생년월일(+태어난 시간) 입력","결과 맨 위 'OO일주'의 첫 글자가 내 일간"]
+    for i,st_ in enumerate(steps):
+        y=290+i*120; d.rounded_rectangle([90,y,W-90,y+96],radius=48,fill="white")
+        d.text((150,y+48),str(i+1),font=EB(44),fill=ACC,anchor="mm"); d.text((200,y+48),st_,font=BD(36),fill=INK,anchor="lm")
+    d.text((W/2,700),"예: 을사일주 → 을목",font=EB(48),fill=(255,226,230),anchor="mm")
+    for i,(k,(el,_)) in enumerate(IL_INFO.items()):
+        x=110+(i%5)*176; y=800+(i//5)*130
+        d.rounded_rectangle([x,y,x+156,y+100],radius=24,fill=EL_RGB[el]); d.text((x+78,y+36),k[0],font=EB(40),fill="white",anchor="mm"); d.text((x+78,y+76),k,font=BD(26),fill=(255,240,240),anchor="mm")
+    d.text((W/2,1110),"무료 · 가입 없이 바로",font=BD(38),fill=(255,214,220),anchor="mm")
+    foot(d,2,2); files.append(img)
+    top,bot=t["rank"][0],t["rank"][-1]
+    caption=f"""{t.get("caption_q","너는 몇 위야? 👀")}
+사주 일간별 {title} 🔮
+
+🥇 1위 {top["ilgan"]} — {t.get("top_comment","")}
+🔟 10위 {bot["ilgan"]} — {t.get("bottom_comment","")}
+
+👇 친구 태그해서 몇 위인지 확인해 보세요
+💬 내 일간을 모르면 프로필 링크에서 생년월일만 넣으면 1초 만에 나와요
+
+#사주 #일간 #사주궁합 #{title.replace(" ","")} #운세 #내팔내본"""
+    return stamp,files,caption
+
 if __name__=="__main__":
     mode=sys.argv[1] if len(sys.argv)>1 else "week"
     today=date.fromisoformat(sys.argv[2]) if len(sys.argv)>2 else kst_today()
-    stamp,files,caption={"week":build_week,"ilju":build_ilju,"tip":build_tip}[mode](today)
+    stamp,files,caption={"week":build_week,"ilju":build_ilju,"tip":build_tip,"rank":build_rank}[mode](today)
     paths=[]
     for k,img in enumerate(files,1):
         p=f"share/weekly/{stamp}_{k}.jpg"; img.save(os.path.join(ROOT,p),quality=90,optimize=True); paths.append(p)
