@@ -25,6 +25,7 @@ care=[T.ANIMALS[b] for b,f in enumerate(F) if f["rel"]=="chung"]
 caption=f"""📅 {d.month}월 {d.day}일 {T.WEEK[d.weekday()]}요일 오늘의 띠별 운세
 오늘 가장 운 좋은 띠는 {"·".join(best)}띠 🍀{f" / 조심할 띠는 {'·'.join(care)}띠" if care else ""}
 
+(★ 1점 · ☆ 0.5점)
 {lines}
 
 📩 {"·".join(best)}띠 친구에게 보내 주세요! 오늘 운이 좋대요

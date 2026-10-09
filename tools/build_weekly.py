@@ -124,6 +124,7 @@ def build_week(today):
     caption=f"""📅 이번 주({rng}) 띠별 운세
 이번 주 운 좋은 띠는 {"·".join(best)}띠 🍀
 
+(★ 1점 · ☆ 0.5점)
 {lines}
 
 🔖 저장해 두고 한 주 동안 꺼내 보세요

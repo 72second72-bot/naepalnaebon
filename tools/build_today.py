@@ -51,8 +51,8 @@ def ten_god(me,o):
     return [("비견","겁재"),("식신","상관"),("편재","정재"),("편관","정관"),("편인","정인")][d][0 if same else 1]
 clamp=lambda v:max(1,min(5,int(round(v))))
 half=lambda v:max(1.0,min(5.0,round(v*2)/2))   # 0.5점 단위 (1, 1.5 … 5)
-def star_text(n):   # 캡션용: ★★★☆☆ (반 점이면 뒤에 3.5 표기)
-    return "★"*int(n)+"☆"*(5-int(n))+(f" {n:g}" if n%1 else "")
+def star_text(n):   # 캡션용: ★ 한 개, ☆ 반 개(빈 칸은 안 씀) + 점수 숫자 항상 표기. 예: 4.5 → ★★★★☆ 4.5
+    return "★"*int(n)+("☆" if n%1 else "")+f" {n:.1f}"
 REL_SC={"yukhap":1.5,"samhap":1,"same":0.3,"plain":0,"hyung":-0.5,"wonjin":-0.8,"chung":-1.3}
 
 def fortune(d,b):
