@@ -82,6 +82,8 @@ tools/build_year.py  연도별 띠별 신년운세 생성기 + 년생별 페이�
 .github/workflows/instagram.yml 매일 한국 07:30 tools/post_instagram.py로 인스타 게시물+스토리 (Secrets IG_USER_ID·IG_ACCESS_TOKEN 없으면 건너뜀)
 tools/build_terms.py 사주 용어 사전 terms/ (67개 + 목록). 문장 tools/data/terms_A~D.json (A 기본 B 십신 C 합충·신살 D 구조 패턴). 결과 화면 용어 말풍선의 '자세히 보기'가 여기로 연결(js/glossary.js SLUG)
 tools/build_weekly.py + post_weekly.py + .github/workflows/weekly.yml  인스타 주간 캐러셀: 월 20:30 이번 주 띠별 운세(6장), 화 20:30 60일주 시리즈 #n(5장, 2026-10-13=#1 갑자부터 매주). 이미지는 share/weekly/에 커밋·배포 후 게시. 수동 실행 시 dry=true면 시험만
+tools/reply_comments.py + .github/workflows/reply.yml  2시간마다 우리 게시물 댓글에 자동 답글(일주→풀이 링크, 띠→오늘의 운세, 질문→사이트, 그 밖→감사). 토큰에 instagram_manage_comments 필요(2026-10-09 앱에 권한 추가)
+자동 게시 안정화: today/instagram/weekly 예약을 여러 번 걸고 이미 올렸으면 건너뜀(GitHub 예약 실행은 몇 시간 늦거나 빠질 수 있음)
 tools/ig.py          인스타 게시 공통 함수(사진·캐러셀·스토리, 배포 대기)
 js/myday.js          오늘의 내 운세 (결과 화면 '오늘' 탭): 오늘 일진 천간의 십신 + 일지 관계(합·충 등) + 필요한 오행으로 점수. 결과 링크를 즐겨찾기하면 매일 바뀜
 결과 화면 추가 장치 (js/main.js): AI에게 더 물어보기(계산된 사주 복사), 궁합 초대 링크(gunghap.html#i=코드, 보낸 사람이 두 번째 칸), 공유 카드 '스토리 이미지'(9:16, share.js saveStory)
