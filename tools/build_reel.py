@@ -80,13 +80,10 @@ def build(d0):
     os.makedirs(os.path.join(ROOT,"share","reels"),exist_ok=True)
     out=os.path.join(ROOT,"share","reels",f"{d0.isoformat()}.mp4")
     args=["ffmpeg","-y"]
-    for p,dd in paths: args+=["-i",p]   # 그림 한 장 → zoompan이 장면 길이만큼 프레임을 만듦
+    for p,dd in paths: args+=["-loop","1","-framerate","30","-t",str(dd),"-i",p]
     args+=["-i",wav]
-    # 장면마다 살짝 확대(zoompan 대신 scale+crop) 후 xfade로 이어 붙임
-    fl=[]
-    for i,(p,dd) in enumerate(paths):
-        fr=int(dd*30)
-        fl.append(f"[{i}:v]scale=1188:2112,zoompan=z='min(zoom+0.0009,1.06)':d={fr}:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1080x1920:fps=30,setsar=1,format=yuv420p[v{i}]")
+    # 장면을 같은 크기·속도로 맞춘 뒤 xfade(서서히 바뀌기)로 이어 붙임
+    fl=[f"[{i}:v]scale=1080:1920,fps=30,format=yuv420p,setsar=1,settb=AVTB[v{i}]" for i in range(len(paths))]
     prev="v0"; off=0
     for i in range(1,len(paths)):
         off+=paths[i-1][1]-X
@@ -102,6 +99,9 @@ def build(d0):
 👉 12띠 전체·년생별 운세와 내 사주 풀이는 프로필 링크에서
 
 #오늘의운세 #띠별운세 #운세릴스 #사주 #운세 #내팔내본"""
+    if os.environ.get("DRY")=="1":   # 시험 실행: 확인용 장면 사진
+        for k,tt in enumerate([1,3.5,6,8.5,11,13]):
+            subprocess.run(["ffmpeg","-y","-ss",str(tt),"-i",out,"-frames:v","1","-vf","scale=270:-1",out[:-4]+f"_t{k}.jpg"],stdout=subprocess.DEVNULL,stderr=subprocess.STDOUT)
     io.open(out[:-4]+".json","w",encoding="utf-8",newline="\n").write(json.dumps({"video":out,"caption":caption},ensure_ascii=False))
     print(out)
     return out,caption
