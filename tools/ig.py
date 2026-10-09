@@ -18,7 +18,9 @@ def _call(path,params,tries=4):
                 time.sleep(20*(k+1)); print("다시 시도",k+2); continue
             raise
 def _get(path,params):
-    with urllib.request.urlopen(f"{API}/{path}?{urllib.parse.urlencode({**params,'access_token':TOK})}",timeout=60) as r: return json.load(r)
+    try:
+        with urllib.request.urlopen(f"{API}/{path}?{urllib.parse.urlencode({**params,'access_token':TOK})}",timeout=60) as r: return json.load(r)
+    except urllib.error.HTTPError as e: print("오류:",e.read().decode()[:500]); raise
 def _wait(cid):
     for _ in range(40):
         s=_get(cid,{"fields":"status_code"}).get("status_code")
