@@ -80,7 +80,7 @@ def build(d0):
     os.makedirs(os.path.join(ROOT,"share","reels"),exist_ok=True)
     out=os.path.join(ROOT,"share","reels",f"{d0.isoformat()}.mp4")
     args=["ffmpeg","-y"]
-    for p,dd in paths: args+=["-loop","1","-t",str(dd),"-i",p]
+    for p,dd in paths: args+=["-i",p]   # 그림 한 장 → zoompan이 장면 길이만큼 프레임을 만듦
     args+=["-i",wav]
     # 장면마다 살짝 확대(zoompan 대신 scale+crop) 후 xfade로 이어 붙임
     fl=[]
