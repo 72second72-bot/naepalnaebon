@@ -52,3 +52,18 @@ def recent_captions(limit=12):
     """최근 게시물 캡션 (이미 올린 건 다시 안 올리려고 확인용)"""
     try: return [m.get("caption","") for m in _get(f"{UID}/media",{"fields":"caption,timestamp","limit":limit}).get("data",[])]
     except Exception as e: print("최근 게시물 확인 실패:",e); return []
+
+def publish_reel_file(path,caption):
+    """동영상 파일을 인스타 서버로 직접 올려 릴스로 게시(재개 가능 업로드 방식, 영상 호스팅 불필요)"""
+    import os
+    c=_call(f"{UID}/media",{"media_type":"REELS","upload_type":"resumable","caption":caption,"share_to_feed":"true"})
+    cid=c["id"]; size=os.path.getsize(path)
+    req=urllib.request.Request(f"https://rupload.facebook.com/ig-api-upload/v26.0/{cid}",data=open(path,"rb").read(),method="POST",
+        headers={"Authorization":f"OAuth {TOK}","offset":"0","file_size":str(size)})
+    with urllib.request.urlopen(req,timeout=300) as r: print("업로드:",r.read().decode()[:200])
+    for _ in range(60):   # 영상 처리는 1~3분 걸림
+        st=_get(cid,{"fields":"status_code,status"})
+        if st.get("status_code")=="FINISHED": break
+        if st.get("status_code")=="ERROR": raise RuntimeError("영상 처리 실패: "+str(st))
+        time.sleep(6)
+    return _call(f"{UID}/media_publish",{"creation_id":cid})["id"]
