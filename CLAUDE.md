@@ -28,6 +28,10 @@
 - Supabase 대시보드 작업: SQL 편집기 내용은 monaco.editor.getEditors()[0].setValue()로 넣고, 한 글자 입력 후 Run (그냥 Run을 누르면 빈 쿼리로 인식됨)
 - 공유 링크 형식: #s=코드 (궁합 #a=..&b=..), 코드는 입력값 JSON을 base64url로 바꾼 것. 예전 #y=… 형식도 읽음
 
+## 이미지 디자인 통일 (2026-10-10 사용자 요청)
+- 인스타·SNS 이미지는 모두 사이트와 같은 디자인: 흰 바탕·연분홍 면(#FDEFF1)·빨강 그라데이션(#E5484D→#C2185B)·남색 글자(#1C2438)·둥근 흰 카드+은은한 그림자·오행 색·로고 '내팔(남색)내본(빨강)'. 공통 함수 tools/brand.py를 쓴다. 크림색 종이·검은 굵은 테두리 스티커 같은 다른 계정 느낌은 쓰지 않는다. 한자는 Noto Serif KR 굵게(Pretendard엔 한자 없음)
+- 고정 배너: tools/insta_banner.py (3장 이어지는 가로 배너, 프로필 격자는 가운데 3:4만 보이니 글은 장마다 가운데)
+
 ## 배포
 - 인스타그램 @naepalnaebon_official (크리에이터 계정, 페이스북 페이지 '내팔내본'에 연결). Meta 앱 '내팔내본'(ID 1112217208024197). GitHub Secrets IG_USER_ID=17841421552527680, IG_ACCESS_TOKEN=페이지 액세스 토큰(만료 없음, 데이터 액세스 만료 2027-01-06 표시 → 12/28 점검 예약). 2026-10-08 첫 자동 게시 성공
 - 이름(2026-10-08 사용자 결정): **내팔내본** (내 팔자 내가 본다) · 사주/궁합/운세, 영문 naepalnaebon. 도메인은 구입 안 함 → https://naepalnaebon.vercel.app 이 기본 주소, 옛 hms-saju.vercel.app은 301로 넘김
@@ -85,7 +89,7 @@ tools/build_weekly.py + post_weekly.py + .github/workflows/weekly.yml  인스타
 tools/reply_comments.py + .github/workflows/reply.yml  2시간마다 우리 게시물 댓글에 자동 답글(일주→풀이 링크, 띠→오늘의 운세, 질문→사이트, 그 밖→감사). 토큰에 instagram_manage_comments 필요(2026-10-09 앱에 권한 추가)
 자동 게시 안정화: today/instagram/weekly 예약을 여러 번 걸고 이미 올렸으면 건너뜀(GitHub 예약 실행은 몇 시간 늦거나 빠질 수 있음). 모든 인스타·답글 작업이 시작할 때 tools/ensure_today.py로 오늘 운세가 없으면 만들어 커밋(답글이 2시간마다라 하루 10번 넘게 보충 기회)
 .github/workflows/tip.yml  매일 12:30 깨알정보 카드뉴스 5장(build_weekly.py tip): 홀짝으로 사주 용어(terms 67, 인기 용어부터)↔띠 궁합(78쌍). 2026-10-09=#1. 이미지 글꼴에 한자가 없어 nohan()으로 한자 제거. 세로 스토리(1080×1920)도 함께 게시(수동 실행 시 story_stamp 입력하면 스토리만). 하이라이트는 API 미지원 → 운영자가 앱에서 직접 추가
-.github/workflows/rank.yml  매일 21:30 '오늘의 순위표'(build_weekly.py rank → tools/insta_pin2.py card 디자인): 짝수 날 사주 일간별(rank_texts.json + pin_ranks.json, '내 일간 찾는 법' 2장째), 홀수 날 12띠별(rank_ddi.json + pin_ranks.json). 2026-10-11=#1. 포스텔러 인스타 참고. 새 주제는 각 파일 끝에 추가
+.github/workflows/rank.yml  매일 21:30 '오늘의 순위표'(build_weekly.py rank → tools/insta_pin2.py card 디자인): 짝수 날 사주 일간별(rank_texts.json + pin_ranks.json, '내 일간 찾는 법' 2장째), 홀수 날 12띠별(rank_ddi.json + pin_ranks.json). 2026-10-10=#1. 포스텔러 인스타 참고. 새 주제는 각 파일 끝에 추가
 매일 운세 게시물은 넘겨 보기 5장(띠별 + 년생별 4장, today/insta_2~5.jpg)
 tools/build_reel.py + post_reel.py + .github/workflows/reel.yml  매일 18:30 릴스: 요일별 주제 순위(월 재회 연락·화 짝사랑·수 금전운·목 고백·금 주말 데이트·토 오늘 운·일 다음 주, tools/data/reel_texts.json) 1080×1920 약 12초, PIL 장면 6개 + ffmpeg xfade + 파이썬 합성 배경음). 영상은 저장소에 안 올리고 ig.publish_reel_file로 파일 직접 업로드(재개 가능 업로드). 수동 실행 dry=true면 영상·장면 사진을 결과물로
 tools/ig.py          인스타 게시 공통 함수(사진·캐러셀·스토리, 배포 대기)

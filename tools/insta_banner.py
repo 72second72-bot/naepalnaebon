@@ -6,7 +6,8 @@ import os, sys
 from PIL import Image, ImageDraw, ImageFont
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0,os.path.join(ROOT,"tools"))
 from brand import EB,BD,RG,BG,SURF,LINE,TINT,INK,SUB,ACC,EL,card,gpill,logo,gband,shadow
-HAN=lambda s:ImageFont.truetype("C:/Windows/Fonts/batang.ttc",s,index=0)
+def HAN(s):   # 사이트 한자 글꼴과 같은 Noto Serif KR(굵게)
+    f=ImageFont.truetype("C:/Windows/Fonts/NotoSerifKR-VF.ttf",s); f.set_variation_by_name("Black"); return f
 EMO=lambda s:ImageFont.truetype("C:/Windows/Fonts/seguiemj.ttf",s)
 TW,H=1080,1350; W=TW*3
 def emoji(img,ch,x,y,size):
@@ -17,13 +18,13 @@ img=Image.new("RGB",(W,H),BG); d=ImageDraw.Draw(img)
 d.rectangle([0,118,W,H-110],fill=(255,248,247))
 # 위: 빨강 그라데이션 띠 + 흐르는 문구 / 아래: 연분홍 띠
 gband(img,[0,0,W,118]); d=ImageDraw.Draw(img)
-top="무료 사주   •   무료 궁합   •   오늘의 운세   •   광고 없음   •   가입 없음   •   앱 설치 없음   •   "
-x=-60
-while x<W: d.text((x,59),top,font=EB(36),fill="white",anchor="lm"); x+=d.textlength(top,font=EB(36))
+# 프로필 격자에선 각 장의 가운데만 보이므로, 띠 문구는 장마다 따로 가운데 정렬(잘리지 않게)
+for k,(tp,bt) in enumerate([("무료 사주  •  무료 궁합","naepalnaebon.vercel.app"),("오늘의 운세  •  광고 없음","@naepalnaebon_official"),("가입 없음  •  앱 설치 없음","매일 새 운세 업데이트")]):
+    cx=k*TW+TW/2
+    d.text((cx,59),tp,font=EB(40),fill="white",anchor="mm")
 d.rectangle([0,H-110,W,H],fill=TINT)
-bot="naepalnaebon.vercel.app   •   @naepalnaebon_official   •   "
-x=-120
-while x<W: d.text((x,H-55),bot,font=BD(32),fill=ACC,anchor="lm"); x+=d.textlength(bot,font=BD(32))
+for k,(tp,bt) in enumerate([("무료 사주  •  무료 궁합","naepalnaebon.vercel.app"),("오늘의 운세  •  광고 없음","@naepalnaebon_official"),("가입 없음  •  앱 설치 없음","매일 새 운세 업데이트")]):
+    d.text((k*TW+TW/2,H-55),bt,font=BD(36),fill=ACC,anchor="mm")
 
 # ── 1장: 브랜드 ──
 X=90

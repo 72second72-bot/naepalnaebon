@@ -308,7 +308,7 @@ def build_tip(today):
 RANK_START=date(2026,10,10)   # 첫 회(토)
 IL_INFO={"갑목":("목","큰 나무"),"을목":("목","꽃·덩굴"),"병화":("화","태양"),"정화":("화","촛불"),"무토":("토","큰 산"),"기토":("토","논밭"),"경금":("금","바위·쇠"),"신금":("금","보석"),"임수":("수","바다"),"계수":("수","빗물")}
 EL_RGB={"목":(46,139,110),"화":(210,69,59),"토":(192,138,30),"금":(124,134,152),"수":(47,74,138)}
-RANK_DAILY=date(2026,10,11)   # 매일 순위표 시작(짝수 날=일간, 홀수 날=띠)
+RANK_DAILY=date(2026,10,10)   # 매일 순위표 시작(짝수 날=일간, 홀수 날=띠)
 def rank_themes():
     J=lambda f:json.load(io.open(os.path.join(ROOT,"tools","data",f),encoding="utf-8"))
     pins=J("pin_ranks.json")
@@ -366,7 +366,7 @@ def build_rank(today):
 if __name__=="__main__":
     mode=sys.argv[1] if len(sys.argv)>1 else "week"
     today=date.fromisoformat(sys.argv[2]) if len(sys.argv)>2 else kst_today()
-    if mode=="rank" and today<RANK_DAILY: print("skip 0"); sys.exit(0)   # 매일 순위표는 10/11부터
+    if mode=="rank" and today<RANK_DAILY: print("skip 0"); sys.exit(0)   # 매일 순위표 시작 전 날짜는 건너뜀
     stamp,files,caption={"week":build_week,"ilju":build_ilju,"tip":build_tip,"rank":build_rank}[mode](today)
     paths=[]
     for k,img in enumerate(files,1):
