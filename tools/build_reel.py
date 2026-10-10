@@ -120,7 +120,7 @@ def build(d0):
     tmp=tempfile.mkdtemp(); paths=[]
     for i,(k,rk,b,dur) in enumerate(scenes):
         p=os.path.join(tmp,f"s{i}.png")
-        frame(k,d0,th,rk,b,vals.get(b),tips[3-rk] if rk else None).save(p); paths.append((p,dur))
+        frame(k,d0,th,rk,b,vals.get(b),tips[rk-1] if rk else None).save(p); paths.append((p,dur))
     X=0.45; total=sum(dd for _,dd in paths)-X*(len(paths)-1)
     wav=os.path.join(tmp,"m.wav"); music(wav,total)
     os.makedirs(os.path.join(ROOT,"share","reels"),exist_ok=True)
