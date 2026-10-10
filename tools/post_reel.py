@@ -7,7 +7,7 @@ import build_reel, ig
 d0=(datetime.utcnow()+timedelta(hours=9)).date()
 if os.environ.get("DRY")!="1":
     if not ig.ready(): print("IG 키 없음"); sys.exit(0)
-    head=f"🍀 {d0.month}월 {d0.day}일 오늘 운 좋은 띠 TOP 3"
+    head=build_reel.caption_head(d0)
     if any(c.startswith(head) for c in ig.recent_captions()): print("오늘 릴스는 이미 올렸어요, 건너뜀"); sys.exit(0)
 path,caption=build_reel.build(d0)
 print("영상 크기",os.path.getsize(path)//1024,"KB")
