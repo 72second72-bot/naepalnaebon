@@ -56,7 +56,7 @@ def recent_captions(limit=12):
 def publish_reel_file(path,caption):
     """동영상 파일을 인스타 서버로 직접 올려 릴스로 게시(재개 가능 업로드 방식, 영상 호스팅 불필요)"""
     import os
-    c=_call(f"{UID}/media",{"media_type":"REELS","upload_type":"resumable","caption":caption,"share_to_feed":"true"})
+    c=_call(f"{UID}/media",{"media_type":"REELS","upload_type":"resumable","caption":caption,"share_to_feed":"false"})
     cid=c["id"]; size=os.path.getsize(path)
     req=urllib.request.Request(f"https://rupload.facebook.com/ig-api-upload/v26.0/{cid}",data=open(path,"rb").read(),method="POST",
         headers={"Authorization":f"OAuth {TOK}","offset":"0","file_size":str(size)})
