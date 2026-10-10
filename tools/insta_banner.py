@@ -14,68 +14,77 @@ def emoji(img,ch,x,y,size):
     lay=Image.new("RGBA",(160,160),(0,0,0,0)); ImageDraw.Draw(lay).text((80,80),ch,font=EMO(109),embedded_color=True,anchor="mm")
     lay=lay.resize((size,size),Image.LANCZOS); img.paste(lay,(int(x-size/2),int(y-size/2)),lay)
 
-img=Image.new("RGB",(W,H),BG); d=ImageDraw.Draw(img)
-d.rectangle([0,118,W,H-110],fill=(255,248,247))
-# 위: 빨강 그라데이션 띠 + 흐르는 문구 / 아래: 연분홍 띠
-gband(img,[0,0,W,118]); d=ImageDraw.Draw(img)
-# 프로필 격자에선 각 장의 가운데만 보이므로, 띠 문구는 장마다 따로 가운데 정렬(잘리지 않게)
+# 배경: 일반 피드(흰 바탕)와 구분되게 빨강 그라데이션 + 옅은 오행 한자 무늬 + 작은 반짝이
+from brand import G1,G2
+import math
+img=Image.new("RGB",(W,H)); px=img.load()
+for x in range(W):
+    for y in range(0,H):
+        t=min(1,max(0,(x/W)*0.75+(y/H)*0.25)); px[x,y]=tuple(int(G1[i]+(G2[i]-G1[i])*t) for i in range(3))
+lay=Image.new("RGBA",(W,H),(0,0,0,0)); ld=ImageDraw.Draw(lay)
+for ch,x,y,sz in [("木",-30,860,430),("火",760,-60,380),("土",1500,980,420),("金",2350,-40,380),("水",2900,820,440)]:
+    ld.text((x,y),ch,font=HAN(sz),fill=(255,255,255,22))
+def spark(cx,cy,r,a):
+    pts=[(cx+(r if k%2==0 else r*.28)*math.cos(k*math.pi/4-math.pi/2),cy+(r if k%2==0 else r*.28)*math.sin(k*math.pi/4-math.pi/2)) for k in range(8)]
+    ld.polygon(pts,fill=(255,255,255,a))
+for cx,cy,r,a in [(980,170,22,150),(940,1180,14,110),(560,240,12,90),(1110,1200,18,120),(2080,250,20,140),(2110,1120,13,100),(3150,1190,22,140),(2230,190,12,90),(3170,240,15,110)]:
+    spark(cx,cy,r,a)
+img.paste(lay,(0,0),lay); d=ImageDraw.Draw(img)
+# 위·아래 흰 띠 (문구는 장마다 가운데: 프로필 격자에서 잘리지 않게)
+d.rectangle([0,0,W,112],fill=(255,255,255)); d.rectangle([0,H-104,W,H],fill=(255,255,255))
 for k,(tp,bt) in enumerate([("무료 사주  •  무료 궁합","naepalnaebon.vercel.app"),("오늘의 운세  •  광고 없음","@naepalnaebon_official"),("가입 없음  •  앱 설치 없음","매일 새 운세 업데이트")]):
-    cx=k*TW+TW/2
-    d.text((cx,59),tp,font=EB(40),fill="white",anchor="mm")
-d.rectangle([0,H-110,W,H],fill=TINT)
-for k,(tp,bt) in enumerate([("무료 사주  •  무료 궁합","naepalnaebon.vercel.app"),("오늘의 운세  •  광고 없음","@naepalnaebon_official"),("가입 없음  •  앱 설치 없음","매일 새 운세 업데이트")]):
-    d.text((k*TW+TW/2,H-55),bt,font=BD(36),fill=ACC,anchor="mm")
+    d.text((k*TW+TW/2,56),tp,font=EB(40),fill=ACC,anchor="mm")
+    d.text((k*TW+TW/2,H-52),bt,font=BD(36),fill=INK,anchor="mm")
+WH=(255,255,255); PK=(255,222,228)
 
 # ── 1장: 브랜드 ──
 X=90
-card(img,[X,196,X+360,256],r=30,sh=False); d=ImageDraw.Draw(img)
-d.text((X+180,226),"재미는 완전 있음",font=BD(28),fill=ACC,anchor="mm")
-d.text((X-6,300),"내 팔자,",font=EB(150),fill=INK)
-d.text((X-6,470),"내가 본다",font=EB(150),fill=ACC)
-d.text((X,700),"생년월일만 넣으면 끝",font=BD(46),fill=SUB)
-d.text((X,764),"성격 · 연애 · 돈 · 10년 운까지",font=EB(50),fill=INK)
+d.rounded_rectangle([X,190,X+360,250],radius=30,fill=WH)
+d.text((X+180,220),"재미는 완전 있음",font=BD(28),fill=ACC,anchor="mm")
+d.text((X-6,290),"내 팔자,",font=EB(150),fill=WH)
+d.text((X-6,460),"내가 본다",font=EB(150),fill=PK)
+d.text((X,692),"생년월일만 넣으면 끝",font=BD(46),fill=PK)
+d.text((X,756),"성격 · 연애 · 돈 · 10년 운까지",font=EB(50),fill=WH)
 for i,(ch,el) in enumerate([("木","목"),("火","화"),("土","토"),("金","금"),("水","수")]):
-    px=X+i*172; shadow(img,[px,900,px+144,1044],30,EL[el],60,14,8); d=ImageDraw.Draw(img)
-    d.rounded_rectangle([px,900,px+144,1044],radius=30,fill=EL[el])
-    d.text((px+72,972),ch,font=HAN(84),fill="white",anchor="mm")
-logo(d,X,1140,80,anchor="lm")
+    px_=X+i*172; shadow(img,[px_,890,px_+144,1034],30,(60,0,20),70,14,8); d=ImageDraw.Draw(img)
+    d.rounded_rectangle([px_,890,px_+144,1034],radius=30,fill=EL[el],outline=WH,width=5)
+    d.text((px_+72,962),ch,font=HAN(84),fill="white",anchor="mm")
+shadow(img,[X,1092,X+400,1196],52,(60,0,20),60,14,8); d=ImageDraw.Draw(img)
+d.rounded_rectangle([X,1092,X+400,1196],radius=52,fill=WH)
+logo(d,X+200,1144,64,anchor="mm")
 
 # ── 2장: 여기서 볼 수 있어요 ──
 X=TW+80
-d.text((X,190),"여기서 다 볼 수 있어요",font=EB(64),fill=INK)
+d.text((X,180),"여기서 다 볼 수 있어요",font=EB(64),fill=WH)
 menu=[("🔮","사주 보기","사주 여덟 글자 · 타고난 성격 · 능력치","10년 대운 · 올해~내년 월별 운"),
       ("💞","궁합 보기","궁합 점수 · 커플 유형 · 케미 그래프","싸움 포인트 · 둘에게 좋은 날"),
       ("🌞","오늘의 운세","띠별 · 년생별 오늘 운세","내 사주로 보는 오늘의 내 운세")]
 for i,(e,t,l1,l2) in enumerate(menu):
-    y=300+i*275
-    if i==0:
-        gpill(img,[X,y,X+900,y+235],r=32); d=ImageDraw.Draw(img)
-        tc,c1,c2=("white",(255,255,255),(255,226,230))
-    else:
-        card(img,[X,y,X+900,y+235],r=32); d=ImageDraw.Draw(img)
-        tc,c1,c2=(INK,INK,SUB)
-    d.ellipse([X+40,y+57,X+160,y+177],fill=(255,255,255) if i==0 else TINT)
+    y=290+i*275
+    card(img,[X,y,X+900,y+235],r=32,outline=WH,shcol=(60,0,20),sha=70); d=ImageDraw.Draw(img)
+    d.ellipse([X+40,y+57,X+160,y+177],fill=TINT)
     emoji(img,e,X+100,y+117,84)
-    d.text((X+195,y+62),t,font=EB(54),fill=tc,anchor="lm")
-    d.text((X+195,y+132),l1,font=BD(32),fill=c1,anchor="lm")
-    d.text((X+195,y+180),l2,font=RG(30),fill=c2,anchor="lm")
-d.text((X+450,1150),"전부 무료, 회원가입도 필요 없어요",font=BD(36),fill=SUB,anchor="mm")
+    d.text((X+195,y+62),t,font=EB(54),fill=ACC if i==0 else INK,anchor="lm")
+    d.text((X+195,y+132),l1,font=BD(32),fill=INK,anchor="lm")
+    d.text((X+195,y+180),l2,font=RG(30),fill=SUB,anchor="lm")
+d.text((X+450,1146),"전부 무료, 회원가입도 필요 없어요",font=BD(38),fill=WH,anchor="mm")
 
 # ── 3장: 매일 올라와요 + 바로가기 ──
 X=2*TW+80
-d.text((X,190),"매일 이 시간에 올라와요",font=EB(64),fill=INK)
-card(img,[X,290,X+900,830],r=32); d=ImageDraw.Draw(img)
+d.text((X,180),"매일 이 시간에 올라와요",font=EB(64),fill=WH)
+card(img,[X,280,X+900,820],r=32,outline=WH,shcol=(60,0,20),sha=70); d=ImageDraw.Draw(img)
 sched=[("07:30","오늘의 띠별 · 년생별 운세"),("12:30","사주 · 궁합 깨알정보"),("18:30","오늘의 운세 릴스"),("21:30","오늘의 순위표")]
 for i,(tm,tx) in enumerate(sched):
-    y=322+i*124
+    y=312+i*124
     d.rounded_rectangle([X+36,y,X+226,y+88],radius=44,fill=TINT)
     d.text((X+131,y+44),tm,font=EB(40),fill=ACC,anchor="mm")
     d.text((X+256,y+44),tx,font=EB(42),fill=INK,anchor="lm")
     if i<3: d.line([(X+36,y+106),(X+864,y+106)],fill=LINE,width=2)
-gpill(img,[X,890,X+900,1020]); d=ImageDraw.Draw(img)
-d.text((X+450,955),"프로필 링크에서 무료로 보기",font=EB(54),fill="white",anchor="mm")
-d.text((X+450,1090),"팔로우하면 매일 받아 볼 수 있어요",font=BD(38),fill=SUB,anchor="mm")
-d.text((X+450,1158),"@naepalnaebon_official",font=EB(40),fill=INK,anchor="mm")
+shadow(img,[X,880,X+900,1010],65,(60,0,20),70,16,10); d=ImageDraw.Draw(img)
+d.rounded_rectangle([X,880,X+900,1010],radius=65,fill=WH)
+d.text((X+450,945),"프로필 링크에서 무료로 보기",font=EB(54),fill=ACC,anchor="mm")
+d.text((X+450,1080),"팔로우하면 매일 받아 볼 수 있어요",font=BD(38),fill=PK,anchor="mm")
+d.text((X+450,1148),"@naepalnaebon_official",font=EB(40),fill=WH,anchor="mm")
 
 os.makedirs(os.path.join(ROOT,"promo","insta","banner"),exist_ok=True)
 out=os.path.join(ROOT,"promo","insta","banner")
