@@ -366,6 +366,7 @@ def build_rank(today):
 if __name__=="__main__":
     mode=sys.argv[1] if len(sys.argv)>1 else "week"
     today=date.fromisoformat(sys.argv[2]) if len(sys.argv)>2 else kst_today()
+    if mode=="rank" and today<RANK_DAILY: print("skip 0"); sys.exit(0)   # 매일 순위표는 10/11부터
     stamp,files,caption={"week":build_week,"ilju":build_ilju,"tip":build_tip,"rank":build_rank}[mode](today)
     paths=[]
     for k,img in enumerate(files,1):

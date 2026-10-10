@@ -7,7 +7,9 @@ ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if not ig.ready(): print("IG 키 없음, 건너뜀"); sys.exit(0)
 stamp=sys.argv[1]
 story_only=len(sys.argv)>2 and sys.argv[2]=="story"   # 게시물은 이미 올렸고 스토리만 올릴 때
-m=json.load(io.open(os.path.join(ROOT,"share","weekly",stamp+".json"),encoding="utf-8"))
+mp=os.path.join(ROOT,"share","weekly",stamp+".json")
+if not os.path.exists(mp): print("올릴 게시물 없음, 건너뜀"); sys.exit(0)
+m=json.load(io.open(mp,encoding="utf-8"))
 urls=["https://naepalnaebon.vercel.app/"+p for p in m["images"]]
 first=m["caption"].splitlines()[0]
 if not story_only:
