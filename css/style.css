@@ -668,13 +668,13 @@ table.ddi-big td a{display:block;color:inherit;text-decoration:none}
 .brand-kicker{font-size:15px;font-weight:800;color:var(--accent);margin:0 0 6px;letter-spacing:-.01em}
 
 /* 인스타그램 바로가기 */
-.topbar a.ig-ic{order:1;flex:none;border-radius:999px;text-decoration:none;width:42px;height:42px;padding:0;display:inline-grid;place-items:center;color:var(--sub);border:1.5px solid var(--line);background:var(--bg)}
-.topbar a.ig-ic:hover{color:#D6304B;border-color:#D6304B}
+.topbar a.ig-ic{order:1;flex:none;border-radius:999px;text-decoration:none;width:42px;height:42px;padding:0;display:inline-grid;place-items:center;color:#E2457A;border:1.5px solid #E2457A;background:var(--bg)}
+.topbar a.ig-ic:hover{color:#fff;background:#E2457A}
 @media (max-width:520px){.topbar a.ig-ic{order:0;width:38px;height:38px}}
-.sb-nav a.sb-ig{color:var(--sub)}
+.sb-nav a.sb-ig{color:#E2457A}
 .ig-foot-wrap{margin:18px 0 4px}
-.ig-foot{display:inline-flex;align-items:center;gap:12px;padding:10px 20px 10px 14px;border-radius:999px;text-decoration:none;color:var(--ink)!important;background:var(--bg);border:1.5px solid var(--line);text-align:left;line-height:1.3}
-.ig-foot svg{width:28px;height:28px;flex:none;color:#D6304B}
+.ig-foot{display:inline-flex;align-items:center;gap:12px;padding:10px 20px 10px 14px;border-radius:999px;text-decoration:none;color:var(--ink)!important;background:var(--bg);border:1.5px solid #E2457A;text-align:left;line-height:1.3}
+.ig-foot svg{width:28px;height:28px;flex:none;color:#E2457A}
 .ig-foot small{color:var(--sub)}
 .ig-foot span{font-size:15px}.ig-foot b{font-weight:800}
 .ig-foot small{display:block;font-size:12.5px;opacity:.9}
