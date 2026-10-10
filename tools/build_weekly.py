@@ -308,36 +308,36 @@ def build_tip(today):
 RANK_START=date(2026,10,10)   # 첫 회(토)
 IL_INFO={"갑목":("목","큰 나무"),"을목":("목","꽃·덩굴"),"병화":("화","태양"),"정화":("화","촛불"),"무토":("토","큰 산"),"기토":("토","논밭"),"경금":("금","바위·쇠"),"신금":("금","보석"),"임수":("수","바다"),"계수":("수","빗물")}
 EL_RGB={"목":(46,139,110),"화":(210,69,59),"토":(192,138,30),"금":(124,134,152),"수":(47,74,138)}
+RANK_DAILY=date(2026,10,11)   # 매일 순위표 시작(짝수 날=일간, 홀수 날=띠)
+def rank_themes():
+    J=lambda f:json.load(io.open(os.path.join(ROOT,"tools","data",f),encoding="utf-8"))
+    pins=J("pin_ranks.json")
+    il=[{"t1":"사주 일간별","t2":t["title"],"sub":t.get("hook",""),"rank":[{"il":r["ilgan"],"a":r["line"]} for r in t["rank"]]} for t in J("rank_texts.json")["themes"]][1:]   # 첫 주제(직진력)는 10/10에 올림
+    il+=[p for p in pins if "il" in p["rank"][0]]
+    dd=[{"t1":"12띠별","t2":t["t2"],"sub":t["sub"],"rank":[{"ddi":b,"a":x,"b":y} for b,x,y in t["rank"]]} for t in J("rank_ddi.json")]
+    dd+=[p for p in pins if "ddi" in p["rank"][0]]
+    for t in il: t.setdefault("foot","내 일간 모르면? 프로필 링크에서 생년월일만 넣고 1초 확인")
+    for t in dd: t.setdefault("foot","띠보다 정확한 내 성격은? 프로필 링크에서 무료 사주")
+    return il,dd
 def build_rank(today):
-    days=[RANK_START+timedelta(days=i) for i in range(max(0,(today-RANK_START).days)+1)]
-    n=max(0,sum(1 for x in days if x.weekday() in (3,5))-1)
-    R=json.load(io.open(os.path.join(ROOT,"tools","data","rank_texts.json"),encoding="utf-8"))["themes"]
-    t=R[n%len(R)]; no=n+1
-    stamp=f"{today.isoformat()}_rank"; files=[]
-    # 1장: 순위표
-    img=Image.new("RGB",(W,H),CREAM); d=ImageDraw.Draw(img)
-    for yy in range(300):   # 위쪽 분홍 띠
-        c=int(253-(yy/300)*2); d.line([(0,yy),(W,yy)],fill=(253,232-yy//30,235-yy//30))
-    d.rounded_rectangle([W/2-170,40,W/2+170,96],radius=28,fill=ACC); d.text((W/2,68),f"사주 일간별 #{no}",font=BD(32),fill="white",anchor="mm")
-    title=t["title"]; sp=title.rfind(" ",0,len(title)-3)
-    l1,l2=(title[:sp],title[sp+1:]) if sp>0 else (title,"")
-    d.text((W/2,150),l1,font=EB(64),fill=INK,anchor="mm"); d.text((W/2,232),l2,font=EB(78),fill=ACC,anchor="mm")
-    d.text((W/2,292),t.get("hook",""),font=BD(32),fill=SUB,anchor="mm")
-    y0=330; rh=84
-    for i,r in enumerate(t["rank"][:10]):
-        y=y0+i*rh; cy=y+rh//2
-        if i%2==0: d.rounded_rectangle([40,y+4,W-40,y+rh-4],radius=20,fill=(253,238,240))
-        medal=[(214,170,40),(160,165,175),(196,128,70)]
-        d.ellipse([62,cy-26,114,cy+26],fill=medal[i] if i<3 else (232,214,218)); d.text((88,cy),str(i+1),font=EB(32),fill="white" if i<3 else INK,anchor="mm")
-        el,img_w=IL_INFO.get(r["ilgan"],("토",""))
-        d.rounded_rectangle([140,cy-30,290,cy+30],radius=30,fill=EL_RGB[el]); d.text((215,cy),r["ilgan"],font=EB(36),fill="white",anchor="mm")
-        d.text((310,cy),img_w,font=BD(26),fill=SUB,anchor="lm")
-        line=r["line"]; fnt=BD(36)
-        while d.textlength(line,font=fnt)>W-470 and fnt.size>26: fnt=BD(fnt.size-2)
-        d.text((430,cy),line,font=fnt,fill=INK,anchor="lm")
-    d.rectangle([0,H-96,W,H],fill=ACC)
-    d.text((W/2,H-48),"내 일간 모르면? 프로필 링크에서 1초 확인  ·  내팔내본",font=BD(32),fill="white",anchor="mm")
-    files.append(img)
+    import insta_pin2 as P
+    il,dd=rank_themes(); n=max(0,(today-RANK_DAILY).days)
+    t=(il[(n//2)%len(il)] if n%2==0 else dd[(n//2)%len(dd)]); no=n+1
+    stamp=f"{today.isoformat()}_rank"
+    files=[P.card(t,badge=f"오늘의 순위표 #{no}")]
+    if "ddi" in t["rank"][0]:
+        lines="\n".join(f"{i+1}위 {T.ANIMALS[r['ddi']]}띠 — {r['a']}" for i,r in enumerate(t["rank"]))
+        caption=f"""{today.month}월 {today.day}일 오늘의 순위표 · 12띠별 {t['t2']} 📌
+
+{lines}
+
+👇 친구 태그해서 몇 위인지 물어보세요
+💬 띠보다 정확한 내 성격은 프로필 링크에서 무료 사주로
+😊 재미로 봐 주세요
+
+#띠별성격 #띠별운세 #사주 #운세 #{t['t2'].replace(' ','')} #내팔내본"""
+        return stamp,files,caption
+    title=t["t2"]
     # 2장: 내 일간 찾는 법
     img=Image.new("RGB",(W,H)); d=red(img)
     d.text((W/2,170),"내 일간 찾는 법",font=EB(88),fill="white",anchor="mm")
@@ -351,15 +351,14 @@ def build_rank(today):
         d.rounded_rectangle([x,y,x+156,y+100],radius=24,fill=EL_RGB[el]); d.text((x+78,y+36),k[0],font=EB(40),fill="white",anchor="mm"); d.text((x+78,y+76),k,font=BD(26),fill=(255,240,240),anchor="mm")
     d.text((W/2,1110),"무료 · 가입 없이 바로",font=BD(38),fill=(255,214,220),anchor="mm")
     foot(d,2,2); files.append(img)
-    top,bot=t["rank"][0],t["rank"][-1]
-    caption=f"""{t.get("caption_q","너는 몇 위야? 👀")}
-사주 일간별 {title} 🔮
+    lines="\n".join(f"{i+1}위 {r['il']} — {r['a']}" for i,r in enumerate(t["rank"]))
+    caption=f"""{today.month}월 {today.day}일 오늘의 순위표 · 사주 일간별 {title} 📌
 
-🥇 1위 {top["ilgan"]} — {t.get("top_comment","")}
-🔟 10위 {bot["ilgan"]} — {t.get("bottom_comment","")}
+{lines}
 
-👇 친구 태그해서 몇 위인지 확인해 보세요
+👇 친구 태그해서 몇 위인지 물어보세요
 💬 내 일간을 모르면 프로필 링크에서 생년월일만 넣으면 1초 만에 나와요
+😊 재미로 봐 주세요
 
 #사주 #일간 #사주궁합 #{title.replace(" ","")} #운세 #내팔내본"""
     return stamp,files,caption

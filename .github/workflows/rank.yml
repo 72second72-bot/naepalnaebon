@@ -1,10 +1,10 @@
-# 매주 목·토 20:30 '사주 일간별 순위' 카드 (빠질 때 대비해 여러 번, 이미 올렸으면 건너뜀)
-name: 인스타 일간 순위
+# 매일 21:30 '오늘의 순위표'(일간별·12띠별 번갈아) (빠질 때 대비해 여러 번, 이미 올렸으면 건너뜀)
+name: 인스타 오늘의 순위표
 on:
   schedule:
-    - cron: "30 11 * * 4,6"   # 목·토 20:30 KST
-    - cron: "30 12 * * 4,6"   # 21:30
-    - cron: "30 13 * * 4,6"   # 22:30
+    - cron: "30 12 * * *"   # 21:30 KST
+    - cron: "30 13 * * *"   # 22:30
+    - cron: "0 14 * * *"    # 23:00
   workflow_dispatch: {}
 permissions:
   contents: write
@@ -29,7 +29,7 @@ jobs:
           git config user.name "황민수"
           git config user.email "72second72@gmail.com"
           git add share/weekly
-          git diff --cached --quiet || git commit -m "인스타 일간 순위 ${{ steps.build.outputs.stamp }}"
+          git diff --cached --quiet || git commit -m "인스타 오늘의 순위표 ${{ steps.build.outputs.stamp }}"
           git pull --rebase && git push
       - name: 인스타 게시
         env:
