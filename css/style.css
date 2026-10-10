@@ -679,3 +679,12 @@ table.ddi-big td a{display:block;color:inherit;text-decoration:none}
 .ig-foot span{font-size:15px}.ig-foot b{font-weight:800}
 .ig-foot small{display:block;font-size:12.5px;opacity:.9}
 @media print{.ig-foot-wrap,.ig-ic{display:none!important}}
+
+/* 궁합: 연애 중 보너스 */
+.gh-couple{margin-top:14px}
+.gh-couple .check{display:flex;align-items:center;gap:8px;font-weight:700;cursor:pointer}
+.gh-couple .check em{font-style:normal;font-weight:600;color:var(--sub);font-size:.9em}
+.since-seg{margin-top:10px;max-width:520px}
+.gh-bonus{margin:-14px 0 22px;font-size:15px;color:var(--sub);line-height:1.6}
+.gh-bonus b{color:var(--accent);font-weight:800}
+.gh-bonus small{font-size:13px}

@@ -40,11 +40,13 @@ function branchRelation(x,y,useSamhap){
 function elementCount(an,el){ return an.count[el]||0; }
 
 // ===== 궁합 점수 분포 맞추기 (2026-10-08 사용자 결정) =====
-// 목표 비율: 90점대 5% · 80점대 25% · 70점대 35% · 60점대 20% · 50점대 10% · 40점대 5%
+// 목표 비율(2026-10-10 넉넉하게 변경): 90점대 12% · 80점대 38% · 70점대 32% · 60점대 13% · 50점대 5% (40점대 없음)
 // 영역 가중평균 w가 전체에서 몇 번째인지(백분위)를 구해 위 비율의 점수로 바꾼다.
 // W_CDF: 무작위 3만 쌍으로 잰 w별 누적 비율 [w, 이 값 미만 비율, 이 값 이하 비율]
 const W_CDF=[[1.7,0,0.0005],[1.85,0.0005,0.0011],[2,0.0011,0.0016],[2.15,0.0016,0.003],[2.2,0.003,0.0053],[2.3,0.0053,0.0095],[2.35,0.0095,0.0145],[2.45,0.0145,0.026],[2.5,0.026,0.0289],[2.6,0.0289,0.0372],[2.65,0.0372,0.0432],[2.75,0.0432,0.0555],[2.8,0.0555,0.0752],[2.9,0.0752,0.091],[2.95,0.091,0.1317],[3.05,0.1317,0.1735],[3.1,0.1735,0.1914],[3.2,0.1914,0.2426],[3.25,0.2426,0.2856],[3.35,0.2856,0.3203],[3.4,0.3203,0.3639],[3.5,0.3639,0.4182],[3.55,0.4182,0.5091],[3.65,0.5091,0.5636],[3.7,0.5636,0.5908],[3.8,0.5908,0.709],[3.85,0.709,0.78],[3.95,0.78,0.8114],[4,0.8114,0.8211],[4.1,0.8211,0.9045],[4.15,0.9045,0.9282],[4.25,0.9282,0.9399],[4.3,0.9399,0.9436],[4.4,0.9436,0.9709],[4.45,0.9709,0.9797],[4.55,0.9797,0.9828],[4.6,0.9828,0.9836],[4.7,0.9836,0.9954],[4.75,0.9954,0.9975],[4.85,0.9975,0.9982],[5,0.9982,1]];
-export const SCORE_BANDS=[[40,0.05],[50,0.10],[60,0.20],[70,0.35],[80,0.25],[90,0.05]];
+export const SCORE_BANDS=[[50,0.05],[60,0.13],[70,0.32],[80,0.38],[90,0.12]];
+// 연애 중 보너스(사귄 기간별): 사주 점수는 그대로 두고 재미로 더해 줌, 최대 100점
+export const DATING_BONUS={1:[2,"설렘 버프","아직 서로 신기한 시기라 사주도 눈감아 줬어요"],2:[3,"콩깍지 보너스","콩깍지가 씌면 단점도 귀여워 보이는 법이죠"],3:[4,"서로 길들인 보너스","싸워도 다시 만나는 데는 다 이유가 있어요"],4:[5,"세월이 증명한 보너스","사주가 뭐라 하든 시간이 이미 답을 냈어요"]};
 // 같은 w끼리는 두 사람 생년월일로 만든 고정 값으로 고르게 나눠 같은 두 사람은 늘 같은 점수가 나오게 함
 function pairFrac(fa,fb){
   const k=[fa,fb].map(f=>{const r=f.raw||{}; return [r.y,r.m,r.d,r.t,r.g,r.c,r.lp,r.p].join(",");}).sort().join("|");
@@ -64,7 +66,7 @@ function scoreFromPct(p){
   return 98;
 }
 
-export function compute(fa,fb,relKey="lover"){
+export function compute(fa,fb,relKey="lover",dating=0){
   const ca=computeChart(chartInput(fa)), cb=computeChart(chartInput(fb));
   const aa=analyze(ca), ab=analyze(cb);
   const la=lifeElements(ca,aa), lb=lifeElements(cb,ab);
@@ -103,7 +105,9 @@ export function compute(fa,fb,relKey="lover"){
 
   // 영역별 가중 평균(1.7~5) → 전체 중 백분위 → 목표 비율에 맞춘 점수(40~98)
   const w=pScore*0.30+lScore*0.30+yScore*0.15+cScore*0.25;
-  const pct=percentile(w,fa,fb), total=scoreFromPct(pct);
+  const pct=percentile(w,fa,fb), base=scoreFromPct(pct);
+  const db=relKey==="lover"&&dating?DATING_BONUS[dating]:null;
+  const bonus=db?db[0]:0, total=Math.min(100,base+bonus);
   const top=Math.max(1,Math.round((1-pct)*100));   // 상위 몇 %
   const grade=GRADE.find(([min])=>total>=min)[1];
   const parts={성격:pScore,생활:lScore,띠:yScore,보완:cScore};
@@ -117,7 +121,7 @@ export function compute(fa,fb,relKey="lover"){
   const both=mrows.filter(x=>x.a>=3&&x.b>=3).sort((x,y)=>(y.a+y.b)-(x.a+x.b)).slice(0,3).sort((x,y)=>x.mo.start-y.mo.start);
 
   const pStem=P===A?ca.dayP.s:cb.dayP.s, qStem=P===A?cb.dayP.s:ca.dayP.s;
-  return {relKey,pStem,qStem,fa,fb,ca,cb,aa,ab,months:mrows,A,B,total,w,top,grade,parts,weakest,stemText,dText:DAY_BR[dRel],yText,cText,both,rel,dRel,yRel,cKey};
+  return {base,bonus,db,dating,relKey,pStem,qStem,fa,fb,ca,cb,aa,ab,months:mrows,A,B,total,w,top,grade,parts,weakest,stemText,dText:DAY_BR[dRel],yText,cText,both,rel,dRel,yRel,cKey};
 }
 
 
@@ -292,10 +296,11 @@ export function renderResult(r){
     <h2 class="big">두 사람은<br>${r.grade}이에요</h2>
     <div class="gh-type"><span class="gt-ic" aria-hidden="true">${STEM_ICON[sP]}${STEM_ICON[sQ]}</span><div><b>${typeName}</b><p>${TYPE_TAG[r.rel]}</p></div></div>
     <div class="gh-score"><b>${r.total}</b><span>점</span></div>
+    ${r.bonus?`<p class="gh-bonus"><span>사주 궁합 ${r.base}점</span> <b>+ 💕 ${r.db[1]} ${r.bonus}점</b><br><small>${r.db[2]}. (보너스는 재미로 더한 점수예요)</small></p>`:""}
     <button type="button" class="gh-pct-btn" aria-expanded="false" aria-controls="ghPct">📊 이 점수, 상위 몇 %일까?</button>
     <div class="gh-pct" id="ghPct" hidden>
-      <p><b>상위 ${r.top}%</b>예요. 궁합을 본 100쌍 중 ${r.top===1?"가장 잘 맞는 1쌍":`약 ${r.top}번째 안에 드는`} 점수예요.</p>
-      <div class="gh-dist">${SCORE_BANDS.slice().reverse().map(([b,sh])=>`<div class="gd-row${Math.floor(Math.min(r.total,98)/10)*10===b?" me":""}"><span class="gd-l">${b}점대</span><span class="gd-bar"><i style="width:${sh/0.35*100}%"></i></span><span class="gd-v">${Math.round(sh*100)}%</span></div>`).join("")}</div>
+      <p>${r.bonus?`보너스 빼고 사주 궁합 ${r.base}점 기준으로 `:""}<b>상위 ${r.top}%</b>예요. 궁합을 본 100쌍 중 ${r.top===1?"가장 잘 맞는 1쌍":`약 ${r.top}번째 안에 드는`} 점수예요.</p>
+      <div class="gh-dist">${SCORE_BANDS.slice().reverse().map(([b,sh])=>`<div class="gd-row${Math.floor(Math.min(r.base,98)/10)*10===b?" me":""}"><span class="gd-l">${b}점대</span><span class="gd-bar"><i style="width:${sh/Math.max(...SCORE_BANDS.map(x=>x[1]))*100}%"></i></span><span class="gd-v">${Math.round(sh*100)}%</span></div>`).join("")}</div>
       <p class="small">점수 분포는 이렇게 맞춰져 있어요. 내 점수가 속한 줄이 진하게 표시돼요.</p>
     </div>
     <div class="gh-subscores">
@@ -322,7 +327,7 @@ export function renderResult(r){
   pb.onclick=()=>{ pp.hidden=!pp.hidden; pb.setAttribute("aria-expanded",String(!pp.hidden)); };
 
   // 공유 카드(위·아래)와 항목 바로가기
-  const url=location.origin+location.pathname+"#"+encodeShare({a:r.fa.raw,b:r.fb.raw})+"&r="+r.relKey;
+  const url=location.origin+location.pathname+"#"+encodeShare({a:r.fa.raw,b:r.fb.raw})+"&r="+r.relKey+(r.bonus?"&c="+r.dating:"");
   const note="링크에는 두 사람의 입력 정보가 담겨요.";
   res.querySelector(".r-hero .wrap").insertAdjacentHTML("beforeend",shareCardHTML("shareTop",note));
   res.insertAdjacentHTML("beforeend",`<section class="share-end"><div class="wrap">${shareCardHTML("shareEnd",note)}</div></section>`);
@@ -331,7 +336,7 @@ export function renderResult(r){
     box.innerHTML=`<div class="sc-head"><span class="sc-brand">내팔<b>내본</b></span><span class="sc-tag">우리 궁합 카드</span></div>
       <div class="sc-body"><p class="sc-who">${RL.n} 궁합 · ${A} × ${B}</p>
       <h2>두 사람은<br>${r.grade}이에요</h2>
-      <div class="sc-score"><b>${r.total}</b><span>점</span><em>상위 ${r.top}%</em></div>
+      <div class="sc-score"><b>${r.total}</b><span>점</span><em>${r.bonus?`💕 ${r.db[1]} +${r.bonus}`:`상위 ${r.top}%`}</em></div>
       <div class="gh-type"><span class="gt-ic">${STEM_ICON[sP]}${STEM_ICON[sQ]}</span><div><b>${typeName}</b></div></div>
       <div class="sc-two">${res.querySelector(".gh-two")?.innerHTML||""}</div>
       <div class="sc-radar"><p class="sc-cap">두 사람 케미</p>${res.querySelector("#gh-chem svg")?.outerHTML||""}</div></div>
@@ -358,7 +363,8 @@ async function run(fromLink){
   $("#err").textContent=err; if(err) return;
   busy=true; $("#go").disabled=true;
   const relKey=document.querySelector("input[name=rel]:checked")?.value||"lover";
-  const r=compute(ra.f,rb.f,relKey);
+  const dating=relKey==="lover"&&$("#ghDating")?.checked?+(document.querySelector("input[name=since]:checked")?.value||1):0;
+  const r=compute(ra.f,rb.f,relKey,dating);
   if(!fromLink) track("gunghap",{page:"gunghap·"+relKey,...personInfo(ra.f,r.ca,r.aa,ra.f.consent,PLACES),score:r.total,partner:personInfo(rb.f,r.cb,r.ab,ra.f.consent,PLACES)});
   await showLoading(fromLink?3000:6000,GH_STEPS);
   renderResult(r);
@@ -376,6 +382,12 @@ if($("#personA")){
   const a=decodeShare(location.hash,"a"), b=decodeShare(location.hash,"b");
   const rq=new URLSearchParams(location.hash.slice(1)).get("r");
   if(rq&&REL[rq]){ const el=document.querySelector(`input[name=rel][value=${rq}]`); if(el) el.checked=true; }
+  const cq=+new URLSearchParams(location.hash.slice(1)).get("c");
+  if(cq>=1&&cq<=4&&$("#ghDating")){ $("#ghDating").checked=true; const el=document.querySelector(`input[name=since][value="${cq}"]`); if(el) el.checked=true; }
+  const syncCouple=()=>{ const lover=(document.querySelector("input[name=rel]:checked")?.value||"lover")==="lover";
+    if($("#ghCouple")) $("#ghCouple").hidden=!lover; if($("#ghSince")) $("#ghSince").hidden=!$("#ghDating")?.checked; };
+  document.querySelectorAll("input[name=rel]").forEach(x=>x.addEventListener("change",syncCouple));
+  $("#ghDating")?.addEventListener("change",syncCouple); syncCouple();
   if(a&&b){ fillPerson($("#personA"),a); fillPerson($("#personB"),b); run(true); }
   // 초대 링크(#i=…): 보낸 사람을 두 번째 칸에 채우고, 받은 사람은 첫 번째 칸에 자기 정보만 넣으면 됨
   const inv=decodeShare(location.hash,"i");
