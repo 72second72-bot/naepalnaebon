@@ -126,15 +126,15 @@ def scene_how(d0,th):
         els.append(El(txt(ln,BD(52),PK),CX,640+k*82,0.35+k*0.18,"up"))
     els.append(El(pill("3위부터 공개합니다!" if not th.get("reverse") else "점수 낮은 띠가 1위예요",EB(58)),CX,1060,1.25,"pop"))
     return els,[("whoosh",0.0),("ding",1.25)]
-def scene_rank(th,rank,b,val,tip):
+def scene_rank(th,rank,b,val,sv,tip):
     els=[El(txt(f"{rank}위",EB(170),PK),CX,320,0.05,"pop"),
          El(icon(b,380),CX,620,0.3,"pop",0.5),
          El(txt(f"{T.ANIMALS[b]}띠",EB(140)),CX,900,0.6,"up")]
     sfx=[("whoosh",0.0),("pop",0.3)]
     gap=96; x0=CX-2*gap
     for k in range(5):
-        els.append(El(star_img(40,val,k),x0+k*gap,1050,0.9+k*0.12,"pop",0.3))
-        if k+0.5<=val: sfx.append(("tick",0.9+k*0.12))
+        els.append(El(star_img(40,sv,k),x0+k*gap,1050,0.9+k*0.12,"pop",0.3))
+        if k+0.5<=sv: sfx.append(("tick",0.9+k*0.12))
     els.append(El(txt(f"{th['label']} {val:.1f}",EB(54),PK),CX,1140,1.55,"up"))
     lines,lh=para(tip,W-150-170-30)
     for k,l in enumerate(lines): els.append(El(l,CX,1250+k*lh,1.85+k*0.2,"up"))
@@ -207,16 +207,19 @@ def synth(path,sec,events):
 # ---------- 만들기 ----------
 def build(d0):
     th=theme_of(d0); days=span_days(d0,th["span"])
-    def val(b):
+    def val(b):   # 주제 점수 + 나머지 운을 조금 섞어 0.1 단위로(같은 점수끼리 순위가 엉뚱해 보이지 않게)
         fs=[T.fortune(x,b) for x in days]; ms=th["metric"].split("+")
-        return T.half(sum(sum(f[m] for m in ms)/len(ms) for f in fs)/len(fs))
+        main=sum(sum(f[m] for m in ms)/len(ms) for f in fs)/len(fs)
+        rest=sum((f["love"]+f["money"]+f["health"])/3 for f in fs)/len(fs)
+        return round(min(5,max(1,min(4.88,main+0.2*(rest-3)))+((T.seed(d0,b,"r")%5)-2)*0.03+0.06),1)
     vals={b:val(b) for b in range(12)}
     order=sorted(range(12),key=lambda b:((vals[b] if th.get("reverse") else -vals[b]),T.seed(d0,b)%97))
+    stars={b:T.half(vals[b]) for b in range(12)}
     top=order[:3]
     tips=[th["tips"][(T.seed(d0,th["key"])+k)%len(th["tips"])] for k in range(3)]
     plan=[(scene_cover(d0,th),3.4),(scene_how(d0,th),2.8),
-          (scene_rank(th,3,top[2],vals[top[2]],tips[2]),3.9),(scene_rank(th,2,top[1],vals[top[1]],tips[1]),3.9),
-          (scene_rank(th,1,top[0],vals[top[0]],tips[0]),4.6),(scene_all(order,vals),3.8),(scene_cta(),3.6)]
+          (scene_rank(th,3,top[2],vals[top[2]],stars[top[2]],tips[2]),3.9),(scene_rank(th,2,top[1],vals[top[1]],stars[top[1]],tips[1]),3.9),
+          (scene_rank(th,1,top[0],vals[top[0]],stars[top[0]],tips[0]),4.6),(scene_all(order,stars),3.8),(scene_cta(),3.6)]
     total=sum(d for _,d in plan); events=[]; starts=[]; acc=0
     for (els,sfx),dur in plan:
         starts.append(acc); events+=[(k,acc+t) for k,t in sfx]; acc+=dur
