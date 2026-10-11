@@ -688,3 +688,5 @@ table.ddi-big td a{display:block;color:inherit;text-decoration:none}
 .gh-bonus{margin:-14px 0 22px;font-size:15px;color:var(--sub);line-height:1.6}
 .gh-bonus b{color:var(--accent);font-weight:800}
 .gh-bonus small{font-size:13px}
+
+.gh-couple[hidden],.since-seg[hidden]{display:none!important}
