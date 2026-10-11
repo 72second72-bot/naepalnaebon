@@ -690,3 +690,10 @@ table.ddi-big td a{display:block;color:inherit;text-decoration:none}
 .gh-bonus small{font-size:13px}
 
 .gh-couple[hidden],.since-seg[hidden]{display:none!important}
+
+/* 띠별 운세 문단 강조 (tools/emph_pages.py) */
+.seo-sec p b,.today-card p b{font-weight:800;color:var(--ink)}
+.seo .hl{background:linear-gradient(transparent 60%,#FFD9E0 60%);padding:0 1px}
+.seo b.warn{color:var(--accent)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .seo .hl{background:linear-gradient(transparent 60%,#5A2A36 60%)}}
+:root[data-theme="dark"] .seo .hl{background:linear-gradient(transparent 60%,#5A2A36 60%)}

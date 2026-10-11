@@ -219,4 +219,5 @@ if __name__=="__main__":
             if 'name="robots"' not in t:
                 t=t.replace("<head>",'<head>\n<meta name="robots" content="noindex, follow">',1)
                 io.open(fp,"w",encoding="utf-8",newline="\n").write(t)
+    import emph_pages; emph_pages.run()   # 문단 강조(요점 굵게·할 일 형광펜)
     print("오늘의 운세", d.isoformat(), "".join(f"{ANIMALS[b]}{F[b]['total']} " for b in range(12)))

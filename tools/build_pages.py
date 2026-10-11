@@ -126,3 +126,4 @@ if __name__=="__main__":
     import build_terms; build_terms.build_terms(URLS)
     URLS.extend(u for u in build_more.URLS if u not in URLS)
     build_sitemap()
+    import emph_pages; emph_pages.run()   # 띠별 운세 문단 강조

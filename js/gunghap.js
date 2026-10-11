@@ -365,7 +365,9 @@ async function run(fromLink){
   const relKey=document.querySelector("input[name=rel]:checked")?.value||"lover";
   const dating=relKey==="lover"&&$("#ghDating")?.checked?+(document.querySelector("input[name=since]:checked")?.value||1):0;
   const r=compute(ra.f,rb.f,relKey,dating);
-  if(!fromLink) track("gunghap",{page:"gunghap·"+relKey,...personInfo(ra.f,r.ca,r.aa,ra.f.consent,PLACES),score:r.total,partner:personInfo(rb.f,r.cb,r.ab,ra.f.consent,PLACES)});
+  // 통계: score는 보너스 뺀 사주 궁합 점수, 사귀는 중이면 page 끝에 '·사귐(기간)+보너스'를 붙여 구분 (예: gunghap·lover·사귐1~3년+4)
+  const SINCE={1:"100일전",2:"1년안",3:"1~3년",4:"3년넘음"};
+  if(!fromLink) track("gunghap",{page:"gunghap·"+relKey+(r.bonus?`·사귐${SINCE[r.dating]}+${r.bonus}`:""),...personInfo(ra.f,r.ca,r.aa,ra.f.consent,PLACES),score:r.base,partner:personInfo(rb.f,r.cb,r.ab,ra.f.consent,PLACES)});
   await showLoading(fromLink?3000:6000,GH_STEPS);
   renderResult(r);
   busy=false; $("#go").disabled=false;
