@@ -1,0 +1,33 @@
+# 매일 12:00 공감 밈 릴스(새 사람 유입용: 단계 밈·오행별 반응·상상 vs 현실·대화 썰) (빠질 때 대비해 여러 번, 이미 올렸으면 건너뜀). 수동 실행 dry=true면 영상만 만들어 결과물로 받기
+name: 인스타 공감 밈 릴스
+on:
+  schedule:
+    - cron: "0 3 * * *"    # 12:00 KST
+    - cron: "0 4 * * *"    # 13:00 (빠질 때 대비, 이미 올렸으면 건너뜀)
+    - cron: "30 5 * * *"   # 14:30
+  workflow_dispatch:
+    inputs:
+      dry: { description: "true면 게시하지 않고 영상만 만들기", required: false, default: "false" }
+permissions:
+  contents: write
+jobs:
+  reel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - name: 오늘 운세 확인(없으면 만들기)
+        run: pip install pillow==10.4.0 && python tools/ensure_today.py
+      - name: ffmpeg 확인
+        run: which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+      - name: 밈 릴스 만들기·게시
+        env:
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          DRY: ${{ github.event.inputs.dry == 'true' && '1' || '0' }}
+        run: python tools/post_meme_reel.py
+      - name: 시험 영상 올려 두기
+        if: github.event.inputs.dry == 'true'
+        uses: actions/upload-artifact@v4
+        with: { name: meme, path: share/reels/ }
