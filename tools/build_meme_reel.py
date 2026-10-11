@@ -18,12 +18,13 @@ WHITE=(255,255,255); INK=(28,36,56); SUB=(90,100,120); ACC=(214,48,75); TINT=(25
 G1,G2=(229,72,77),(194,24,91)
 EL=[("목","나무","wood",(46,139,110)),("화","불","fire",(210,69,59)),("토","흙","earth",(192,138,30)),("금","쇠","metal",(124,134,152)),("수","물","water",(47,74,138))]
 M=json.load(io.open(os.path.join(ROOT,"tools","data","meme_reels.json"),encoding="utf-8"))
-START=date(2026,10,12); TYPES=["steps","ohaeng","vs","chat"]
+START=date(2026,10,11); CYCLE=["chat","ohaeng","chat","vs","chat","steps"]   # 생활 밀착 대화 썰을 이틀에 한 번
 CX=R.CX; X0,X1=120,960   # 인스타 버튼에 안 가리는 가로 범위
 
 def pick(d0):
-    n=(d0-START).days; ty=TYPES[n%4]; lst=M[ty]
-    return ty,lst[(n//4)%len(lst)]
+    n=(d0-START).days; L=len(CYCLE); ty=CYCLE[n%L]; lst=M[ty]
+    k=(n//L)*CYCLE.count(ty)+CYCLE[:n%L].count(ty)   # 이 형식이 몇 번째로 나오는지
+    return ty,lst[k%len(lst)]
 def emoji(name,size): return Image.open(os.path.join(ROOT,"tools","data","emoji",name+".png")).convert("RGBA").resize((size,size),Image.LANCZOS)
 def grad(w,h):
     line=Image.new("RGB",(w,1))
@@ -62,7 +63,7 @@ def sc_steps(it):
     els=[El(title_im(it["title"]),CX,330,0.0,"pop")]; sfx=[("pop",0.0)]
     for i,ln in enumerate(it["lines"]):
         y=480+i*184; row=box(X1-X0,168,WHITE if i<4 else TINT,30,ACC if i==4 else LINE,4 if i==4 else 3)
-        d=ImageDraw.Draw(row); lab=f"{i+1}단계"
+        d=ImageDraw.Draw(row); unit=it.get("unit","단계"); lab=f"{i+1}{unit}" if unit=="단계" else f"{unit} {i+1}"
         d.rounded_rectangle([24,48,170,120],radius=36,fill=ACC if i==4 else TINT); d.text((97,84),lab,font=EB(34),fill=WHITE if i==4 else ACC,anchor="mm")
         tb=textblock(ln,EB(40),470,INK,1.3,align="l"); row.alpha_composite(tb,(196,(168-tb.height)//2+4))
         es=78+i*12; e=emoji(f"lv{i+1}",es); row.alpha_composite(e,(X1-X0-40-es,(168-es)//2))
@@ -152,7 +153,7 @@ def build(d0):
     p.stdin.close(); p.wait(); os.remove(wav)
     if p.returncode: raise SystemExit("ffmpeg 실패")
     for k,im in enumerate(thumbs): im.save(out[:-4]+f"_t{k}.jpg",quality=85)
-    ask={"steps":"💬 나는 몇 단계? 댓글로 알려 주세요","ohaeng":"💬 내 오행은? 댓글로 알려 주세요 (모르면 프로필 링크에서 1초 확인)","vs":"💬 공감되면 친구 태그!","chat":"💬 이런 친구 태그하기"}[ty]
+    ask={"steps":"💬 나는 몇 단계? 댓글로 알려 주세요" if not it.get("unit") else "💬 몇 개나 해당돼요? 댓글로 알려 주세요","ohaeng":"💬 내 오행은? 댓글로 알려 주세요 (모르면 프로필 링크에서 1초 확인)","vs":"💬 공감되면 친구 태그!","chat":"💬 이런 친구 태그하기"}[ty]
     caption=f"""{caption_head(d0)}
 
 {ask}
@@ -164,7 +165,7 @@ def build(d0):
     print(out,ty,f"{total:.1f}초")
     return out,caption
 def caption_head(d0):
-    ty,it=pick(d0); ic={"steps":"🧠","ohaeng":"🌳🔥⛰️💎💧","vs":"😂","chat":"💬"}[ty]
+    ty,it=pick(d0); ic={"steps":"👀" if it.get("unit") else "🧠","ohaeng":"🌳🔥⛰️💎💧","vs":"😂","chat":"💬"}[ty]
     return f"{it['title']} {ic}"
 
 if __name__=="__main__":
