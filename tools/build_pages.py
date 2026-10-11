@@ -57,7 +57,7 @@ def page(path,title,desc,body,og="og.png",depth=1):
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">
 <link rel="canonical" href="{SITE}/{path}">
-<link rel="icon" href="{up}favicon.svg" type="image/svg+xml">
+<link rel="icon" href="{up}favicon.svg?v=2" type="image/svg+xml"><link rel="apple-touch-icon" href="{up}apple-touch-icon.png">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="내팔내본">
 <meta property="og:title" content="{esc(title)}">
