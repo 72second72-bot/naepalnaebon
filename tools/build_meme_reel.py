@@ -164,7 +164,7 @@ def build(d0):
     print(out,ty,f"{total:.1f}초")
     return out,caption
 def caption_head(d0):
-    ty,it=pick(d0); ic={"steps":"🧠","ohaeng":"🌳🔥⛰️💎💧","vs":"😑","chat":"💬"}[ty]
+    ty,it=pick(d0); ic={"steps":"🧠","ohaeng":"🌳🔥⛰️💎💧","vs":"😂","chat":"💬"}[ty]
     return f"{it['title']} {ic}"
 
 if __name__=="__main__":
