@@ -6,3 +6,6 @@ node_modules/
 __pycache__/
 *.pyc
 share/reels/
+
+promo/reel/*.mp4
+promo/reel/meme/
