@@ -1,0 +1,142 @@
+<title>내팔내본 검색어 경쟁 지도</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;600;800&family=Noto+Serif+KR:wght@700&display=swap">
+<style>
+/* 레이아웃: 한 줄 결론 → 지금 상태 → 검색어별 경쟁 표 → 경쟁자 → 할 일 순서. 사이트와 같은 빨강·남색·연분홍 */
+:root{
+  --bg:#FFFFFF; --soft:#FDEFF1; --line:#EEDFE2; --ink:#1C2438; --mute:#5E6577;
+  --accent:#D6304B; --grad1:#E5484D; --grad2:#C2185B;
+  --good:#1F8A5B; --mid:#B7791F; --hard:#C0392B;
+  --f-body:'KoPubWorldDotum','KoPub돋움체','KoPubDotum','Gothic A1','Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  --f-han:'Noto Serif KR',serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#141824; --soft:#241B24; --line:#33303C; --ink:#ECEEF4; --mute:#A3A9B8;
+  --accent:#FF6B81; --good:#4CC38A; --mid:#E8B04A; --hard:#FF7A6B; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#141824; --soft:#241B24; --line:#33303C; --ink:#ECEEF4; --mute:#A3A9B8;
+  --accent:#FF6B81; --good:#4CC38A; --mid:#E8B04A; --hard:#FF7A6B; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.7;padding-inline:16px;padding-block:28px 60px}
+.wrap{max-width:880px;margin:0 auto;display:flex;flex-direction:column;gap:40px}
+header .logo{font-weight:800;font-size:15px;letter-spacing:.02em}
+header .logo b{color:var(--accent)}
+h1{font-size:clamp(26px,5vw,36px);line-height:1.3;margin:6px 0 10px;text-wrap:balance}
+.date{color:var(--mute);font-size:14px}
+h2{font-size:22px;margin:0 0 14px;text-wrap:balance}
+p{margin:0}
+.verdict{background:var(--soft);border-radius:18px;padding:22px 24px;display:flex;flex-direction:column;gap:10px}
+.verdict strong{color:var(--accent)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat{border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.stat .n{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums}
+.stat .l{font-size:13px;color:var(--mute)}
+.note{font-size:14px;color:var(--mute)}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
+table{border-collapse:collapse;width:100%;min-width:720px;font-size:14.5px}
+th,td{padding:12px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{background:var(--soft);font-size:13px;letter-spacing:.03em}
+tr:last-child td{border-bottom:0}
+td.kw{font-weight:700;white-space:nowrap}
+td.kw small{display:block;font-weight:400;color:var(--mute)}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.pill{display:inline-block;font-size:12.5px;font-weight:700;padding:2px 10px;border-radius:99px;white-space:nowrap;border:1.5px solid currentColor}
+.p-hard{color:var(--hard)} .p-mid{color:var(--mid)} .p-good{color:var(--good)}
+.chance{font-weight:700}
+.rivals{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.rival{border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.rival h3{margin:0;font-size:16px}
+.rival .tag{font-size:12.5px;color:var(--mute)}
+ol.todo{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:14px;counter-reset:t}
+ol.todo li{counter-increment:t;display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:start}
+ol.todo li::before{content:counter(t);width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--grad1),var(--grad2));color:#fff;font-weight:800;display:grid;place-items:center}
+ol.todo h3{margin:4px 0 4px;font-size:16.5px}
+ol.todo .when{font-size:12.5px;color:var(--accent);font-weight:700;margin-left:6px}
+ol.todo p{color:var(--ink)}
+code{background:var(--soft);padding:1px 6px;border-radius:6px;font-size:13.5px}
+.ex{font-size:14px;color:var(--mute);margin-top:4px}
+.han{font-family:var(--f-han)}
+.src{font-size:13px;color:var(--mute);display:flex;flex-direction:column;gap:4px}
+.src a{color:var(--mute);word-break:break-all}
+a{color:var(--accent)}
+</style>
+
+<div class="wrap">
+<header>
+  <div class="logo">내팔<b>내본</b></div>
+  <h1>검색어별 경쟁 현황과 노릴 자리</h1>
+  <p class="date">2026년 10월 12일 조사 · 운영자 황민수 님께</p>
+</header>
+
+<section class="verdict">
+  <p><strong>한 줄 결론.</strong> "무료 사주"처럼 큰 검색어는 네이버·앱·언론이 꽉 잡고 있어 당장 이기기 어렵습니다. 대신 <strong>"96년생 2027년 운세", "임술일주 여자 연애", "쥐띠 소띠 궁합", "재다신약 뜻"</strong>처럼 구체적인 검색어는 제대로 된 답이 거의 없습니다. 우리 사이트에는 이런 페이지가 이미 280개 넘게 있습니다.</p>
+  <p>그래서 전략은 <strong>작은 검색어 여러 개에서 1등 하기</strong>입니다. 특히 10월~1월은 신년운세를 가장 많이 찾는 때라, 이번 달 안에 네이버 등록을 마치는 것이 가장 급합니다.</p>
+</section>
+
+<section>
+  <h2>지금 우리 사이트 상태</h2>
+  <div class="stats">
+    <div class="stat"><div class="n">292</div><div class="l">사이트맵에 올린 페이지</div></div>
+    <div class="stat"><div class="n">79</div><div class="l">띠 궁합 페이지</div></div>
+    <div class="stat"><div class="n">74</div><div class="l">2027 띠별·년생별 운세</div></div>
+    <div class="stat"><div class="n">68</div><div class="l">사주 용어 사전</div></div>
+    <div class="stat"><div class="n">61</div><div class="l">60일주 풀이</div></div>
+  </div>
+  <p class="note" style="margin-top:12px">페이지마다 제목·설명·구조화 데이터(검색엔진용 정보표)는 들어가 있습니다. 다만 "내팔내본"으로 검색해도 아직 나오지 않습니다. 사이트가 생긴 지 며칠 안 돼서 검색엔진이 아직 페이지를 다 읽지 못한 상태입니다.</p>
+</section>
+
+<section>
+  <h2>검색어별 경쟁 현황</h2>
+  <div class="tbl">
+  <table>
+    <thead><tr><th>검색어 묶음</th><th>우리 페이지</th><th>지금 위에 나오는 곳</th><th>경쟁</th><th>우리 기회</th></tr></thead>
+    <tbody>
+      <tr><td class="kw">무료 사주<small>사주 풀이, 사주 보기</small></td><td class="num">첫 화면 1</td><td>네이버 자체 운세, 위키트리 "무료 사주 사이트 10곳" 기사, 브런치 추천 글, 점신 같은 앱</td><td><span class="pill p-hard">매우 셈</span></td><td>직접 1등은 어렵습니다. <span class="chance">추천 목록 글에 이름을 올리는 쪽</span>이 현실적입니다.</td></tr>
+      <tr><td class="kw">무료 궁합<small>생년월일 궁합, 궁합 점수</small></td><td class="num">궁합 1</td><td>위키사주, 계산기 사이트(k-calc, iWeaver), 궁합 앱</td><td><span class="pill p-hard">셈</span></td><td>"점수 + 상위 % + 케미 그래프"는 다른 곳에 없습니다. 이 점을 소개 글에서 강조합니다.</td></tr>
+      <tr><td class="kw">2027 띠별 운세<small>정미년 운세, 양띠 운세</small></td><td class="num">13</td><td>브런치 한 작가(@qksdu)가 띠별 12편을 거의 혼자 차지</td><td><span class="pill p-mid">보통</span></td><td><span class="chance">큼.</span> 경쟁자가 사실상 한 명이고, 지금이 가장 많이 찾는 시기입니다.</td></tr>
+      <tr><td class="kw">년생별 운세<small>96년생 2027년 운세</small></td><td class="num">61</td><td>전용 페이지가 거의 없음. 띠 전체 글이나 언론의 한 줄 풀이만 나옴</td><td><span class="pill p-good">약함</span></td><td><span class="chance">아주 큼.</span> 단, 사람들은 "1996년생"보다 <strong>"96년생"</strong>으로 찾습니다.</td></tr>
+      <tr><td class="kw">일주 풀이<small>갑자일주, 임술일주 여자</small></td><td class="num">61</td><td>카페 글, 짧은 블로그 글. 남녀 연애·직업까지 체계적으로 정리한 곳이 드묾</td><td><span class="pill p-good">약함</span></td><td><span class="chance">아주 큼.</span> 우리 페이지는 남녀 연애·직업·계절까지 다룹니다.</td></tr>
+      <tr><td class="kw">띠 궁합<small>쥐띠 소띠 궁합</small></td><td class="num">79</td><td>언론 기사(띠별 궁합 총정리), inblog 블로그 총정리, 카페 글. 두 띠 1:1 페이지는 드묾</td><td><span class="pill p-mid">보통</span></td><td><span class="chance">큼.</span> 78쌍마다 점수가 있는 1:1 페이지가 강점입니다.</td></tr>
+      <tr><td class="kw">사주 용어<small>재다신약 뜻, 도화살 뜻</small></td><td class="num">68</td><td>재다신약: 카페 강의록·포스타입 정도 / 도화살: inblog "사주타이트"가 연예인 사주 글 수십 편으로 꽉 잡음</td><td><span class="pill p-mid">용어마다 다름</span></td><td>전문 용어(재다신약, 관살혼잡, 식신제살)는 <span class="chance">기회 큼</span>, 도화살·역마살 같은 인기 용어는 셈.</td></tr>
+      <tr><td class="kw">오늘의 띠별 운세</td><td class="num">매일 1</td><td>경기일보·위키트리·재경일보 같은 언론사가 매일 올림</td><td><span class="pill p-hard">셈</span></td><td>검색으로는 어렵습니다. <span class="chance">인스타·즐겨찾기로 매일 오게 하는 용도</span>로 씁니다.</td></tr>
+      <tr><td class="kw">만세력</td><td class="num">—</td><td>원광만세력·낭만만세력 등 전문 앱</td><td><span class="pill p-hard">셈</span></td><td>우선순위 낮음.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="note" style="margin-top:10px">조사 방법: 검색어 12개를 직접 검색해 위에 나오는 사이트를 확인했습니다. 제가 쓰는 검색 도구는 구글 방식이라 <strong>네이버 순위와 검색량은 직접 볼 수 없습니다.</strong> 검색량은 아래 6번 방법으로 확인할 수 있습니다.</p>
+</section>
+
+<section>
+  <h2>눈여겨볼 경쟁자</h2>
+  <div class="rivals">
+    <div class="rival"><h3>브런치 작가들 (@qksdu, @mov)</h3><span class="tag">신년운세 · 무료 사이트 추천</span><p>2027 띠별 운세 12편과 "무료 사주 사이트 추천" 글로 여러 검색어 위에 나옵니다. 브런치는 다음(카카오) 검색에서 특히 강합니다.</p></div>
+    <div class="rival"><h3>inblog "사주타이트"</h3><span class="tag">도화살 · 띠 궁합 · 연예인 사주</span><p>짧은 글을 아주 많이 올리는 방식입니다. 연예인 이름과 사주를 엮은 글이 많은데, 우리는 초상권·명예 문제 때문에 따라 하지 않습니다.</p></div>
+    <div class="rival"><h3>언론사 운세 코너</h3><span class="tag">오늘의 운세 · 띠 궁합 기사</span><p>경기일보·위키트리 등은 사이트 신뢰도가 높아서 같은 내용이라도 위에 나옵니다. 정면으로 겨루지 않는 편이 낫습니다.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>할 일 (중요한 순서)</h2>
+  <ol class="todo">
+    <li><div><h3>네이버 서치어드바이저 등록 마무리 <span class="when">이번 주</span></h3><p>한국 검색의 대부분은 네이버입니다. 인증 태그는 이미 넣어 두었으니, 사이트맵 제출과 주요 페이지 "수집 요청"만 남았습니다. 수집 요청은 하루 한도가 있어서 2027 띠별 13쪽부터 넣는 것을 권합니다.</p></div></li>
+    <li><div><h3>년생별 페이지 제목에 "96년생" 넣기 <span class="when">바로 가능</span></h3><p>지금 제목은 <code>1996년생 2027년 운세 - 병자생 쥐띠…</code> 형식입니다. 사람들은 두 자리로 검색하므로 <code>96년생(1996년생) 2027년 운세</code>처럼 바꾸면 좋습니다. 생성기(tools/build_year.py)만 고치면 61쪽이 한 번에 바뀝니다.</p></div></li>
+    <li><div><h3>일주 페이지 제목에 "여자·남자" 넣기 <span class="when">바로 가능</span></h3><p>"임술일주 여자", "갑자일주 남자" 검색이 많습니다. 본문에는 이미 남녀 연애가 있으니 제목만 <code>임술일주 성격·여자·남자 연애·직업 풀이</code>처럼 바꾸면 됩니다.</p></div></li>
+    <li><div><h3>네이버 블로그 하나 열기 <span class="when">11월 중</span></h3><p>네이버는 자기 블로그 글을 우대합니다. 사이트 글을 짧게 요약하고 원문 링크를 다는 글을 주 2~3편 올리면, 블로그 글이 먼저 검색되고 사이트로 사람이 넘어옵니다. 신년운세 띠별 12편이 첫 시리즈로 알맞습니다.</p></div></li>
+    <li><div><h3>"무료 사주 사이트 추천" 글에 소개 요청 <span class="when">여유 있을 때</span></h3><p>위키트리 기사나 브런치 추천 글처럼 목록을 만드는 곳에 "회원가입 없음, 개인정보 저장 없음, 끝까지 무료"라는 특징으로 소개를 부탁하는 방법입니다.</p></div></li>
+    <li><div><h3>네이버 검색량 직접 확인하기 <span class="when">10분</span></h3><p>네이버 데이터랩(datalab.naver.com) → <strong>검색어트렌드</strong>에서 "96년생 운세", "쥐띠 소띠 궁합"처럼 넣어 비교해 보세요. 정확한 월 검색 수는 네이버 검색광고(searchad.naver.com) → 도구 → <strong>키워드 도구</strong>에서 무료로 볼 수 있습니다(광고 계정만 만들면 되고 돈은 들지 않습니다). 결과를 알려 주시면 우선순위를 다시 잡겠습니다.</p></div></li>
+  </ol>
+</section>
+
+<section class="src">
+  <strong>참고한 검색 결과</strong>
+  <a href="https://www.wikitree.co.kr/articles/229548">위키트리 · 회원가입 필요 없는 무료 사주 사이트 10곳</a>
+  <a href="https://brunch.co.kr/@qksdu/18">브런치 @qksdu · 2027년 띠별운세</a>
+  <a href="https://brunch.co.kr/@mov/19">브런치 @mov · 무료사주풀이 사이트</a>
+  <a href="https://www.wikitree.co.kr/articles/1036856">위키트리 · 무료로 궁합 볼 수 있다고?</a>
+  <a href="https://k-calc.com/play/zodiac-match">k-calc · 띠 궁합 계산기</a>
+  <a href="https://inblog.ai/sajutight/category/도화살">inblog 사주타이트 · 도화살 글 모음</a>
+  <a href="https://inblog.ai/sajutight/띠별-궁합-완벽-정리-겉궁합과-속궁합-잘-맞는-띠-조합-총정리-59752">inblog 사주타이트 · 띠별 궁합 총정리</a>
+  <a href="https://m.cafe.daum.net/2040/MgSK/3351">다음 카페 · 재다신약 강의록</a>
+  <a href="https://news.jkn.co.kr/post/960926">재경일보 · 띠별 운세</a>
+  <a href="https://www.kyeonggi.com/article/20260708580100">경기일보 · 띠별 운세</a>
+</section>
+</div>
