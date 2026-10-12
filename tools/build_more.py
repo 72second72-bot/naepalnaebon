@@ -49,7 +49,7 @@ def build_ilju():
 {cta("ilju-"+ilju_slug(i))}
 <section class="seo-sec"><h2>같은 {STEM_KR[s]}{STEM_EL[s]} 일주</h2><p class="seo-links">{" ".join(f'<a href="{ilju_slug(j)}.html">{STEM_KR[j%10]}{BR_KR[j%12]}일주</a>' for j in same)}</p></section>'''
         first=t["n"].split("요.")[0]+"요."
-        title=f"{kr}일주({gz}) 성격·연애·직업 풀이 | 내팔내본"
+        title=f"{kr}일주({gz}) 성격·여자·남자 연애·직업 풀이 | 내팔내본"
         desc=f"{kr}일주 특징: {first} 남자·여자 {kr}일주의 연애와 어울리는 직업, 계절별 차이까지."
         write(f"ilju/{ilju_slug(i)}.html",page(f"ilju/{ilju_slug(i)}.html",title,desc,body))
         URLS.append((f"ilju/{ilju_slug(i)}.html",0.7))

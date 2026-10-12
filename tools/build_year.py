@@ -150,6 +150,7 @@ def build_born(Y,URLS,d):
         bad=[mname(m) for m,br in MONTHS if B.chung(br,bb)]
         le=B.GEN[BR_EL[bb]]; col,num,dirn=B.LUCK[le]
         gz=f"{STEM_KR[bs]}{BR_KR[bb]}"; gzh=f"{STEMS[bs]}{BR[bb]}"
+        yy=f"{by%100:02d}"   # 사람들은 '96년생'처럼 두 자리로 검색함
         sj_html=(f'<p><b class="acc">{sj}</b>에 해당해요. 삼재는 12년마다 3년씩 돌아오는 조심할 시기로, '
                  +{"들삼재":"들어오는 첫해라 새로 벌이는 일은 한 번 더 살피는 게 좋아요.","눌삼재":"한가운데 해라 무리한 확장보다 지키는 쪽이 안전해요.","날삼재":"마지막 해라 큰 고비는 지나가고 마무리를 잘하면 돼요."}[sj]
                  +' 다만 삼재는 띠 하나로만 보는 참고 사항이라, 실제 운은 사주 전체로 봐야 정확해요.</p>') if sj else f'<p>{Y}년에는 삼재에 해당하지 않아요.</p>'
@@ -157,7 +158,7 @@ def build_born(Y,URLS,d):
         near=[y for y in (by-1,by+1) if y in yrs]
         body=f'''<nav class="crumb"><a href="../">홈</a> › <a href="./">{Y} 띠별 운세</a> › <a href="{slug}.html">{a}띠</a> › {by}년생</nav>
 <p class="seo-kicker">{Y}년 {I["kr"]}({I["hj"]}) · {I["nick"]}</p>
-<h1>{ICON[bb]} {by}년생 {Y}년 운세</h1>
+<h1>{ICON[bb]} {yy}년생 {Y}년 운세 <span class="small">({by}년생)</span></h1>
 <p class="seo-lead"><b>{gz}({gzh})생 {a}띠</b> · {Y}년 만 {age}세(생일 이후)<br><b>{esc(T["one"])}</b></p>
 <p class="seo-badge">{tg}({TG_HJ[tg]}) · {T["key"]}</p>
 <section class="seo-sec"><h2>총운</h2><p>{Y}년 하늘의 기운 {STEMS[ys]}({STEM_KR[ys]}){J(STEM_KR[ys],"은","는")} {by}년생의 타고난 천간 {STEMS[bs]}({STEM_KR[bs]})에게 <b>{tg}</b>{J(tg,"이","가")} 돼요. {esc(T["total"])}</p><p>{esc(stage)}</p></section>
@@ -176,8 +177,8 @@ def build_born(Y,URLS,d):
 <section class="seo-sec"><h2>1~2월 초에 태어났다면</h2><p>사주에서 해가 바뀌는 기준은 1월 1일이 아니라 입춘(2월 4일경)이에요. {by}년 1월 1일부터 입춘 전에 태어났다면 사주로는 {by-1}년생({ANIMALS[(by-5)%12]}띠)으로 봐요.{f' <a href="{by-1}.html">{by-1}년생 운세 보기 →</a>' if by-1 in yrs else ""}</p></section>
 {B.cta(f"{Y}-born-{by}")}
 <section class="seo-sec"><h2>다른 년생 운세</h2><p class="seo-links">{" ".join(f'<a href="{y}.html">{y}년생</a>' for y in near+same)}</p></section>'''
-        title=f"{by}년생 {Y}년 운세 - {gz}생 {a}띠 총운·연애·재물 | 내팔내본"
-        desc=f"{by}년생({gz}생 {a}띠) {Y}년 신년운세. {T['one']}. 총운, 연애, 재물, 삼재, 좋은 달까지 무료로 확인하세요."
+        title=f"{yy}년생({by}년생) {Y}년 운세 - {gz}생 {a}띠 총운·연애·재물 | 내팔내본"
+        desc=f"{yy}년생({by}년생, {gz}생 {a}띠) {Y}년 신년운세. {T['one']}. 총운, 연애, 재물, 삼재, 좋은 달까지 무료로 확인하세요."
         B.write(f"{Y}/{by}.html",B.page(f"{Y}/{by}.html",title,desc,body,og=og))
         URLS.append((f"{Y}/{by}.html",0.7))
     print(f"{Y} 년생별 운세 {len(yrs)}쪽")
