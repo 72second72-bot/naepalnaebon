@@ -44,7 +44,7 @@ def jsonld(path,title,desc):
             items.append({"@type":"ListItem","position":3,"name":title.split(" | ")[0].split(" - ")[0],"item":f"{SITE}/{path}"})
     data=[{"@context":"https://schema.org","@type":"Article","headline":title.split(" | ")[0][:110],"description":desc,"inLanguage":"ko",
            "mainEntityOfPage":f"{SITE}/{path}","dateModified":date.today().isoformat(),
-           "author":{"@type":"Organization","name":"내팔내본","url":SITE+"/"},"publisher":{"@type":"Organization","name":"내팔내본","logo":{"@type":"ImageObject","url":SITE+"/og.png"}}},
+           "author":{"@type":"Organization","name":"내팔내본","url":SITE+"/"},"publisher":{"@type":"Organization","name":"내팔내본","logo":{"@type":"ImageObject","url":SITE+"/icon-512.png"}}},
           {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":items}]
     return '<script type="application/ld+json">'+json.dumps(data,ensure_ascii=False)+'</script>'
 def page(path,title,desc,body,og="og.png",depth=1):
@@ -57,7 +57,7 @@ def page(path,title,desc,body,og="og.png",depth=1):
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">
 <link rel="canonical" href="{SITE}/{path}">
-<link rel="icon" href="{up}favicon.svg?v=2" type="image/svg+xml"><link rel="apple-touch-icon" href="{up}apple-touch-icon.png">
+<link rel="icon" href="{up}favicon.ico?v=3" sizes="48x48"><link rel="icon" href="{up}favicon.svg?v=3" type="image/svg+xml"><link rel="icon" href="{up}icon-192.png?v=3" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="{up}apple-touch-icon.png?v=3">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="내팔내본">
 <meta property="og:title" content="{esc(title)}">
