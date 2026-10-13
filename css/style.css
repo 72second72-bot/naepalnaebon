@@ -702,7 +702,7 @@ table.ddi-big td a{display:block;color:inherit;text-decoration:none}
 .luckshop{margin-top:16px;padding-top:14px;border-top:1px dashed var(--line)}
 .luckshop.one{border-top:0;padding-top:0;margin-top:14px}
 .luckshop.seo{margin:18px 0;padding:16px 18px;border:0;border-radius:16px;background:var(--surface)}
-.today-luck .luckshop.one{max-width:440px;margin:18px auto 0}
+.today-luck .luckshop.one{max-width:560px;margin:-8px 0 22px}
 .ls-h{font-weight:800;font-size:15px;margin-bottom:10px}
 .ls-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
 .ls-btn{--e:var(--metal);display:flex;align-items:center;gap:12px;padding:12px 12px 12px 12px;border-radius:18px;text-decoration:none;color:var(--ink);
