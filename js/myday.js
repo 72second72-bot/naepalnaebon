@@ -2,7 +2,7 @@
 // 점수 = 기본 3 + 오늘 글자의 오행이 나에게 필요한 기운인지 + 오늘 일지와 내 일지(배우자 자리)의 관계
 import {computeChart, tenGod, STEMS, BRANCHES, STEM_KR, BR_KR, STEM_EL, BR_EL, CHUNG, isHap, isWonjin, isHyung, banhap, GOD_GROUP} from "./engine.js";
 import {EL_LUCK} from "./texts.js";
-import {luckBtn,LUCK_SHOP} from "./coupang.js";
+import {luckTip} from "./coupang.js";
 
 // 오늘 천간이 나(일간)에게 어떤 십신인지에 따른 하루 (두 가지 중 날짜로 고름)
 const GOD_DAY={
@@ -59,7 +59,7 @@ export function myDayHTML(ch,an,gender,nm){
       <p>${r.text}</p>
       <dl class="md-sub"><div><dt>연애</dt><dd>${stars(r.love)}</dd></div><div><dt>금전</dt><dd>${stars(r.money)}</dd></div><div><dt>건강</dt><dd>${stars(r.health)}</dd></div><div><dt>행운</dt><dd>${r.color} · ${r.num}</dd></div></dl>
     </div>
-    ${luckBtn(r.luckEl,`${(LUCK_SHOP[r.luckEl]||{}).name} 기운 채우기`,`오늘 나에게 필요한 기운`)}
+    ${luckTip(r.luckEl,`오늘 나에게 필요한 기운`,r.total*7+r.love*3+r.money)}
     <p class="small">📌 이 결과 화면을 <b>즐겨찾기</b>하거나 <b>홈 화면에 추가</b>해 두면, 열 때마다 그날의 내 운세로 바뀌어요.</p>
   </div></section>`;
 }
