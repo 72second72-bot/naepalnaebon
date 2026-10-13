@@ -9,6 +9,7 @@
   today/insta.jpg             인스타 게시물용 1080×1350
   today/insta-story.jpg       인스타 스토리용 1080×1920
   sitemap.xml                 today 주소 추가·날짜 갱신
+  rss.xml                     최근 30일 오늘의 운세 + 대표 페이지 (tools/build_rss.py)
 문장 원본: tools/data/today_texts.json
 점수 규칙: 띠(년지)와 오늘 일진 지지의 관계(육합·삼합·충·원진·형) + 오늘 천간 오행과 띠 오행의 관계
 """
@@ -220,4 +221,5 @@ if __name__=="__main__":
                 t=t.replace("<head>",'<head>\n<meta name="robots" content="noindex, follow">',1)
                 io.open(fp,"w",encoding="utf-8",newline="\n").write(t)
     import emph_pages; emph_pages.run()   # 문단 강조(요점 굵게·할 일 형광펜)
+    import build_rss; build_rss.run(d)    # rss.xml 갱신(네이버·구글에 새 글 알림)
     print("오늘의 운세", d.isoformat(), "".join(f"{ANIMALS[b]}{F[b]['total']} " for b in range(12)))
