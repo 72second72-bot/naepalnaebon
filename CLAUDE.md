@@ -94,7 +94,7 @@ tools/reply_comments.py + .github/workflows/reply.yml  2시간마다 우리 게�
 매일 운세 게시물은 넘겨 보기 5장(띠별 + 년생별 4장, today/insta_2~5.jpg)
 tools/build_reel.py + post_reel.py + .github/workflows/reel.yml  매일 18:30 릴스: 요일별 주제 순위(월 재회 연락·화 짝사랑·수 금전운·목 고백·금 주말 데이트·토 오늘 운·일 다음 주, tools/data/reel_texts.json) 1080×1920 약 26초 움직이는 영상(2026-10-11 개편): PIL로 프레임마다 그려 ffmpeg로 바로 인코딩. 장면 표지→어떻게 골랐나→3·2·1위(별이 하나씩, 1위 색종이)→4~12위 전체 순위→사주 안내. 효과음(띵·팝·휙·짜잔)+리듬 배경음 직접 합성). 영상은 저장소에 안 올리고 ig.publish_reel_file로 파일 직접 업로드(재개 가능 업로드). 수동 실행 dry=true면 영상·장면 사진을 결과물로
 tools/build_meme_reel.py + post_meme_reel.py + .github/workflows/meme.yml  매일 12:00 공감 밈 릴스(새 사람 유입용, hori.chat 참고): steps 단계 밈 → ohaeng 오행별 반응 → vs 상상 vs 현실 → chat 대화 썰을 날마다 번갈아(2026-10-12 시작). 글 tools/data/meme_reels.json, 이모지 PNG tools/data/emoji(리눅스엔 컬러 이모지 글꼴이 없어 로컬에서 만들어 커밋). 위에 내팔내본 로고 고정, 끝은 '내 팔자 내가 본다' 브랜드 장면. 남의 사진·연예인 짤은 저작권 때문에 쓰지 않음
-tools/ig.py          인스타 게시 공통 함수(사진·캐러셀·스토리, 배포 대기)
+tools/ig.py          인스타 게시 공통 함수(사진·캐러셀·스토리, 배포 대기). 릴스 표지: build.cover_ms(첫 장면이 다 나타난 시각)를 thumb_offset으로 넘김(2026-10-13, 전에는 첫 프레임=빈 배경이 표지)
 js/emph.js           긴 풀이 문단 강조 (사주·궁합 결과): 첫 문장 굵게(요점)·첫 '~세요' 문장 연분홍 형광펜(할 일)·조심/주의 빨강·'N월' 굵게. markTerms보다 먼저 호출. 정적 페이지(신년운세·today·ilju·gunghap-ddi·terms)는 tools/emph_pages.py가 같은 규칙으로 처리
 js/myday.js          오늘의 내 운세 (결과 화면 '오늘' 탭): 오늘 일진 천간의 십신 + 일지 관계(합·충 등) + 필요한 오행으로 점수. 결과 링크를 즐겨찾기하면 매일 바뀜
 결과 화면 추가 장치 (js/main.js): AI에게 더 물어보기(계산된 사주 복사), 궁합 초대 링크(gunghap.html#i=코드, 보낸 사람이 두 번째 칸), 공유 카드 '스토리 이미지'(9:16, share.js saveStory)

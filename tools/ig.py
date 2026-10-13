@@ -53,10 +53,13 @@ def recent_captions(limit=12):
     try: return [m.get("caption","") for m in _get(f"{UID}/media",{"fields":"caption,timestamp","limit":limit}).get("data",[])]
     except Exception as e: print("최근 게시물 확인 실패:",e); return []
 
-def publish_reel_file(path,caption):
-    """동영상 파일을 인스타 서버로 직접 올려 릴스로 게시(재개 가능 업로드 방식, 영상 호스팅 불필요)"""
+def publish_reel_file(path,caption,cover_ms=None):
+    """동영상 파일을 인스타 서버로 직접 올려 릴스로 게시(재개 가능 업로드 방식, 영상 호스팅 불필요)
+    cover_ms: 표지로 쓸 장면의 시각(밀리초). 없으면 첫 프레임(빈 배경)이 표지가 됨"""
     import os
-    c=_call(f"{UID}/media",{"media_type":"REELS","upload_type":"resumable","caption":caption,"share_to_feed":"false"})
+    p={"media_type":"REELS","upload_type":"resumable","caption":caption,"share_to_feed":"false"}
+    if cover_ms: p["thumb_offset"]=str(int(cover_ms))
+    c=_call(f"{UID}/media",p)
     cid=c["id"]; size=os.path.getsize(path)
     req=urllib.request.Request(f"https://rupload.facebook.com/ig-api-upload/v26.0/{cid}",data=open(path,"rb").read(),method="POST",
         headers={"Authorization":f"OAuth {TOK}","offset":"0","file_size":str(size)})
