@@ -12,7 +12,7 @@ print("오늘 운세가 없어 지금 만듦", d)
 run=lambda *a: subprocess.run(list(a),cwd=ROOT,check=True)
 run(sys.executable,"tools/build_today.py")
 run("git","config","user.name","황민수"); run("git","config","user.email","72second72@gmail.com")
-run("git","add","today","sitemap.xml")
+run("git","add","today","sitemap.xml","rss.xml")
 if subprocess.run(["git","diff","--cached","--quiet"],cwd=ROOT).returncode:
     run("git","commit","-m",f"오늘의 운세 {d.isoformat()} (보충)")
     run("git","pull","--rebase"); run("git","push")
