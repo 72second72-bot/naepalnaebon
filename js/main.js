@@ -6,6 +6,7 @@ import {initTheme} from "./theme.js";
 import {shareCardHTML, wireShareCard, scrollToResult} from "./share.js";
 import {buildNav} from "./resultnav.js";
 import {markTerms, glossarySection, initTermTips} from "./glossary.js";
+import {emphasize} from "./emph.js";
 import {showLoading} from "./loading.js";
 import {myDayHTML} from "./myday.js";
 import {track, trackVisit, personInfo} from "./stats.js";
@@ -63,6 +64,7 @@ function decorate(f){
   const opts={storyEl,url,title,kakaoDesc:(hero.querySelector("h2.big")?.innerText||"").replace(/\s+/g," "),imageEl:hero,fileName:"saju_"+(f.name||"result"),onShare:m=>track("share",{page:"index·"+m})};
   wireShareCard($("#shareTop"),opts); wireShareCard($("#shareEnd"),opts);
   // 용어 풀이: 본문 용어에 밑줄 + 맨 아래 용어 사전
+  emphasize(res);   // 긴 문단 요점 굵게·할 일 형광펜
   const terms=markTerms(res);
   if(terms.length) res.querySelector(".share-end").insertAdjacentHTML("beforebegin",glossarySection(terms));
   initTermTips();
