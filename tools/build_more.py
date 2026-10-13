@@ -44,7 +44,7 @@ def build_ilju():
  <section class="seo-sec"><h2>여자 {kr}일주의 연애</h2><p>{esc(t["f"])}</p></section>
 </div>
 <section class="seo-sec"><h2>어울리는 일과 재물운</h2><p>{esc(t["j"])}</p></section>
-{luck_html([(STEM_EL[s],f"{LUCK_SHOP[STEM_EL[s]][0]} 기운 행운템")],kicker=f"{kr}일주를 위한")}
+{luck_html([(STEM_EL[s],f"{LUCK_SHOP[STEM_EL[s]][0]} 기운 행운템")],kicker=f"{kr}일주를 위한",seed=gz)}
 <section class="seo-sec"><h2>태어난 계절에 따라 달라지는 {STEM_KR[s]}{STEM_EL[s]}</h2>
  {"".join(f'<p><b>{k}에 태어났다면</b> {esc(v)}</p>' for k,v in johu.items())}</section>
 {cta("ilju-"+ilju_slug(i))}
@@ -102,7 +102,7 @@ def build_ddi_gunghap():
  <section class="seo-sec"><h2>{ICON[a]} {A}띠는</h2><p>{TR[A]["trait"]}</p><p><b>연애할 때</b> {TR[A]["love"]}</p></section>
  {"" if a==b else f'<section class="seo-sec"><h2>{ICON[b]} {Bn}띠는</h2><p>{TR[Bn]["trait"]}</p><p><b>연애할 때</b> {TR[Bn]["love"]}</p></section>'}
 </div>
-{luck_html(list(dict.fromkeys([(BR_EL[a],f"{A}띠 · {LUCK_SHOP[BR_EL[a]][0]} 기운 행운템"),(BR_EL[b],f"{Bn}띠 · {LUCK_SHOP[BR_EL[b]][0]} 기운 행운템")] if BR_EL[a]!=BR_EL[b] else [(BR_EL[a],f"두 사람의 {LUCK_SHOP[BR_EL[a]][0]} 기운 행운템")])),"두 띠의 기운을 물건으로 채워 보기",kicker="띠 궁합 행운템")}
+{luck_html(list(dict.fromkeys([(BR_EL[a],f"{A}띠 · {LUCK_SHOP[BR_EL[a]][0]} 기운 행운템"),(BR_EL[b],f"{Bn}띠 · {LUCK_SHOP[BR_EL[b]][0]} 기운 행운템")] if BR_EL[a]!=BR_EL[b] else [(BR_EL[a],f"두 사람의 {LUCK_SHOP[BR_EL[a]][0]} 기운 행운템")])),"두 띠의 기운을 물건으로 채워 보기",kicker="띠 궁합 행운템",seed=f"{a}-{b}")}
 <section class="seo-sec"><p class="small">띠 궁합은 태어난 해 한 글자만 보는 간단한 궁합이에요. 두 사람의 생년월일시를 모두 넣으면 성격·생활·대화·돈·감정 케미와 데이트하기 좋은 날까지 훨씬 자세히 볼 수 있어요.</p></section>
 <div class="seo-cta"><p><b>진짜 궁합은 띠보다 일주가 더 중요해요.</b> 두 사람의 생년월일로 정밀 궁합을 무료로 확인해 보세요.</p>
 <a class="seo-btn" href="../gunghap.html?utm_source=ddi-{slug}">두 사람 궁합 무료로 보기 →</a><a class="seo-btn line" href="../?utm_source=ddi-{slug}">내 사주 보기</a></div>

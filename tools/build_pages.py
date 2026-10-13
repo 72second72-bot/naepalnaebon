@@ -5,7 +5,7 @@
 만드는 것: {연도}/ 띠별 신년운세(연도마다 13쪽, tools/build_year.py), ilju/ 60일주(61쪽), gunghap-ddi/ 띠 궁합(79쪽), sitemap.xml
 문장 원본: tools/data/*.json (사람이 고칠 수 있게 따로 둠)
 """
-import io, os, json, re, html
+import io, os, json, re, html, hashlib
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
 SITE="https://naepalnaebon.vercel.app"
@@ -47,15 +47,29 @@ def jsonld(path,title,desc):
            "author":{"@type":"Organization","name":"내팔내본","url":SITE+"/"},"publisher":{"@type":"Organization","name":"내팔내본","logo":{"@type":"ImageObject","url":SITE+"/icon-512.png"}}},
           {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":items}]
     return '<script type="application/ld+json">'+json.dumps(data,ensure_ascii=False)+'</script>'
-# 쿠팡 파트너스 행운템 버튼 (js/coupang.js LUCK_SHOP과 같은 링크, 2026-10-13)
-LUCK_SHOP={"목":("나무","🌿","공기정화식물","https://link.coupang.com/a/hOo8duTELA"),"화":("불","🕯️","캔들·무드등","https://link.coupang.com/a/hOo8HDxwxE"),
- "토":("흙","🏺","도자기 머그컵","https://link.coupang.com/a/hOo9bjIwiy"),"금":("쇠","💍","실버 반지","https://link.coupang.com/a/hOo9zYx2R2"),"수":("물","🐟","미니 어항","https://link.coupang.com/a/hOo9XfpBxk")}
+# 쿠팡 파트너스 행운템 버튼 (js/luck_items.js를 그대로 읽음, 2026-10-13). 오행마다 물건 여러 개를 페이지마다 다르게
+def _luck_items():
+    t=io.open(os.path.join(ROOT,"js","luck_items.js"),encoding="utf-8").read()
+    a=t.index("LUCK_ITEMS="); a=t.index("{",a); b=t.index("};",a)
+    return json.loads(t[a:b+1])
+LUCK_ITEMS=_luck_items()
+EL_NAME={"목":"나무","화":"불","토":"흙","금":"쇠","수":"물"}
+LUCK_SHOP={e:(EL_NAME[e],) for e in EL_NAME}   # 예전 코드 호환: LUCK_SHOP[e][0] = 오행 이름
 HAN={"목":"木","화":"火","토":"土","금":"金","수":"水"}
-def luck_html(items,head="",kicker=""):
-    """items: [(오행, 버튼 제목 또는 None)]. 오행 색 버튼 줄 + 수수료 고지 (js/coupang.js lsBtn과 같은 모양)"""
-    btn=lambda e,t:(f'<a class="ls-btn e-{e}" href="{LUCK_SHOP[e][3]}" target="_blank" rel="sponsored noopener"><span class="ls-badge hanja">{HAN[e]}</span>'
-        f'<span class="ls-tx">{f"<em>{esc(kicker)}</em>" if kicker else ""}<b>{esc(t or LUCK_SHOP[e][0]+" 기운 행운템")}</b><small>{LUCK_SHOP[e][1]} {LUCK_SHOP[e][2]}</small></span><span class="ls-go">보러 가기</span></a>')
-    return (f'<div class="luckshop seo no-print">{f"<div class=ls-h>{esc(head)}</div>" if head else ""}<div class="ls-row">{"".join(btn(e,t) for e,t in items)}</div>'
+def pick_item(e,seed=""):
+    L=[x for x in LUCK_ITEMS.get(e,[]) if x.get("url")]
+    if not L: return None
+    return L[int(hashlib.md5((seed+e).encode()).hexdigest(),16)%len(L)]
+def luck_html(items,head="",kicker="",seed=""):
+    """items: [(오행, 버튼 제목 또는 None)]. 오행 색 버튼 줄 + 수수료 고지 (js/coupang.js lsBtn과 같은 모양). seed: 페이지마다 다른 물건이 나오게"""
+    def btn(e,t):
+        x=pick_item(e,seed)
+        if not x: return ""
+        return (f'<a class="ls-btn e-{e}" href="{x["url"]}" target="_blank" rel="sponsored noopener"><span class="ls-badge hanja">{HAN[e]}</span>'
+            f'<span class="ls-tx">{f"<em>{esc(kicker)}</em>" if kicker else ""}<b>{esc(t or EL_NAME[e]+" 기운 행운템")}</b><small>{x["icon"]} {esc(x["item"])}</small></span><span class="ls-go">보러 가기</span></a>')
+    row="".join(btn(e,t) for e,t in items)
+    if not row: return ""
+    return (f'<div class="luckshop seo no-print">{f"<div class=ls-h>{esc(head)}</div>" if head else ""}<div class="ls-row">{row}</div>'
             '<p class="ls-note">이 링크로 구매하시면 쿠팡 파트너스 활동에 따라 일정액의 수수료를 받을 수 있어요.</p></div>')
 def short(desc,n=80):
     """검색 설명(meta description)은 80자 이내 (네이버 서치어드바이저 권장, 2026-10-13). 미리보기·구조화 데이터는 원문 그대로"""
