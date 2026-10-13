@@ -196,6 +196,7 @@ def update_sitemap(d):
     if arch not in s: add+=f"<url><loc>{arch}</loc><lastmod>{d.isoformat()}</lastmod><priority>0.4</priority></url>"
     s=s.replace("</urlset>",add+"</urlset>")
     io.open(p,"w",encoding="utf-8",newline="\n").write(s)
+    B.tidy_sitemap(p)
 
 if __name__=="__main__":
     d=date.fromisoformat(sys.argv[1]) if len(sys.argv)>1 else (datetime.utcnow()+timedelta(hours=9)).date()

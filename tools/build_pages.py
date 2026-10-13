@@ -119,7 +119,13 @@ def build_sitemap():
     if os.path.exists("sitemap.xml"):
         items+="".join(re.findall(r"<url><loc>[^<]*/today/[^<]*</loc>.*?</url>",io.open("sitemap.xml",encoding="utf-8").read()))
     io.open("sitemap.xml","w",encoding="utf-8",newline="\n").write(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{items}</urlset>\n')
+    tidy_sitemap()
     print("sitemap 주소", len(URLS))
+def tidy_sitemap(p="sitemap.xml"):
+    """주소 하나에 한 줄씩 정리 (한 줄로 길게 붙어 있으면 네이버가 '형식이 올바르지 않음'으로 볼 때가 있음)"""
+    s=io.open(p,encoding="utf-8").read()
+    urls=re.findall(r"<url>.*?</url>",s,flags=re.S)
+    io.open(p,"w",encoding="utf-8",newline="\n").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+"\n".join(urls)+"\n</urlset>\n")
 
 if __name__=="__main__":
     import sys
