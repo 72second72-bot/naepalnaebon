@@ -47,6 +47,11 @@ def jsonld(path,title,desc):
            "author":{"@type":"Organization","name":"내팔내본","url":SITE+"/"},"publisher":{"@type":"Organization","name":"내팔내본","logo":{"@type":"ImageObject","url":SITE+"/icon-512.png"}}},
           {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":items}]
     return '<script type="application/ld+json">'+json.dumps(data,ensure_ascii=False)+'</script>'
+def short(desc,n=80):
+    """검색 설명(meta description)은 80자 이내 (네이버 서치어드바이저 권장, 2026-10-13). 미리보기·구조화 데이터는 원문 그대로"""
+    if len(desc)<=n: return desc
+    cut=desc[:n-1]; sp=cut.rfind(" ")
+    return (cut[:sp] if sp>n*0.6 else cut).rstrip(" ,.·:")+"…"
 def page(path,title,desc,body,og="og.png",depth=1):
     up="../"*depth
     return f'''<!DOCTYPE html>
@@ -55,7 +60,7 @@ def page(path,title,desc,body,og="og.png",depth=1):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{esc(title)}</title>
-<meta name="description" content="{esc(desc)}">
+<meta name="description" content="{esc(short(desc))}">
 <link rel="canonical" href="{SITE}/{path}">
 <link rel="icon" href="{up}favicon.ico?v=3" sizes="48x48"><link rel="icon" href="{up}favicon.svg?v=3" type="image/svg+xml"><link rel="icon" href="{up}icon-192.png?v=3" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="{up}apple-touch-icon.png?v=3"><link rel="alternate" type="application/rss+xml" title="내팔내본" href="{up}rss.xml">
 <meta property="og:type" content="article">
