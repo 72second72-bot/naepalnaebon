@@ -97,7 +97,7 @@ tools/build_meme_reel.py + post_meme_reel.py + .github/workflows/meme.yml  매�
 tools/ig.py          인스타 게시 공통 함수(사진·캐러셀·스토리, 배포 대기)
 js/myday.js          오늘의 내 운세 (결과 화면 '오늘' 탭): 오늘 일진 천간의 십신 + 일지 관계(합·충 등) + 필요한 오행으로 점수. 결과 링크를 즐겨찾기하면 매일 바뀜
 결과 화면 추가 장치 (js/main.js): AI에게 더 물어보기(계산된 사주 복사), 궁합 초대 링크(gunghap.html#i=코드, 보낸 사람이 두 번째 칸), 공유 카드 '스토리 이미지'(9:16, share.js saveStory)
-js/coupang.js        쿠팡 파트너스 행운템 (2026-10-13 운영자 승인, ID AF1322845): 결과 '가까이하면 좋은 것' 아래 필요한 오행별 버튼(목 공기정화식물·화 캔들·토 도자기 머그·금 실버 반지·수 미니 어항 검색 링크) + 수수료 고지. 홈·궁합의 신뢰 문구는 '광고 약간 있음'으로, privacy.html에 안내
+js/coupang.js        쿠팡 파트너스 행운템 (2026-10-13 운영자 승인, ID AF1322845): 결과 '가까이하면 좋은 것' 아래 필요한 오행별 버튼(목 공기정화식물·화 캔들·토 도자기 머그·금 실버 반지·수 미니 어항 검색 링크) + 수수료 고지. 홈·궁합의 신뢰 문구는 '광고 약간 있음'으로, privacy.html에 안내. 2026-10-13 확장: 오행 색 버튼(한자 배지·머리말·'보러 가기' 알약, lsBtn / tools/build_pages.py luck_html), 자리=홈·궁합 메인(오늘 일진 오행 todayLuck)·결과 '운의 열쇠'·'오늘' 탭·오늘의 운세·일주 61·띠 궁합 79. js/outlink.js: 인앱 브라우저(카톡→kakaotalk://web/openExternal, 안드로이드 인스타 등→intent)에서 바깥 브라우저·쿠팡 앱으로 넘김(링크 주소는 그대로)
 js/kakao.js          카카오톡 공유 (KAKAO_JS_KEY 비어 있으면 버튼 숨김)
 tools/data/          생성기 문장 원본 (ddi2027.json, ddi_traits.json). tools/는 배포 제외
 og.png / og-gunghap.png / og-2027.png  링크 미리보기 이미지 (그래프가 들어간 디자인)

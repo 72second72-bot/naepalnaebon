@@ -47,6 +47,16 @@ def jsonld(path,title,desc):
            "author":{"@type":"Organization","name":"내팔내본","url":SITE+"/"},"publisher":{"@type":"Organization","name":"내팔내본","logo":{"@type":"ImageObject","url":SITE+"/icon-512.png"}}},
           {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":items}]
     return '<script type="application/ld+json">'+json.dumps(data,ensure_ascii=False)+'</script>'
+# 쿠팡 파트너스 행운템 버튼 (js/coupang.js LUCK_SHOP과 같은 링크, 2026-10-13)
+LUCK_SHOP={"목":("나무","🌿","공기정화식물","https://link.coupang.com/a/hOo8duTELA"),"화":("불","🕯️","캔들·무드등","https://link.coupang.com/a/hOo8HDxwxE"),
+ "토":("흙","🏺","도자기 머그컵","https://link.coupang.com/a/hOo9bjIwiy"),"금":("쇠","💍","실버 반지","https://link.coupang.com/a/hOo9zYx2R2"),"수":("물","🐟","미니 어항","https://link.coupang.com/a/hOo9XfpBxk")}
+HAN={"목":"木","화":"火","토":"土","금":"金","수":"水"}
+def luck_html(items,head="",kicker=""):
+    """items: [(오행, 버튼 제목 또는 None)]. 오행 색 버튼 줄 + 수수료 고지 (js/coupang.js lsBtn과 같은 모양)"""
+    btn=lambda e,t:(f'<a class="ls-btn e-{e}" href="{LUCK_SHOP[e][3]}" target="_blank" rel="sponsored noopener"><span class="ls-badge hanja">{HAN[e]}</span>'
+        f'<span class="ls-tx">{f"<em>{esc(kicker)}</em>" if kicker else ""}<b>{esc(t or LUCK_SHOP[e][0]+" 기운 행운템")}</b><small>{LUCK_SHOP[e][1]} {LUCK_SHOP[e][2]}</small></span><span class="ls-go">보러 가기</span></a>')
+    return (f'<div class="luckshop seo no-print">{f"<div class=ls-h>{esc(head)}</div>" if head else ""}<div class="ls-row">{"".join(btn(e,t) for e,t in items)}</div>'
+            '<p class="ls-note">이 링크로 구매하시면 쿠팡 파트너스 활동에 따라 일정액의 수수료를 받을 수 있어요.</p></div>')
 def short(desc,n=80):
     """검색 설명(meta description)은 80자 이내 (네이버 서치어드바이저 권장, 2026-10-13). 미리보기·구조화 데이터는 원문 그대로"""
     if len(desc)<=n: return desc
@@ -77,6 +87,7 @@ def page(path,title,desc,body,og="og.png",depth=1):
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;900&display=swap">
 <link rel="stylesheet" href="{up}css/style.css">
+<script src="{up}js/outlink.js" defer></script>
 <script>(function(){{var t;try{{t=localStorage.getItem("theme");}}catch(e){{}}if(t==="system")document.documentElement.removeAttribute("data-theme");else document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light");}})();</script>
 </head>
 <body>

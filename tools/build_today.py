@@ -105,6 +105,7 @@ def build_page(d,F,path,recent):
 오늘 가장 운이 좋은 띠는 <b>{", ".join(best)}띠</b>{f", 조심할 띠는 <b>{', '.join(care)}띠</b>예요" if care else "예요"}.</p>
 <div class="seo-links">{jump}</div>
 {cards}
+{B.luck_html([(STEM_EL[ts],"오늘의 행운템")],kicker=f"오늘은 {B.LUCK_SHOP[STEM_EL[ts]][0]} 기운의 날")}
 <div class="seo-cta">
   <p><b>띠별 운세는 태어난 해 하나로만 본 운세예요.</b> 생년월일시를 넣으면 내 사주 여덟 글자와 오늘 일진을 맞춘 <b>'오늘의 내 운세'</b>와 월별 운세까지 무료로 볼 수 있어요. 결과 화면을 즐겨찾기해 두면 매일 그날의 내 운세로 바뀌어요.</p>
   <a class="seo-btn" href="../?utm_source=today">오늘의 내 운세 보기 →</a><a class="seo-btn line" href="../gunghap.html?utm_source=today">무료 궁합 보기</a>
