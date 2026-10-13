@@ -1,5 +1,6 @@
 import {J, $, esc, fmtMD} from "./util.js";
 import {STEMS, STEM_KR, STEM_EL, BR_EL, ANIMALS, ELS, EL_HANJA, gzName, gzKr, tenGod, godOfBranch, GOD_GROUP, CHUNG, isHap, isWonjin, STEM_HAP, BRANCHES, BR_KR} from "./engine.js";
+import {luckShop} from "./coupang.js";
 import {EL_LUCK, EL_AVOID, GROUP_GOOD, GROUP_BAD, GROUP_PEOPLE, STAGE, DM, ORGAN, EL_MEAN, GROUP_TEXT, GROUP_ZERO, GOD} from "./texts.js";
 import {lifeElements, evalDaeun, evalMonth} from "./interpret.js";
 import {detailHTML, chartPatterns, natalSinsal} from "./detail.js";
@@ -49,6 +50,7 @@ export function lifeHTML(ch,an,gender,nm){
           <dt>사람</dt><dd>${[...peopleGood,...goodLuck.map(x=>x.people)].join(", ")}</dd>
           <dt>행운 색·방향·숫자</dt><dd>${goodLuck.map(x=>`${x.color} / ${x.dir} / ${x.num}`).join(" · ")}</dd>
         </dl>
+        ${luckShop(good)}
       </div>
       <div class="lbox bad">
         <h3>멀리하면 좋은 것</h3>

@@ -697,3 +697,14 @@ table.ddi-big td a{display:block;color:inherit;text-decoration:none}
 .seo b.warn{color:var(--accent)}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .seo .hl{background:linear-gradient(transparent 60%,#5A2A36 60%)}}
 :root[data-theme="dark"] .seo .hl{background:linear-gradient(transparent 60%,#5A2A36 60%)}
+
+/* 쿠팡 파트너스 행운 아이템 (2026-10-13) */
+.luckshop{margin-top:16px;padding-top:14px;border-top:1px dashed var(--line,#e5e2dd)}
+.ls-h{font-weight:800;font-size:15px;margin-bottom:10px}
+.ls-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}
+.ls-btn{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:14px;background:#FDEFF1;color:inherit;text-decoration:none;box-shadow:0 1px 4px rgba(28,36,56,.08)}
+.ls-btn b{display:block;font-size:14.5px}.ls-btn small{display:block;font-size:12.5px;opacity:.75}
+.ls-i{font-size:24px;line-height:1}
+.ls-note{margin:8px 0 0;font-size:11.5px;opacity:.6}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ls-btn{background:rgba(229,72,77,.14)}}
+:root[data-theme="dark"] .ls-btn{background:rgba(229,72,77,.14)}
