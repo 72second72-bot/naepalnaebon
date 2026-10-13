@@ -12,4 +12,4 @@ if os.environ.get("DRY")!="1":
 path,caption=B.build(d0)
 print("영상 크기",os.path.getsize(path)//1024,"KB")
 if os.environ.get("DRY")=="1": print("시험 실행: 게시 안 함"); sys.exit(0)
-print("밈 릴스 게시 완료", ig.publish_reel_file(path,caption))
+print("밈 릴스 게시 완료", ig.publish_reel_file(path,caption,getattr(B.build,"cover_ms",None)))

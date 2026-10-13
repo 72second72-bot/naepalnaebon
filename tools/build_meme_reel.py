@@ -130,6 +130,7 @@ def build(d0):
     ty,it=pick(d0)
     scenes={"steps":sc_steps,"ohaeng":sc_ohaeng,"vs":sc_vs,"chat":sc_chat}[ty](it)+[sc_outro(ty,it)]
     total=sum(s[2] for s in scenes); starts=[]; acc=0; events=[]
+    build.cover_ms=int((scenes[0][2]-0.5)*1000)   # 릴스 표지: 첫 장면이 다 나타난 때
     for els,sfx,dur in scenes: starts.append(acc); events+=[(k,acc+t) for k,t in sfx]; acc+=dur
     os.makedirs(os.path.join(ROOT,"share","reels"),exist_ok=True)
     out=os.path.join(ROOT,"share","reels",f"meme_{d0.isoformat()}.mp4"); wav=out[:-4]+".wav"

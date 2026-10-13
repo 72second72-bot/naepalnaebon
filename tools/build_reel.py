@@ -221,6 +221,7 @@ def build(d0):
           (scene_rank(th,3,top[2],vals[top[2]],stars[top[2]],tips[2]),3.9),(scene_rank(th,2,top[1],vals[top[1]],stars[top[1]],tips[1]),3.9),
           (scene_rank(th,1,top[0],vals[top[0]],stars[top[0]],tips[0]),4.6),(scene_all(order,stars),3.8),(scene_cta(),3.6)]
     total=sum(d for _,d in plan); events=[]; starts=[]; acc=0
+    build.cover_ms=int((plan[0][1]-0.6)*1000)   # 릴스 표지: 첫 장면(제목)이 다 나타난 때
     for (els,sfx),dur in plan:
         starts.append(acc); events+=[(k,acc+t) for k,t in sfx]; acc+=dur
     os.makedirs(os.path.join(ROOT,"share","reels"),exist_ok=True)
