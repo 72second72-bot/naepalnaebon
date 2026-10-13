@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-띠별 운세 페이지(연도별 신년운세 {연도}/, 오늘의 운세 today/)의 긴 문단을 읽기 쉽게 강조.
+띠별 운세 페이지(연도별 신년운세 {연도}/, 오늘의 운세 today/)와 60일주 ilju/·띠 궁합 gunghap-ddi/·용어 사전 terms/의 긴 문단을 읽기 쉽게 강조.
   문단 첫 문장 = 굵게(요점) / 그 뒤 처음 나오는 '~세요' 문장 = 연분홍 형광펜(할 일) / 조심·주의·금물 = 빨강 굵게 / 'N월' = 굵게
 태그가 이미 들어 있는 문단은 건너뛰어서 여러 번 돌려도 같음. build_today.py·build_year.py·build_pages.py 끝에서 자동 실행.
   python tools/emph_pages.py
@@ -31,7 +31,7 @@ def dirs():
     ys=[]
     try: ys=json.load(io.open(os.path.join(ROOT,"tools","data","site.json"),encoding="utf-8")).get("ddi_years",[])
     except Exception: pass
-    return [str(y) for y in ys]+["today"]
+    return [str(y) for y in ys]+["today","ilju","gunghap-ddi","terms"]
 def run():
     n=0
     for d in dirs():

@@ -6,6 +6,7 @@ import ILJU from "./ilju.js";
 import {STEM_PAIR, VIEW, TALK, MONEY, LEAD, EMO, FIX, BOTH_MISSING, BOTH_EXCESS} from "./gunghap_texts2.js";
 import {shareCardHTML, wireShareCard, scrollToResult} from "./share.js";
 import {buildNav} from "./resultnav.js";
+import {emphasize} from "./emph.js";
 import {J} from "./util.js";
 import {radarSVG} from "./charts.js";
 import {REL, REL_ADVICE, STEM_ICON, STEM_IMG, TYPE_TAG, DATE_EL, FIGHT, WORDS} from "./gunghap_texts3.js";
@@ -345,6 +346,7 @@ export function renderResult(r){
   };
   const opts={storyEl,url,title:`${r.A}과 ${r.B}의 궁합 ${r.total}점`,kakaoDesc:`${typeName} · ${r.grade}`,ogImage:location.origin+"/og-gunghap.png",imageEl:res.querySelector(".r-hero"),fileName:"gunghap_result",onShare:m=>track("share",{page:"gunghap·"+m})};
   wireShareCard($("#shareTop"),opts); wireShareCard($("#shareEnd"),opts);
+  emphasize(res);   // 긴 문단 요점 굵게·할 일 형광펜 (용어 밑줄보다 먼저)
   const terms=markTerms(res);
   if(terms.length) res.querySelector(".share-end").insertAdjacentHTML("beforebegin",glossarySection(terms));
   initTermTips();
