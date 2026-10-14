@@ -40,13 +40,16 @@ function context(){
 }
 
 // 기록 실패는 화면에 영향이 없도록 조용히 무시
+// 관리자 페이지에서 '결과 보기'로 연 화면(#…&adm=1)은 방문·실행·공유 모두 세지 않음
+const ADMIN_VIEW=/(^|[#&])adm=1(&|$)/.test(location.hash);
 export function track(kind,data={}){
-  if(!statsOn()) return;
+  if(!statsOn()||ADMIN_VIEW) return;
   try{ rpc("log_event",{p:{kind,...context(),...data}},{keepalive:true}).catch(()=>{}); }catch(e){}
 }
 
 // 페이지 방문: 오늘 첫 방문인지만 기기에 날짜로 기억
 export function trackVisit(page){
+  if(ADMIN_VIEW) return;
   let first=true;
   try{
     const today=new Date(Date.now()+9*3600000).toISOString().slice(0,10);
