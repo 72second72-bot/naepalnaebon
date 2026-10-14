@@ -100,6 +100,7 @@ tools/build_meme_reel.py + post_meme_reel.py + .github/workflows/meme.yml  매�
   tools/build_life.py why + .github/workflows/why.yml   수·토 20:30 「그럴 만한 이유」 넘겨 보기 6장(표지 → 유형 3 → 사주로 보면 → 너는 몇 번?). 글 tools/data/why_texts.json 16편(차례대로, 끝에 추가)
   tools/build_life.py line + .github/workflows/line.yml 매일 08:30 「오늘의 한 줄」 1장: 띠별 마음 한 줄(오늘 총운 hi/mid/lo에 따라 tools/data/line_texts.json에서 고름)
   공감 밈 릴스에 「너라면?」 고르기(pick, meme_reels.json pick 12편): 2026-10-15부터 7일 순서 pick·chat·ohaeng·pick·vs·chat·steps (그 전 날짜는 예전 순서, 이어서 고름)
+tools/topic_pause.py 잠시 쉬는 주제 (2026-10-14 운영자 요청): 2026년 말까지 이별·재회(재회·헤어진·이별·전 애인 등) 글은 공감 밈 릴스·순위 릴스에서 빼고 다음 글로. 2027-01-01부터 저절로 다시 나옴
 tools/ig.py          인스타 게시 공통 함수(사진·캐러셀·스토리, 배포 대기). 릴스 표지: build.cover_ms(첫 장면이 다 나타난 시각)를 thumb_offset으로 넘김(2026-10-13, 전에는 첫 프레임=빈 배경이 표지)
 js/emph.js           긴 풀이 문단 강조 (사주·궁합 결과): 첫 문장 굵게(요점)·첫 '~세요' 문장 연분홍 형광펜(할 일)·조심/주의 빨강·'N월' 굵게. markTerms보다 먼저 호출. 정적 페이지(신년운세·today·ilju·gunghap-ddi·terms)는 tools/emph_pages.py가 같은 규칙으로 처리
 js/myday.js          오늘의 내 운세 (결과 화면 '오늘' 탭): 오늘 일진 천간의 십신 + 일지 관계(합·충 등) + 필요한 오행으로 점수. 결과 링크를 즐겨찾기하면 매일 바뀜

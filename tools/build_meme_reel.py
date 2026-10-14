@@ -11,6 +11,7 @@ from PIL import Image, ImageDraw
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import build_reel as R
 import build_weekly as BW
+import topic_pause as TP
 from build_reel import El, txt, ease_out
 ROOT=R.ROOT; W,H,FPS=R.W,R.H,R.FPS
 EB,BD,RG=BW.EB,BW.BD,BW.RG
@@ -28,8 +29,9 @@ def pick(d0):
         old=(START2-START).days; L=len(CYCLE); done={t:(old//L)*CYCLE.count(t)+CYCLE[:old%L].count(t) for t in set(CYCLE)}
         n=(d0-START2).days; L=len(CYCLE2); ty=CYCLE2[n%L]
         k=done.get(ty,0)+(n//L)*CYCLE2.count(ty)+CYCLE2[:n%L].count(ty)
-        return ty,M[ty][k%len(M[ty])]
-    n=(d0-START).days; L=len(CYCLE); ty=CYCLE[n%L]; lst=M[ty]
+        L2=TP.keep(M[ty],d0)   # 쉬는 주제(이별·재회)는 빼고
+        return ty,L2[k%len(L2)]
+    n=(d0-START).days; L=len(CYCLE); ty=CYCLE[n%L]; lst=TP.keep(M[ty],d0)
     k=(n//L)*CYCLE.count(ty)+CYCLE[:n%L].count(ty)   # 이 형식이 몇 번째로 나오는지
     return ty,lst[k%len(lst)]
 def emoji(name,size): return Image.open(os.path.join(ROOT,"tools","data","emoji",name+".png")).convert("RGBA").resize((size,size),Image.LANCZOS)
