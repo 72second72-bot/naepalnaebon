@@ -19,9 +19,16 @@ G1,G2=(229,72,77),(194,24,91)
 EL=[("목","나무","wood",(46,139,110)),("화","불","fire",(210,69,59)),("토","흙","earth",(192,138,30)),("금","쇠","metal",(124,134,152)),("수","물","water",(47,74,138))]
 M=json.load(io.open(os.path.join(ROOT,"tools","data","meme_reels.json"),encoding="utf-8"))
 START=date(2026,10,11); CYCLE=["chat","ohaeng","chat","vs","chat","steps"]   # 생활 밀착 대화 썰을 이틀에 한 번
+# 2026-10-15부터 「너라면?」 고르기(pick, 반말)를 넣은 7일 순서. 그 전 날짜는 예전 순서 그대로
+START2=date(2026,10,15); CYCLE2=["pick","chat","ohaeng","pick","vs","chat","steps"]
 CX=R.CX; X0,X1=120,960   # 인스타 버튼에 안 가리는 가로 범위
 
 def pick(d0):
+    if d0>=START2:   # 새 순서: 예전 순서에서 이미 나온 만큼 이어서 고름
+        old=(START2-START).days; L=len(CYCLE); done={t:(old//L)*CYCLE.count(t)+CYCLE[:old%L].count(t) for t in set(CYCLE)}
+        n=(d0-START2).days; L=len(CYCLE2); ty=CYCLE2[n%L]
+        k=done.get(ty,0)+(n//L)*CYCLE2.count(ty)+CYCLE2[:n%L].count(ty)
+        return ty,M[ty][k%len(M[ty])]
     n=(d0-START).days; L=len(CYCLE); ty=CYCLE[n%L]; lst=M[ty]
     k=(n//L)*CYCLE.count(ty)+CYCLE[:n%L].count(ty)   # 이 형식이 몇 번째로 나오는지
     return ty,lst[k%len(lst)]
@@ -119,16 +126,35 @@ def sc_chat(it):
             els.append(El(row,X0,y+row.height/2,t0,"pop",0.32,anchor="lm")); bh=row.height
         sfx.append(("tick",t0)); y+=bh+int(gap*sc); t0+=1.3
     return [(els,sfx,t0+1.3)]
+def sc_pick(it):
+    """「너라면?」 둘 중 하나 고르기 → 1 고른 너 / 2 고른 너 (반말)"""
+    def choice(n,text,em,bg,lc):
+        p=box(X1-X0,330,bg,40,lc,4); d=ImageDraw.Draw(p)
+        d.ellipse([40,40,140,140],fill=lc); d.text((90,90),str(n),font=EB(64),fill=WHITE,anchor="mm")
+        p.alpha_composite(emoji(em,140),(X1-X0-180,30))
+        tb=textblock(text,EB(60),X1-X0-120,INK,1.3); p.alpha_composite(tb,((X1-X0-tb.width)//2,210-tb.height//2+20))
+        return p
+    q=[El(title_im(it["title"],80),CX,380,0.0,"pop"),
+       El(choice(1,it["a"],it["ea"],TINT,ACC),CX,700,0.7,"left",0.4),
+       El(choice(2,it["b"],it["eb"],SURF,INK),CX,1080,1.2,"left",0.4),
+       El(gpill("골랐어? 3초 안에!",EB(46)),CX,1400,2.0,"pop")]
+    scenes=[(q,[("pop",0.0),("tick",0.7),("tick",1.2),("ding",2.0)],4.4)]
+    for n,ans,em,lc,bg in [(1,it["ra"],it["ea"],ACC,TINT),(2,it["rb"],it["eb"],INK,SURF)]:
+        lab=txt(f"{n}번 고른 너",EB(72),lc)
+        tb=textblock(ans,EB(54),760,INK,1.4); bub=box(860,tb.height+110,bg,44); bub.alpha_composite(tb,((860-tb.width)//2,58))
+        els=[El(title_im(it["title"],54),CX,300,-1,"up"),El(emoji(em,220),CX,620,0.05,"pop",0.45),El(lab,CX,840,0.3,"up"),El(bub,CX,1040+tb.height//2,0.6,"pop",0.4)]
+        scenes.append((els,[("whoosh",0.0),("pop",0.6)],3.8))
+    return scenes
 def sc_outro(ty,it):
-    line={"steps":it.get("end",""),"ohaeng":"내 오행이 뭔지 모르면?","vs":"공감되면 친구 태그!","chat":"이런 친구 꼭 있죠?"}[ty]
-    cta={"ohaeng":"프로필 링크에서 1초 확인"}.get(ty,"프로필 링크에서 무료로 내 사주 보기")
+    line={"steps":it.get("end",""),"ohaeng":"내 오행이 뭔지 모르면?","vs":"공감되면 친구 태그!","chat":"이런 친구 꼭 있죠?","pick":"너는 1이야, 2야? 댓글로!"}[ty]
+    cta={"ohaeng":"프로필 링크에서 1초 확인","pick":"내 기운은 프로필 링크에서"}.get(ty,"프로필 링크에서 무료로 내 사주 보기")
     els=[El(txt(line,EB(56),INK),CX,520,0.05,"up"),El(logo(150),CX,760,0.35,"pop",0.5),El(txt("내 팔자 내가 본다",BD(52),SUB),CX,920,0.7,"up"),
          El(gpill(cta,EB(50)),CX,1100,1.0,"pop"),El(txt("@naepalnaebon_official",EB(42),ACC),CX,1240,1.3,"up")]
     return (els,[("whoosh",0.0),("ding",0.35)],3.4)
 
 def build(d0):
     ty,it=pick(d0)
-    scenes={"steps":sc_steps,"ohaeng":sc_ohaeng,"vs":sc_vs,"chat":sc_chat}[ty](it)+[sc_outro(ty,it)]
+    scenes={"steps":sc_steps,"ohaeng":sc_ohaeng,"vs":sc_vs,"chat":sc_chat,"pick":sc_pick}[ty](it)+[sc_outro(ty,it)]
     total=sum(s[2] for s in scenes); starts=[]; acc=0; events=[]
     build.cover_ms=int((scenes[0][2]-0.5)*1000)   # 릴스 표지: 첫 장면이 다 나타난 때
     for els,sfx,dur in scenes: starts.append(acc); events+=[(k,acc+t) for k,t in sfx]; acc+=dur
@@ -154,19 +180,21 @@ def build(d0):
     p.stdin.close(); p.wait(); os.remove(wav)
     if p.returncode: raise SystemExit("ffmpeg 실패")
     for k,im in enumerate(thumbs): im.save(out[:-4]+f"_t{k}.jpg",quality=85)
-    ask={"steps":"💬 나는 몇 단계? 댓글로 알려 주세요" if not it.get("unit") else "💬 몇 개나 해당돼요? 댓글로 알려 주세요","ohaeng":"💬 내 오행은? 댓글로 알려 주세요 (모르면 프로필 링크에서 1초 확인)","vs":"💬 공감되면 친구 태그!","chat":"💬 이런 친구 태그하기"}[ty]
+    ask={"steps":"💬 나는 몇 단계? 댓글로 알려 주세요" if not it.get("unit") else "💬 몇 개나 해당돼요? 댓글로 알려 주세요","ohaeng":"💬 내 오행은? 댓글로 알려 주세요 (모르면 프로필 링크에서 1초 확인)","vs":"💬 공감되면 친구 태그!","chat":"💬 이런 친구 태그하기","pick":"💬 너는 1이야, 2야? 댓글로 남겨 줘\n👇 같이 해 볼 친구 태그해 봐"}[ty]
+    cta="🔮 내 타고난 기운이 궁금하면 프로필 링크에서 무료로" if ty=="pick" else "🔮 생년월일만 넣으면 내 사주·궁합·오늘의 운세가 무료! 프로필 링크에서"
+    tags="#밸런스게임 #너라면 #심리테스트 #공감 #사주 #내팔내본" if ty=="pick" else "#사주 #사주밈 #운세 #오행 #공감 #내팔내본"
     caption=f"""{caption_head(d0)}
 
 {ask}
-🔮 생년월일만 넣으면 내 사주·궁합·오늘의 운세가 무료! 프로필 링크에서
+{cta}
 
 내 팔자 내가 본다, 내팔내본
-#사주 #사주밈 #운세 #오행 #공감 #내팔내본"""
+{tags}"""
     io.open(out[:-4]+".json","w",encoding="utf-8",newline="\n").write(json.dumps({"video":out,"caption":caption},ensure_ascii=False))
     print(out,ty,f"{total:.1f}초")
     return out,caption
 def caption_head(d0):
-    ty,it=pick(d0); ic={"steps":"👀" if it.get("unit") else "🧠","ohaeng":"🌳🔥⛰️💎💧","vs":"😂","chat":"💬"}[ty]
+    ty,it=pick(d0); ic={"steps":"👀" if it.get("unit") else "🧠","ohaeng":"🌳🔥⛰️💎💧","vs":"😂","chat":"💬","pick":"🤔"}[ty]
     return f"{it['title']} {ic}"
 
 if __name__=="__main__":
