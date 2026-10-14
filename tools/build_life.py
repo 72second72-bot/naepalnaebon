@@ -82,39 +82,55 @@ def build_why(today):
     text_box(d,X0,y+70,it["sub"],BD(46),W-2*X0,PINK,1.4)
     pill(d,W-X0-330,H-300,"넘겨 봐  →",EB(44),K.ACC,WHITE)
     footer(img,d,1,N,dark=True); files.append(img)
-    # 2~4장 유형
+    # 2~4장 유형 — 글 길이를 먼저 재고, 묶음 전체를 머리글과 바닥글 사이 가운데에 놓음
+    TOP,BOT=210,H-170; IW=W-2*X0
     for i,t in enumerate(it["types"],1):
         img=Image.new("RGB",(W,H),WHITE); d=ImageDraw.Draw(img)
-        pill(d,X0,120,f"그럴 만한 이유 #{no}",BD(30),K.ACC,K.TINT)
-        num_circle(img,X0+60,330,60,i); d=ImageDraw.Draw(img)
-        d.text((X0+150,330),f"유형 {i}",font=BD(40),fill=K.ACC,anchor="lm")
-        f=fit(d,t["name"],(74,68,62,56),W-2*X0,2)
-        y=text_box(d,X0,430,t["name"],f,W-2*X0,K.INK,1.3)+30
-        fd=fit(d,t["desc"],(44,42,40,37,34),W-2*X0-80,5,RG)
-        hd=len(wrap(d,t["desc"],fd,W-2*X0-60))*int(fd.size*1.55)+70   # 글 길이만큼만 분홍 상자
-        bx=[X0-10,y,W-X0+10,y+hd]; d.rounded_rectangle(bx,radius=32,fill=K.TINT)
-        text_box(d,X0+30,y+40,t["desc"],fd,W-2*X0-60,K.INK,1.55)
-        y=bx[3]+50
-        d.text((X0,y),"이런 말 자주 해",font=BD(34),fill=K.SUB); y+=60
-        q="“"+t["say"]+"”"; fq=fit(d,q,(50,46,42,38),W-2*X0-80,2)
-        lines=wrap(d,q,fq,W-2*X0-80); hq=len(lines)*int(fq.size*1.4)+70
-        K.card(img,[X0,y,W-X0,y+hq],r=30); d=ImageDraw.Draw(img)
-        text_box(d,X0+40,y+36,q,fq,W-2*X0-80,K.INK,1.4)
+        pill(d,X0,96,f"그럴 만한 이유 #{no}",BD(30),K.ACC,K.TINT)
+        fn=fit(d,t["name"],(72,66,60,56),IW,2); nl=wrap(d,t["name"],fn,IW)
+        fd=fit(d,t["desc"],(42,40,38,36,34),IW-96,5,RG); dl=wrap(d,t["desc"],fd,IW-96)
+        q="“"+t["say"]+"”"; fq=fit(d,q,(46,42,38),IW-104,2,BD); ql=wrap(d,q,fq,IW-104)
+        h_head=88; h_name=len(nl)*int(fn.size*1.3); h_desc=len(dl)*int(fd.size*1.65)+88; h_q=len(ql)*int(fq.size*1.45)+84
+        total=h_head+36+h_name+44+h_desc+56+42+22+h_q
+        y=TOP+max(0,(BOT-TOP-total)//2)
+        num_circle(img,X0+44,y+44,44,i); d=ImageDraw.Draw(img)
+        d.text((X0+112,y+44),f"유형 {i}",font=EB(38),fill=K.ACC,anchor="lm")
+        d.text((X0+112+d.textlength(f"유형 {i}",font=EB(38))+14,y+46),"/ 3",font=BD(32),fill=K.SUB,anchor="lm")
+        y+=h_head+36
+        for ln in nl: d.text((X0,y),ln,font=fn,fill=K.INK); y+=int(fn.size*1.3)
+        y+=44
+        d.rounded_rectangle([X0,y,W-X0,y+h_desc],radius=36,fill=K.TINT)
+        yy=y+44
+        for ln in dl: d.text((X0+48,yy),ln,font=fd,fill=K.INK); yy+=int(fd.size*1.65)
+        y+=h_desc+56
+        d.text((X0,y),"이런 말 자주 해",font=BD(32),fill=K.SUB); y+=42+22
+        K.card(img,[X0,y,W-X0,y+h_q],r=36,sha=20); d=ImageDraw.Draw(img)
+        d.polygon([(X0+70,y+h_q-2),(X0+110,y+h_q-2),(X0+74,y+h_q+30)],fill=WHITE)   # 말풍선 꼬리
+        d.line([(X0+110,y+h_q-1),(X0+74,y+h_q+30),(X0+70,y+h_q-1)],fill=K.LINE,width=3)
+        yy=y+42
+        for ln in ql: d.text((X0+52,yy),ln,font=fq,fill=K.INK); yy+=int(fq.size*1.45)
         footer(img,d,i+1,N); files.append(img)
-    # 5장 사주로 보면
+    # 5장 사주로 보면 — 카드마다 [번호] | 누구 / 어떤 기운 / 왜 를 넉넉한 여백으로
     img=Image.new("RGB",(W,H),WHITE); d=ImageDraw.Draw(img)
-    pill(d,X0,120,f"그럴 만한 이유 #{no}",BD(30),K.ACC,K.TINT)
-    d.text((X0,250),"사주로 보면",font=EB(84),fill=K.INK,anchor="lm")
-    d.text((X0,340),"세 사람은 타고난 기운이 달라",font=BD(40),fill=K.SUB,anchor="lm")
-    y=420
-    for i,(nm,ki,why) in enumerate(it["saju"],1):
-        K.card(img,[X0,y,W-X0,y+220],r=30); d=ImageDraw.Draw(img)
-        num_circle(img,X0+70,y+70,40,i); d=ImageDraw.Draw(img)
-        d.text((X0+130,y+70),nm,font=BD(38),fill=K.SUB,anchor="lm")
-        d.text((X0+40,y+140),ki,font=EB(48),fill=K.ACC,anchor="lm")
-        d.text((X0+40,y+190),why,font=RG(36),fill=K.INK,anchor="lm")
-        y+=245
-    d.text((X0,y),"* 사주 여덟 글자 속 기운이 많고 적은 걸로 본 경향이야",font=RG(28),fill=K.SUB)
+    pill(d,X0,96,f"그럴 만한 이유 #{no}",BD(30),K.ACC,K.TINT)
+    PADV,PADL,R=36,44,40; TX=X0+PADL+2*R+40; TW=W-X0-48-TX
+    rows=[]
+    for nm,ki,why in it["saju"]:
+        fk=fit(d,ki,(46,42,38),TW,1); fw=fit(d,why,(34,32,30),TW,2,RG); wl=wrap(d,why,fw,TW)
+        h=PADV+int(32*1.25)+14+int(fk.size*1.25)+12+len(wl)*int(fw.size*1.4)+PADV
+        rows.append((nm,ki,wl,fk,fw,h))
+    GAP=22; total=int(80*1.2)+14+int(36*1.3)+44+sum(r[5] for r in rows)+GAP*2
+    y=TOP+max(0,(BOT-TOP-total)//2)
+    d.text((X0,y),"사주로 보면",font=EB(80),fill=K.INK); y+=int(80*1.2)+14
+    d.text((X0,y),"타고난 기운이 다르면 행동도 달라져",font=BD(36),fill=K.SUB); y+=int(36*1.3)+44
+    for i,(nm,ki,wl,fk,fw,h) in enumerate(rows,1):
+        d.rounded_rectangle([X0,y,W-X0,y+h],radius=34,fill=K.TINT)
+        num_circle(img,X0+PADL+R,y+h//2,R,i); d=ImageDraw.Draw(img)
+        yy=y+PADV
+        d.text((TX,yy),nm,font=BD(32),fill=K.SUB); yy+=int(32*1.25)+14
+        d.text((TX,yy),ki,font=fk,fill=K.ACC); yy+=int(fk.size*1.25)+12
+        for ln in wl: d.text((TX,yy),ln,font=fw,fill=K.INK); yy+=int(fw.size*1.4)
+        y+=h+GAP
     footer(img,d,5,N); files.append(img)
     # 6장 마무리
     img,d=red_bg()
