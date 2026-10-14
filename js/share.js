@@ -7,7 +7,7 @@ export function shareCardHTML(id,note,{mini=false}={}){
   const btns=`${kakaoOn()?`<button class="sbtn kakao" data-act="kakao"><span class="si">💬</span>카카오톡</button>`:""}<button class="sbtn" data-act="copy"><span class="si">🔗</span>링크 복사</button>
       ${navigator.share?`<button class="sbtn" data-act="share"><span class="si">📤</span>공유하기</button>`:""}
       <button class="sbtn" data-act="image"><span class="si">🖼️</span>이미지로 저장</button>
-      <button class="sbtn" data-act="story"><span class="si">📱</span>스토리 이미지</button>
+      <button class="sbtn" data-act="story"><span class="si">📸</span>인스타 스토리</button>
       <button class="sbtn" data-act="pdf"><span class="si">📄</span>PDF로 저장</button>`;
   if(mini) return `<div class="share-mini" id="${id}"><span class="share-mini-t">공유</span>${btns}<p class="share-msg small" role="status"></p></div>`;
   return `<div class="share-card" id="${id}">
@@ -100,6 +100,7 @@ async function saveStory(opts,say,btn){
     el=opts.storyEl();
     const canvas=await h2c(el,{scale:2,useCORS:true,logging:false,backgroundColor:null,width:540,height:960});
     await outputCanvas(canvas,opts.fileName+"_story",opts,say);
+    storyGuide(opts.url);
   }catch(e){ say("이미지를 만들지 못했어요. 잠시 뒤 다시 시도해 주세요."); }
   el?.remove(); btn.disabled=false;
 }
@@ -108,4 +109,24 @@ function savePdf(say){
   if(inKakao){ say("카카오톡 안에서는 PDF 저장이 안 돼요. 오른쪽 위 메뉴(⋮)에서 '다른 브라우저로 열기'를 누른 뒤 다시 시도해 주세요."); return; }
   say("인쇄 창이 열리면 '대상' 또는 '프린터'에서 'PDF로 저장'을 고르세요.");
   setTimeout(()=>window.print(),400);
+}
+
+// 스토리 이미지 저장 뒤: 인스타에 올리는 법 + 계정·링크 복사 (2026-10-14)
+const IG="naepalnaebon_official";
+function storyGuide(url){
+  document.querySelector(".sguide")?.remove();
+  const d=document.createElement("div"); d.className="sguide"; d.setAttribute("role","dialog");
+  d.innerHTML=`<div class="sg-box"><b class="sg-h">📸 인스타 스토리에 올리는 법</b>
+    <ol><li>인스타 앱 → 왼쪽 위 <b>내 스토리 +</b> → 방금 저장한 이미지 고르기</li>
+    <li>스티커 → <b>언급(@)</b> → <b>${IG}</b> 태그</li>
+    <li>스티커 → <b>링크</b> → 아래 '링크 복사'한 주소 붙여넣기</li></ol>
+    <p class="sg-note">태그해서 올려 주시면 내팔내본 스토리에서 소개해 드려요 💕</p>
+    <div class="sg-act"><button class="btn" data-c="h">@${IG} 복사</button><button class="btn line" data-c="u">링크 복사</button></div>
+    <button class="sg-x" aria-label="닫기">닫기</button></div>`;
+  document.body.append(d);
+  const cp=async(t,b)=>{try{await navigator.clipboard.writeText(t); b.textContent="복사했어요 ✓";}catch(e){window.prompt("길게 눌러 복사해 주세요.",t);}};
+  d.querySelector('[data-c="h"]').onclick=e=>cp("@"+IG,e.currentTarget);
+  d.querySelector('[data-c="u"]').onclick=e=>cp(url,e.currentTarget);
+  d.querySelector(".sg-x").onclick=()=>d.remove();
+  d.onclick=e=>{if(e.target===d) d.remove();};
 }

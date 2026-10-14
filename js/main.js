@@ -58,7 +58,7 @@ function decorate(f){
         <div class="sc-mid"><div class="sc-radar"><p class="sc-cap">나의 능력치</p>${radar}</div>
           <ul class="sc-facts">${today?`<li><span>오늘의 내 운세</span>${today}</li>`:""}${good?`<li><span>힘이 되는 기운</span><b>${esc(good)}</b></li>`:""}${prime?`<li><span>인생 전성기</span><b>${esc(prime)}</b></li>`:""}</ul></div>
       </div>
-      <div class="sc-foot"><b>나도 내 사주 보기 👉</b><span>naepalnaebon.vercel.app</span><span class="sc-ig">인스타 @naepalnaebon_official</span></div>`;
+      <div class="sc-foot"><span class="sc-ask">태그하고 올리면 스토리에서 소개해 드려요</span><span class="sc-ig">@naepalnaebon_official</span><span class="sc-url">나도 내 사주 보기 · naepalnaebon.vercel.app</span></div>`;
     document.body.appendChild(box); return box;
   };
   const opts={storyEl,url,title,kakaoDesc:(hero.querySelector("h2.big")?.innerText||"").replace(/\s+/g," "),imageEl:hero,fileName:"saju_"+(f.name||"result"),onShare:m=>track("share",{page:"index·"+m})};

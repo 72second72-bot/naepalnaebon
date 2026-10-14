@@ -341,7 +341,7 @@ export function renderResult(r){
       <div class="gh-type"><span class="gt-ic">${STEM_ICON[sP]}${STEM_ICON[sQ]}</span><div><b>${typeName}</b></div></div>
       <div class="sc-two">${res.querySelector(".gh-two")?.innerHTML||""}</div>
       <div class="sc-radar"><p class="sc-cap">두 사람 케미</p>${res.querySelector("#gh-chem svg")?.outerHTML||""}</div></div>
-      <div class="sc-foot"><b>우리도 궁합 보기 👉</b><span>naepalnaebon.vercel.app</span><span class="sc-ig">인스타 @naepalnaebon_official</span></div>`;
+      <div class="sc-foot"><span class="sc-ask">태그하고 올리면 스토리에서 소개해 드려요</span><span class="sc-ig">@naepalnaebon_official</span><span class="sc-url">우리도 궁합 보기 · naepalnaebon.vercel.app</span></div>`;
     document.body.appendChild(box); return box;
   };
   const opts={storyEl,url,title:`${r.A}과 ${r.B}의 궁합 ${r.total}점`,kakaoDesc:`${typeName} · ${r.grade}`,ogImage:location.origin+"/og-gunghap.png",imageEl:res.querySelector(".r-hero"),fileName:"gunghap_result",onShare:m=>track("share",{page:"gunghap·"+m})};
