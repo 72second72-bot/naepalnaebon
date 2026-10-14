@@ -1,0 +1,27 @@
+# 매일 아침 '오늘 들러 볼 게시물' 목록 (읽기만, 댓글은 운영자가 직접). 결과 engage/today.json → 관리자 페이지 '들러 볼 게시물' 탭
+name: 들러 볼 게시물 목록
+on:
+  schedule:
+    - cron: "40 22 * * *"   # 한국 07:40
+    - cron: "40 0 * * *"    # 09:40 (빠질 때 대비, 한 번 더 새로 고침)
+  workflow_dispatch:
+    inputs:
+      mode: { description: "test(권한 시험) / build(목록 만들기)", default: "build" }
+permissions: { contents: write }
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - env:
+          PYTHONUNBUFFERED: "1"
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+        run: python tools/engage.py ${{ inputs.mode || 'build' }}
+      - if: ${{ inputs.mode != 'test' }}
+        run: |
+          git config user.name "황민수"; git config user.email "72second72@gmail.com"
+          git add engage && git commit -m "들러 볼 게시물 목록" && (git pull --rebase && git push) || echo "바뀐 것 없음"

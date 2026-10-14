@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /engage/
 
 Sitemap: https://naepalnaebon.vercel.app/sitemap.xml
