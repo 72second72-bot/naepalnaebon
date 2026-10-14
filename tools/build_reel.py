@@ -11,6 +11,7 @@ from PIL import Image, ImageDraw
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import build_today as T
 import build_weekly as BW
+import topic_pause as TP
 ROOT=T.ROOT; W,H=1080,1920; FPS=30
 EB,BD,RG=BW.EB,BW.BD,BW.RG
 WHITE=(255,255,255); PK=(255,226,230); PK2=(255,206,214); DEEP=(194,24,91); INK=(28,36,56); TINT=(253,239,241); ACC=(214,48,75)
@@ -27,9 +28,9 @@ def span_days(d0,span):
     return [mon+timedelta(days=7+i) for i in range(7)]   # next
 def theme_of(d0):
     wk=(d0-EPOCH).days//7; w=d0.weekday()
-    if w==4: g=RT["weekend"]; return g[wk%len(g)]
-    if w==6: g=RT["next"]; return g[wk%len(g)]
-    g=RT["general"]; pos=[0,1,2,3,None,4][w]
+    if w==4: g=TP.keep(RT["weekend"],d0); return g[wk%len(g)]
+    if w==6: g=TP.keep(RT["next"],d0); return g[wk%len(g)]
+    g=TP.keep(RT["general"],d0); pos=[0,1,2,3,None,4][w]   # 쉬는 주제(이별·재회)는 빼고
     return g[(wk*5+pos)%len(g)]
 def caption_head(d0): return f"{d0.month}월 {d0.day}일 · {theme_of(d0)['caption']}"
 
