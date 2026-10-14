@@ -20,6 +20,11 @@ STEMS="갑을병정무기경신임계"; BRS="자축인묘진사오미신유술�
 HANGUL=re.compile(r"[가-힣]")
 # 홍보·상담·판매 게시물은 뺌 (점집·타로 가게, 이벤트 미끼, 공구 등)
 PROMO=re.compile(r"타로|상담|예약|문의|카톡|오픈채팅|원데이|클래스|할인|이벤트|공구|협찬|광고|DM|디엠|프로필 링크|링크 클릭|신청|전화|구매|판매|가격|원\)|쿠폰|부적")
+# 묶음과 관계있는 글만 (해시태그만 붙이고 딴 얘기 하는 글 빼기)
+TOPIC={"saju":re.compile(r"사주|일주|팔자|오행|명리|대운|십신|일간|운세|띠"),
+       "gunghap":re.compile(r"궁합|띠|연애|커플|사이|케미"),
+       "unse":re.compile(r"운세|띠|별자리|오늘|행운|운"),
+       "psych":re.compile(r"마음|심리|공감|위로|당신|나를|감정|관계|연애|유형|테스트|사람")}
 KST=timezone(timedelta(hours=9))
 def pick(lst,key): return lst[int(hashlib.md5(key.encode()).hexdigest(),16)%len(lst)]
 
@@ -36,8 +41,10 @@ def ideas(kind,cap,key):
     elif kind=="unse":
         if ddi: pool=[f"{ddi}띠인데 오늘 딱 맞네요 ㅋㅋ 조심해야겠어요",f"{ddi}띠 좋다니까 하루 시작이 기분 좋네요 ☀️",f"{ddi}띠 오늘 운세 챙겨 갑니다 🙏"]
         else: pool=["오늘 운세 딱 맞네요 ㅋㅋ 조심해야겠어요","매일 챙겨 보는 운세예요 ☀️ 오늘도 감사해요","좋은 말만 골라 담아 갈게요 🍀","아침마다 보는 낙이에요 ㅋㅋ 오늘도 화이팅!"]
-    else:
-        pool=["이거 완전 제 얘기라 저장했어요 📌","친구한테 바로 보냈어요 ㅋㅋ 너무 공감돼요","오늘 필요한 말이었어요 위로받고 가요 🙏","읽다가 고개 끄덕였어요 ㅋㅋ 다음 글도 기대할게요","저는 2번이었어요 ㅋㅋ 다들 몇 번이에요?"]
+    elif re.search(r"테스트|유형|번|고르|골라|vs|VS",cap):   # 고르기·유형 글
+        pool=["저는 2번이었어요 ㅋㅋ 다들 몇 번이에요?","친구랑 같이 해 봤는데 완전 갈렸어요 ㅋㅋ","이거 완전 제 얘기라 저장했어요 📌","소름 돋게 맞아요 ㅋㅋ 친구한테 보냈어요"]
+    else:   # 위로·공감 글
+        pool=["오늘 필요한 말이었어요 위로받고 가요 🙏","읽다가 괜히 울컥했어요 저장해 둘게요 📌","좋은 글 감사해요 오늘 밤은 푹 잘 수 있을 것 같아요","친구한테도 보내 줬어요 같이 힘내려고요 🙂"]
     a=pick(pool,key); b=pick([x for x in pool if x!=a] or pool,key+"b")
     return [a,b]
 
@@ -54,7 +61,7 @@ def build():
                     r=ig._get(f"{hid}/{edge}",{"user_id":ig.UID,"fields":"id,caption,permalink,like_count,comments_count,timestamp,media_type","limit":25})
                     for m in r.get("data",[]):
                         cap=m.get("caption") or ""
-                        if m["id"] in seen or not HANGUL.search(cap) or PROMO.search(cap) or "내팔내본" in cap: continue
+                        if m["id"] in seen or not HANGUL.search(cap) or PROMO.search(cap) or "내팔내본" in cap or not TOPIC[kind].search(cap): continue
                         seen.add(m["id"])
                         lk,cm=m.get("like_count") or 0,m.get("comments_count") or 0
                         age=(datetime.now(timezone.utc)-datetime.fromisoformat(m["timestamp"].replace("+0000","+00:00"))).total_seconds()/3600
