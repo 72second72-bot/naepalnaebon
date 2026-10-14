@@ -215,7 +215,7 @@ function render(s){
     <p class="small">삭제한 기록은 통계에서 빠지고 여기에 모여요. 복구하면 원래대로 돌아가고, 완전 삭제하면 되돌릴 수 없어요.</p>
     <div id="trashList"></div>`)+panel("engage",`
     <h2 class="ad-h2">오늘 들러 볼 게시물 <span class="small" id="engDate"></span></h2>
-    <p class="small">사주·궁합·운세·심리 해시태그에서 반응이 있으면서 댓글이 아직 많지 않은 최근 3일 게시물이에요. 링크를 열고 마음에 드는 게시물에 <b>직접</b> 좋아요·댓글·팔로우해 주세요. 댓글 예시는 게시물을 보고 살짝 바꿔 쓰면 더 자연스러워요. 하루 10분, 10~15개면 충분해요. (자동으로 댓글을 달면 인스타 규칙 위반이라 사람이 직접 해야 해요)</p>
+    <p class="small">사주·궁합·운세·심리 해시태그에서 반응이 있으면서 댓글이 아직 많지 않은 최근 3일 게시물이에요. 링크를 열고 마음에 드는 게시물에 <b>직접</b> 좋아요·댓글·팔로우해 주세요. 댓글 예시는 <b>공감</b>(완전 내 얘기) · <b>질문</b>(글쓴이가 답글 달기 좋아 대화가 이어짐) · <b>칭찬·저장</b> 세 가지예요. 하나 골라 게시물을 보고 살짝 바꿔 쓰면 더 자연스러워요. 하루 10분, 10~15개면 충분해요. (자동으로 댓글을 달면 인스타 규칙 위반이라 사람이 직접 해야 해요)</p>
     <div id="engList"><p class="small">불러오는 중…</p></div>`)+panel("backup",`
     <h2 class="ad-h2">백업과 정리</h2>
     <div class="ad-card ad-backup">
@@ -252,7 +252,8 @@ async function loadEngage(){
     ${L.map(x=>`<div class="eng-row">
       <div class="eng-meta"><span class="eng-tag">#${esc(x.tag)}</span> ♥ ${fmt(x.likes)} · 💬 ${fmt(x.comments)} · ${x.hours}시간 전${x.type==="VIDEO"?" · 릴스":x.type==="CAROUSEL_ALBUM"?" · 넘겨 보기":""}</div>
       <p class="eng-cap">${esc(x.cap)}</p>
-      ${x.ideas.map(t=>`<div class="eng-idea"><span>${esc(t)}</span><button class="mini" data-copy="${esc(t)}">복사</button></div>`).join("")}
+      ${x.ideas.map(o=>{const s=typeof o==="string"?o:o.s, ty=typeof o==="string"?"":o.t;
+        return `<div class="eng-idea">${ty?`<em class="eng-ty ty-${ty==="공감"?"a":ty==="질문"?"b":"c"}">${esc(ty)}</em>`:""}<span>${esc(s)}</span><button class="mini" data-copy="${esc(s)}">복사</button></div>`;}).join("")}
       <a class="btn eng-open" href="${esc(x.url)}" target="_blank" rel="noopener">게시물 열기 →</a></div>`).join("")||'<p class="small">오늘은 고를 만한 게시물이 없어요.</p>'}</details>`).join("")
     +(total?"":'<p class="small">오늘은 고를 만한 게시물이 없어요.</p>');
 }
