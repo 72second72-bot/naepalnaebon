@@ -37,7 +37,7 @@ async function load(){
   try{ sessionStorage.setItem("adminPw",pw); }catch(e){}
   $("#login").hidden=true; $("#dash").hidden=false;
   render(stats);
-  page=0; loadRecords(); loadTrash(); loadGhDetail();
+  page=0; loadRecords(); loadTrash(); loadGhDetail(); loadEngage();
 }
 
 // ---------- 궁합 기록 풀어 읽기 ----------
@@ -213,7 +213,10 @@ function render(s){
     <div id="records"></div>`)+panel("trash",`
     <h2 class="ad-h2">삭제함</h2>
     <p class="small">삭제한 기록은 통계에서 빠지고 여기에 모여요. 복구하면 원래대로 돌아가고, 완전 삭제하면 되돌릴 수 없어요.</p>
-    <div id="trashList"></div>`)+panel("backup",`
+    <div id="trashList"></div>`)+panel("engage",`
+    <h2 class="ad-h2">오늘 들러 볼 게시물 <span class="small" id="engDate"></span></h2>
+    <p class="small">사주·궁합·운세·심리 해시태그에서 반응이 있으면서 댓글이 아직 많지 않은 최근 3일 게시물이에요. 링크를 열고 마음에 드는 게시물에 <b>직접</b> 좋아요·댓글·팔로우해 주세요. 댓글 예시는 게시물을 보고 살짝 바꿔 쓰면 더 자연스러워요. 하루 10분, 10~15개면 충분해요. (자동으로 댓글을 달면 인스타 규칙 위반이라 사람이 직접 해야 해요)</p>
+    <div id="engList"><p class="small">불러오는 중…</p></div>`)+panel("backup",`
     <h2 class="ad-h2">백업과 정리</h2>
     <div class="ad-card ad-backup">
       <p>기록은 자동으로 지워지지 않아요. 필요할 때 <b>먼저 백업한 뒤</b> 오래된 기록을 정리하세요. 백업 파일은 엑셀에서 바로 열려요.</p>
@@ -236,6 +239,27 @@ function render(s){
   $("#dlAll").onclick=()=>backup("all");
   $("#purge").onclick=purge;
 }
+
+// ---------- 오늘 들러 볼 게시물 (tools/engage.py가 매일 아침 만드는 engage/today.json) ----------
+async function loadEngage(){
+  const box=$("#engList"); if(!box) return;
+  let E=null; try{ E=await (await fetch("engage/today.json?"+Date.now())).json(); }catch(e){}
+  if(!E){ box.innerHTML='<p class="small">아직 목록이 없어요. 매일 아침 7시 40분에 만들어져요.</p>'; return; }
+  $("#engDate").textContent=E.date;
+  const lab=E.labels||{saju:"사주",gunghap:"궁합",unse:"운세",psych:"심리·공감"};
+  const total=Object.values(E.lists).reduce((s,L)=>s+L.length,0);
+  box.innerHTML=Object.entries(E.lists).map(([k,L],i)=>`<details class="eng" ${i<2?"open":""}><summary><b>${esc(lab[k]||k)}</b> <span class="small">${L.length}개</span></summary>
+    ${L.map(x=>`<div class="eng-row">
+      <div class="eng-meta"><span class="eng-tag">#${esc(x.tag)}</span> ♥ ${fmt(x.likes)} · 💬 ${fmt(x.comments)} · ${x.hours}시간 전${x.type==="VIDEO"?" · 릴스":x.type==="CAROUSEL_ALBUM"?" · 넘겨 보기":""}</div>
+      <p class="eng-cap">${esc(x.cap)}</p>
+      ${x.ideas.map(t=>`<div class="eng-idea"><span>${esc(t)}</span><button class="mini" data-copy="${esc(t)}">복사</button></div>`).join("")}
+      <a class="btn eng-open" href="${esc(x.url)}" target="_blank" rel="noopener">게시물 열기 →</a></div>`).join("")||'<p class="small">오늘은 고를 만한 게시물이 없어요.</p>'}</details>`).join("")
+    +(total?"":'<p class="small">오늘은 고를 만한 게시물이 없어요.</p>');
+}
+document.addEventListener("click",async e=>{
+  const b=e.target.closest("[data-copy]"); if(!b) return;
+  try{ await navigator.clipboard.writeText(b.dataset.copy); b.textContent="복사됨 ✓"; }catch(_){ b.textContent="길게 눌러 복사"; }
+});
 
 // ---------- 궁합 점수 자세히 ----------
 async function loadGhDetail(){
