@@ -20,19 +20,26 @@ EPOCH=date(2026,10,12)   # 월요일. 금=주말 묶음, 일=다음 주 묶음, 
 CX=(150+(W-170))/2       # 인스타 오른쪽 버튼에 가리지 않는 가운데
 
 # ---------- 주제 고르기 ----------
+SAY="오늘"   # 저녁에 내일 것을 미리 올릴 때 post_reel.py가 "내일"로 바꿈 → '오늘' 주제 글이 '내일 ~'로
 def span_days(d0,span):
     mon=d0-timedelta(days=d0.weekday())
     if span=="today": return [d0]
     if span=="week": return [mon+timedelta(days=i) for i in range(7)]
     if span=="weekend": return [mon+timedelta(days=5),mon+timedelta(days=6)]
     return [mon+timedelta(days=7+i) for i in range(7)]   # next
-def theme_of(d0):
+def _theme(d0):
     wk=(d0-EPOCH).days//7; w=d0.weekday()
     if w==4: g=TP.keep(RT["weekend"],d0); return g[wk%len(g)]
     if w==6: g=TP.keep(RT["next"],d0); return g[wk%len(g)]
     g=TP.keep(RT["general"],d0); pos=[0,1,2,3,None,4][w]   # 쉬는 주제(이별·재회)는 빼고
     return g[(wk*5+pos)%len(g)]
-def caption_head(d0): return f"{d0.month}월 {d0.day}일 · {theme_of(d0)['caption']}"
+def theme_of(d0):
+    t=_theme(d0)
+    if SAY!="오늘" and t.get("span")=="today": t=json.loads(json.dumps(t,ensure_ascii=False).replace("오늘",SAY))
+    return t
+def caption_head(d0):
+    if SAY=="내일": return f"{d0.month}월 {d0.day}일({T.WEEK[d0.weekday()]}) 미리 보기 · {theme_of(d0)['caption']}"
+    return f"{d0.month}월 {d0.day}일 · {theme_of(d0)['caption']}"
 
 # ---------- 그림 조각(레이어) ----------
 def txt(s,font,fill=WHITE):
@@ -120,7 +127,7 @@ def scene_cover(d0,th):
     return els,[("whoosh",0.05),("pop",0.6),("pop",0.85),("ding",1.7)]
 def scene_how(d0,th):
     ts,tb=T.day_pillar(d0); gz=f"{T.STEM_KR[ts]}{T.BR_KR[tb]}일"
-    sp={"today":f"오늘 일진({gz})과","week":"이번 주 7일 일진과","weekend":"토·일 이틀 일진과","next":"다음 주 7일 일진과"}[th["span"]]
+    sp={"today":f"{SAY} 일진({gz})과","week":"이번 주 7일 일진과","weekend":"토·일 이틀 일진과","next":"다음 주 7일 일진과"}[th["span"]]
     lab=th["label"]; j="을" if (ord(lab[-1])-0xAC00)%28 else "를"
     els=[El(txt("어떻게 골랐을까?",EB(96)),CX,450,0.05,"pop")]
     for k,ln in enumerate([f"{sp} 12띠의 합·충,","오행이 서로 돕는지 부딪히는지로",f"{lab}{j} 계산했어요"]):

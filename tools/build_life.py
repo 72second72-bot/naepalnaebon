@@ -199,6 +199,9 @@ def build_line(today):
 if __name__=="__main__":
     mode=sys.argv[1] if len(sys.argv)>1 else "line"
     today=date.fromisoformat(sys.argv[2]) if len(sys.argv)>2 else kst_today()
+    # 아침 글(오늘의 한 줄)은 예약 실행이 오후 2시 넘어 밀리면 그날은 건너뜀 (수동 실행은 그대로)
+    if mode=="line" and len(sys.argv)<=2 and os.environ.get("GITHUB_EVENT_NAME")=="schedule" and (datetime.utcnow()+timedelta(hours=9)).hour>=14:
+        print("skip 0 (너무 늦어 건너뜀)"); sys.exit(0)
     stamp,files,caption={"why":build_why,"line":build_line}[mode](today)
     paths=[]
     for k,img in enumerate(files,1):
