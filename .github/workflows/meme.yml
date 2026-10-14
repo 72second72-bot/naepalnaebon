@@ -8,6 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       dry: { description: "true면 게시하지 않고 영상만 만들기", required: false, default: "false" }
+      date: { description: "이 날짜 차례의 릴스를 지금 올리기 (예: 2026-11-22, 비우면 오늘)", required: false, default: "" }
 permissions:
   contents: write
 jobs:
@@ -26,6 +27,7 @@ jobs:
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           DRY: ${{ github.event.inputs.dry == 'true' && '1' || '0' }}
+          REEL_DATE: ${{ github.event.inputs.date }}
         run: python tools/post_meme_reel.py
       - name: 시험 영상 올려 두기
         if: github.event.inputs.dry == 'true'
