@@ -65,6 +65,20 @@ def brand_bar():
     w=lg.width+tag.width+90; im=box(w,82,TINT,41); im.alpha_composite(lg,(30,(82-lg.height)//2)); im.alpha_composite(tag,(lg.width+60,(82-tag.height)//2))
     return im
 
+# 상자 하나: [그림] [이름표 / 글] 을 한 덩어리로 세로·가로 가운데 정렬 (글이 아래로 쳐져 보이지 않게)
+def row_panel(label,text,em,bg,lc,outline=None,font=None,w=X1-X0):
+    es=140; pad=54; gap=40; font=font or EB(58)
+    tb=textblock(text,font,w-2*pad-es-gap,INK,1.3,align="l")
+    pl=txt(label,EB(34),WHITE); ph=62; pw=pl.width+52
+    ch=ph+20+tb.height; h=max(300,max(es,ch)+2*pad)
+    p=box(w,h,bg,40,outline,4); d=ImageDraw.Draw(p)
+    x=pad   # 그림은 늘 같은 자리(왼쪽), 글은 그 옆에 왼쪽 맞춤
+    p.alpha_composite(emoji(em,es),(x,(h-es)//2))
+    tx=x+es+gap; ty=(h-ch)//2
+    d.rounded_rectangle([tx,ty,tx+pw,ty+ph],radius=ph//2,fill=lc); p.alpha_composite(pl,(tx+26,ty+(ph-pl.height)//2))
+    p.alpha_composite(tb,(tx,ty+ph+20))
+    return p
+
 # ---------- 형식별 장면 ----------
 def sc_steps(it):
     els=[El(title_im(it["title"]),CX,330,0.0,"pop")]; sfx=[("pop",0.0)]
@@ -95,14 +109,10 @@ def sc_ohaeng(it):
 def sc_vs(it):
     scenes=[]
     for k,(a,b) in enumerate(it["pairs"]):
-        top=title_im(it["title"],56)
-        def panel(label,text,em,bg,lc):
-            p=box(X1-X0,430,bg,40); d=ImageDraw.Draw(p)
-            pl=txt(label,EB(38),WHITE); pw=pl.width+56; d.rounded_rectangle([40,36,40+pw,100],radius=32,fill=lc); p.alpha_composite(pl,(68,68-pl.height//2))
-            p.alpha_composite(emoji(em,150),(X1-X0-190,30))
-            tb=textblock(text,EB(54),X1-X0-100,INK,1.35); p.alpha_composite(tb,((X1-X0-tb.width)//2,250-tb.height//2+30))
-            return p
-        els=[El(top,CX,300,-1,"up"),El(panel("상상",a,"hope",TINT,ACC),CX,660,0.05,"up"),El(panel("현실",b,"real",SURF,INK),CX,1130,1.25,"pop",0.4)]
+        top=title_im(it["title"],62)
+        pa,pb=row_panel("상상",a,"hope",TINT,ACC),row_panel("현실",b,"real",SURF,INK)
+        ya=900-(pa.height+40+pb.height)//2+pa.height//2; yb=ya+pa.height//2+40+pb.height//2   # 두 상자를 화면 가운데 쪽에 모아서
+        els=[El(top,CX,380,-1,"up"),El(pa,CX,ya,0.05,"up"),El(pb,CX,yb,1.25,"pop",0.4)]
         scenes.append((els,[("whoosh",0.0),("pop",1.25)],3.6))
     return scenes
 def sc_chat(it):
@@ -128,16 +138,12 @@ def sc_chat(it):
     return [(els,sfx,t0+1.3)]
 def sc_pick(it):
     """「너라면?」 둘 중 하나 고르기 → 1 고른 너 / 2 고른 너 (반말)"""
-    def choice(n,text,em,bg,lc):
-        p=box(X1-X0,330,bg,40,lc,4); d=ImageDraw.Draw(p)
-        d.ellipse([40,40,140,140],fill=lc); d.text((90,90),str(n),font=EB(64),fill=WHITE,anchor="mm")
-        p.alpha_composite(emoji(em,140),(X1-X0-180,30))
-        tb=textblock(text,EB(60),X1-X0-120,INK,1.3); p.alpha_composite(tb,((X1-X0-tb.width)//2,210-tb.height//2+20))
-        return p
-    q=[El(title_im(it["title"],80),CX,380,0.0,"pop"),
-       El(choice(1,it["a"],it["ea"],TINT,ACC),CX,700,0.7,"left",0.4),
-       El(choice(2,it["b"],it["eb"],SURF,INK),CX,1080,1.2,"left",0.4),
-       El(gpill("골랐어? 3초 안에!",EB(46)),CX,1400,2.0,"pop")]
+    ca=row_panel("1번",it["a"],it["ea"],TINT,ACC,ACC,EB(60)); cb=row_panel("2번",it["b"],it["eb"],SURF,INK,INK,EB(60))
+    ya=880-(ca.height+40+cb.height)//2+ca.height//2; yb=ya+ca.height//2+40+cb.height//2
+    q=[El(title_im(it["title"],80),CX,420,0.0,"pop"),
+       El(ca,CX,ya,0.7,"left",0.4),
+       El(cb,CX,yb,1.2,"left",0.4),
+       El(gpill("골랐어? 3초 안에!",EB(46)),CX,yb+cb.height//2+110,2.0,"pop")]
     scenes=[(q,[("pop",0.0),("tick",0.7),("tick",1.2),("ding",2.0)],4.4)]
     for n,ans,em,lc,bg in [(1,it["ra"],it["ea"],ACC,TINT),(2,it["rb"],it["eb"],INK,SURF)]:
         lab=txt(f"{n}번 고른 너",EB(72),lc)
