@@ -2,6 +2,7 @@
 import {$, esc} from "./util.js";
 import {initTheme} from "./theme.js";
 import {rpc, statsOn} from "./stats.js";
+import {PLACES, encodeShare} from "./person.js";
 
 initTheme();
 const fmt=n=>Number(n||0).toLocaleString("ko-KR");
@@ -36,8 +37,38 @@ async function load(){
   try{ sessionStorage.setItem("adminPw",pw); }catch(e){}
   $("#login").hidden=true; $("#dash").hidden=false;
   render(stats);
-  page=0; loadRecords(); loadTrash();
+  page=0; loadRecords(); loadTrash(); loadGhDetail();
 }
+
+// ---------- 궁합 기록 풀어 읽기 ----------
+// page 예: 'gunghap·lover·사귐1~3년+4' → 관계·사귄 기간·보너스. score 칸은 보너스 뺀 사주 궁합 점수
+const REL_NAME={lover:"연인",friend:"친구",work:"직장 동료",family:"가족"};
+const SINCE_KEY={"100일전":1,"1년안":2,"1~3년":3,"3년넘음":4};
+const SINCE_NAME={"100일전":"100일 전","1년안":"1년 안","1~3년":"1~3년","3년넘음":"3년 넘음"};
+function ghInfo(r){
+  if(r.kind!=="gunghap") return null;
+  const p=String(r.page||"").split("·");
+  const rel=p[1]||"lover", m=(p[2]||"").match(/^사귐(.+)\+(\d+)$/);
+  const since=m?m[1]:null, bonus=m?+m[2]:0, base=r.score;
+  return {rel,since,bonus,base,total:base==null?null:Math.min(100,base+bonus)};
+}
+// 기록 → 결과 화면 주소 (&adm=1: 관리자가 열어 본 건 통계에 안 셈). 윤달 여부는 저장하지 않아 평달로 열림
+function rawOf(x){
+  const p=(PLACES.find(([,l])=>l===x.place)||PLACES[0])[0];
+  return {n:x.name||"",g:x.gender||"",c:x.cal||"s",lp:"",y:x.birth_y??"",m:x.birth_m??"",d:x.birth_d??"",t:x.birth_time||"",p};
+}
+function resultUrl(r){
+  if(r.kind==="saju") return "./#"+encodeShare({s:rawOf(r)})+"&adm=1";
+  if(r.kind==="gunghap"&&r.partner){
+    const gi=ghInfo(r);
+    return "./gunghap.html#"+encodeShare({a:rawOf(r),b:rawOf(r.partner)})+"&r="+gi.rel+(gi.since?"&c="+SINCE_KEY[gi.since]:"")+"&adm=1";
+  }
+  return null;
+}
+const scoreText=r=>{
+  const gi=ghInfo(r); if(!gi||gi.base==null) return "";
+  return gi.bonus?` ${gi.total}점 <span class="small">(사주 ${gi.base} + 사귐 ${gi.bonus} · ${esc(SINCE_NAME[gi.since]||gi.since)})</span>`:` ${gi.base}점`;
+};
 
 // ---------- 그리는 부품 ----------
 const tile=(label,v,sub)=>`<div class="ad-tile"><div class="ad-tl">${label}</div><div class="ad-tv">${fmt(v)}</div>${sub?`<div class="ad-ts">${sub}</div>`:""}</div>`;
@@ -167,6 +198,10 @@ function render(s){
       ${barList("궁합 점수대",s.score,Object.fromEntries([50,60,70,80,90].map(n=>[String(n),n+"점대"])),["50","60","70","80","90"])}
     </div>
 
+    <h2 class="ad-h2">궁합 점수 자세히</h2>
+    <p class="small">사주 궁합 점수(보너스 뺀 점수)와 '사귀는 중' 보너스를 나눠 셌어요. 최종 점수 = 사주 궁합 점수 + 보너스(최대 100점).</p>
+    <div id="ghDetail"><p class="small">불러오는 중…</p></div>
+
   `)+panel("records",`
     <h2 class="ad-h2">실행 기록</h2>
     <p class="small">선택한 기간의 사주·궁합 실행이에요. 이름 저장에 동의하지 않은 사람은 이름이 가려져 있어요. 지운 기록은 삭제함으로 가요.</p>
@@ -202,6 +237,40 @@ function render(s){
   $("#purge").onclick=purge;
 }
 
+// ---------- 궁합 점수 자세히 ----------
+async function loadGhDetail(){
+  const box=$("#ghDetail"); if(!box||!stats) return;
+  const rows=[]; let off=0, total=0;
+  try{
+    do{
+      const d=await call("get_records",{d_from:range()===0?null:String(stats.from).slice(0,10),d_to:null,kinds:"gunghap",lim:5000,off,q:null,trash:false});
+      total=d.total; rows.push(...d.rows); off+=5000;
+    }while(off<total);
+  }catch(e){ box.innerHTML=`<p class="err">${esc(e.message)}</p>`; return; }
+  const G=rows.map(ghInfo).filter(g=>g&&g.base!=null);
+  if(!G.length){ box.innerHTML='<p class="small">이 기간에는 궁합 기록이 없어요.</p>'; return; }
+  const cnt=(arr,key)=>arr.reduce((o,g)=>{const k=key(g); if(k!=null) o[k]=(o[k]||0)+1; return o;},{});
+  const band=n=>String(Math.min(90,Math.floor(n/10)*10));
+  const BANDS=["40","50","60","70","80","90"], BL=Object.fromEntries(BANDS.map(n=>[n,n==="90"?"90~100점":n+"점대"]));
+  const avg=(arr,f)=>arr.length?(arr.reduce((s,g)=>s+f(g),0)/arr.length).toFixed(1):"-";
+  const lovers=G.filter(g=>g.rel==="lover"), dating=G.filter(g=>g.bonus>0);
+  box.innerHTML=`
+    <div class="ad-tiles">
+      ${tile("궁합 실행",G.length)}
+      <div class="ad-tile"><div class="ad-tl">평균 사주 궁합 점수</div><div class="ad-tv">${avg(G,g=>g.base)}</div><div class="ad-ts">보너스 뺀 점수</div></div>
+      <div class="ad-tile"><div class="ad-tl">평균 최종 점수</div><div class="ad-tv">${avg(G,g=>g.total)}</div><div class="ad-ts">보너스 포함</div></div>
+      <div class="ad-tile"><div class="ad-tl">사귀는 중 체크</div><div class="ad-tv">${fmt(dating.length)}</div><div class="ad-ts">연인 궁합 ${fmt(lovers.length)}건 중 ${pct(dating.length,lovers.length)}% · 평균 보너스 +${avg(dating,g=>g.bonus)}</div></div>
+    </div>
+    <div class="ad-grid3">
+      ${barList("최종 점수대 (보너스 포함)",cnt(G,g=>band(g.total)),BL,BANDS)}
+      ${barList("사주 궁합 점수대 (보너스 제외)",cnt(G,g=>band(g.base)),BL,BANDS)}
+      ${barList("관계",cnt(G,g=>g.rel),REL_NAME,Object.keys(REL_NAME))}
+      ${barList("사귄 기간 (연인 궁합)",cnt(lovers,g=>g.since||"none"),{...SINCE_NAME,none:"체크 안 함"},[...Object.keys(SINCE_NAME),"none"])}
+      ${barList("보너스 점수",cnt(dating,g=>"+"+g.bonus),{},["+2","+3","+4","+5"])}
+      ${barList("사귄 기간별 평균 사주 궁합 점수",Object.fromEntries(Object.keys(SINCE_NAME).map(k=>[k,Math.round(+avg(dating.filter(g=>g.since===k),g=>g.base)||0)]).filter(([,v])=>v)),SINCE_NAME,Object.keys(SINCE_NAME))}
+    </div>`;
+}
+
 // ---------- 기록 목록 (페이지 나눔) ----------
 async function loadRecords(){
   const box=$("#records"); if(!box||!stats) return;
@@ -212,12 +281,12 @@ async function loadRecords(){
   const pages=Math.max(1,Math.ceil(d.total/PAGE_SIZE));
   const rows=d.rows.map(r=>{
     const pt=r.partner;
-    return `<tr><td><input type="checkbox" class="sel" value="${r.id}" aria-label="선택"></td><td>${kst(r.created_at)}</td><td>${r.kind==="saju"?"사주":"궁합"}${r.score!=null?` ${r.score}점`:""}</td>
+    return `<tr><td><input type="checkbox" class="sel" value="${r.id}" aria-label="선택"></td><td>${kst(r.created_at)}</td><td>${r.kind==="saju"?"사주":`궁합${r.page&&ghInfo(r).rel!=="lover"?` <span class="small">${esc(REL_NAME[ghInfo(r).rel]||"")}</span>`:""}${scoreText(r)}`}</td>
       <td>${esc(r.name||"")}${r.consent?"":' <span class="small">(가림)</span>'}</td><td>${g(r.gender)}</td><td>${birth(r)}</td><td>${esc(r.place||"")}</td>
       <td class="hanja">${esc(r.ilju||"")}</td><td>${esc(r.strength||"")}</td>
       <td>${pt?`${esc(pt.name||"")} ${g(pt.gender)} ${birth(pt)} <span class="hanja">${esc(pt.ilju||"")}</span>`:""}</td>
       <td>${esc(SRC[r.src]||r.src||"")}</td><td>${esc([r.os,r.browser].filter(Boolean).join(" · "))}</td>
-      <td><button class="mini danger" data-del="${r.id}">삭제</button></td></tr>`;
+      <td>${resultUrl(r)?`<a class="mini" href="${resultUrl(r)}" target="_blank" rel="noopener">결과 보기</a> `:""}<button class="mini danger" data-del="${r.id}">삭제</button></td></tr>`;
   }).join("");
   box.innerHTML=`
     <div class="ad-tools"><label class="small"><input type="checkbox" id="selAll"> 이 쪽 전체 선택</label>
@@ -235,6 +304,12 @@ async function loadRecords(){
   $("#next").onclick=()=>{page++; loadRecords();};
   wireSelect(box,"#selAll");
   box.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>trash([+b.dataset.del]));
+  // 줄을 누르면 결과 화면을 새 탭으로 (체크박스·버튼·링크를 누른 건 제외)
+  box.querySelectorAll("tbody tr").forEach((tr,i)=>{
+    const u=d.rows[i]&&resultUrl(d.rows[i]); if(!u) return;
+    tr.classList.add("ad-click"); tr.title="누르면 이 사람의 결과 화면이 새 탭으로 열려요";
+    tr.onclick=e=>{ if(e.target.closest("input,button,a,label")) return; window.open(u,"_blank","noopener"); };
+  });
   $("#delSel").onclick=()=>{ const ids=selected(box); if(!ids.length){$("#recMsg").textContent="삭제할 기록을 선택하세요."; return;} trash(ids); };
 }
 
@@ -249,7 +324,7 @@ async function trash(ids){
 }
 async function refreshAfterChange(){ // 통계 숫자도 바뀌므로 다시 불러오기
   try{ stats=await call("get_stats",{days:range()}); render(stats); }catch(e){}
-  loadRecords(); loadTrash();
+  loadRecords(); loadTrash(); loadGhDetail();
 }
 
 // ---------- 삭제함 ----------
@@ -306,7 +381,7 @@ document.querySelectorAll(".ad-tabs [data-tab]").forEach(b=>b.onclick=()=>{
 // ---------- 백업 (CSV, 엑셀에서 한글이 깨지지 않게 BOM 포함) ----------
 const COLS=[["id","번호"],["created_at","시각(한국)"],["kind","종류"],["page","페이지"],["consent","이름 동의"],["name","이름"],["gender","성별"],["age_band","연령대"],["cal","양/음력"],
  ["birth_y","출생 연"],["birth_m","출생 월"],["birth_d","출생 일"],["birth_time","출생 시각"],["time_known","시간 앎"],["place","출생지"],["ilju","일주"],["ilgan","일간"],["ddi","띠"],
- ["strength","강약"],["el_many","많은 오행"],["el_few","없는 오행"],["score","궁합 점수"],["src","유입"],["referrer","들어온 사이트"],["via_share","공유 링크"],["revisit","재방문"],
+ ["strength","강약"],["el_many","많은 오행"],["el_few","없는 오행"],["score","사주 궁합 점수(보너스 제외)"],["gh_rel","궁합 관계"],["gh_since","사귄 기간"],["gh_bonus","사귐 보너스"],["gh_total","최종 궁합 점수"],["src","유입"],["referrer","들어온 사이트"],["via_share","공유 링크"],["revisit","재방문"],
  ["device","기기"],["os","운영체제"],["browser","브라우저"],["screen","화면"],["new_today","오늘 첫 방문"]];
 const PCOLS=["name","gender","age_band","cal","birth_y","birth_m","birth_d","birth_time","place","ilju","strength"];
 const cell=v=>{ if(v==null) return ""; const s=String(v); return /[",\n]/.test(s)?`"${s.replace(/"/g,'""')}"`:s; };
@@ -325,6 +400,7 @@ async function backup(kinds){
   const csvTime=iso=>new Date(iso).toLocaleString("sv-SE",{timeZone:"Asia/Seoul"}).slice(0,16);
   const nice=(k,v)=>v==null?v:k==="created_at"?csvTime(v):k==="kind"?({saju:"사주",gunghap:"궁합",visit:"방문",share:"공유"}[v]||v)
     :k==="gender"?g(v):k==="cal"?(v==="l"?"음력":"양력"):k==="src"?(SRC[v]||v):typeof v==="boolean"?(v?"예":"아니요"):v;
+  all.forEach(r=>{ const gi=ghInfo(r); if(gi){ r.gh_rel=REL_NAME[gi.rel]||gi.rel; r.gh_since=gi.since?SINCE_NAME[gi.since]||gi.since:""; r.gh_bonus=gi.bonus; r.gh_total=gi.total; } });
   const lines=all.map(r=>COLS.map(([k])=>cell(nice(k,r[k]))).concat(PCOLS.map(k=>cell(nice(k,r.partner?.[k])))).join(","));
   const csv="﻿"+head.join(",")+"\n"+lines.join("\n");
   const a=document.createElement("a");
