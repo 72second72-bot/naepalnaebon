@@ -849,3 +849,5 @@ table.ddi-big td a{display:block;color:inherit;text-decoration:none}
   .tc-back:hover{transform:translateY(-14px);z-index:2;position:relative}
   .tc-back.picked{transform:translateY(-18px) scale(1.04);z-index:3;position:relative}
 }
+.tr-tip{color:var(--accent);font-weight:700;white-space:nowrap}
+.tr-spread.done .tc-back:not(.picked){filter:saturate(.2) brightness(1.3);transform:none;pointer-events:none}

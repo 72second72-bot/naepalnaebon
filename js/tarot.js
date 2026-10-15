@@ -129,7 +129,7 @@ function spread(){
   const box=$("#tarot"); box.hidden=false;
   box.innerHTML=`<div class="wrap">
     <h2 class="tr-h">${TOPICS[topic].ic} ${esc(cur.p.name)}님, ${esc(TOPICS[topic].q)}</h2>
-    <p class="tr-guide">마음속으로 질문을 떠올리고, 끌리는 카드 <b id="tleft">${cur.need}</b>장을 골라 주세요.</p>
+    <p class="tr-guide" id="tguide">마음속으로 질문을 떠올리고, 끌리는 카드 <b id="tleft">${cur.need}</b>장을 골라 주세요.${cur.need===1?' <span class="tr-tip">(오늘 질문은 딱 1장! 연애·일·재물은 3장을 골라요)</span>':''}</p>
     <div class="tr-spread" role="group" aria-label="뒤집힌 카드 22장">
       ${cur.deck.map((x,k)=>`<button type="button" class="tc-back" data-k="${k}" aria-label="${k+1}번째 카드"></button>`).join("")}
     </div></div>`;
@@ -140,9 +140,11 @@ function spread(){
     if(picks.length===cur.need){
       ls.set(cur.key,JSON.stringify(picks)); track("visit",{page:"tarot·뽑기·"+topic,new_today:false});
       const p=cur.p, t0=Date.now();
+      box.querySelector(".tr-spread").classList.add("done");
+      $("#tguide").innerHTML=`<b>${cur.need===1?"이 카드로 할게요!":"세 장을 다 골랐어요!"}</b> 카드를 뒤집는 중…`;
       server("tarot_draw",{who:cur.who,topic,name:p.name,birth_y:String(p.y),birth_m:String(p.m),birth_d:String(p.d),
         cards:cur.cards.map(x=>[x.i,x.rev?1:0]),device:matchMedia("(max-width:767px)").matches?"mobile":"pc",src:(document.referrer?new URL(document.referrer).hostname:"direct").slice(0,30)})
-        .then(r=>{ if(r&&r.length===cur.need) cur.cards=toCards(r); setTimeout(()=>show(false),Math.max(0,550-(Date.now()-t0))); });
+        .then(r=>{ if(r&&r.length===cur.need) cur.cards=toCards(r); setTimeout(()=>show(false),Math.max(0,1300-(Date.now()-t0))); });
     }
   });
   box.scrollIntoView({behavior:"smooth",block:"start"});
