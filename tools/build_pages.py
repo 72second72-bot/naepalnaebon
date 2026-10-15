@@ -105,7 +105,7 @@ def page(path,title,desc,body,og="og.png",depth=1):
 <script>(function(){{var t;try{{t=localStorage.getItem("theme");}}catch(e){{}}if(t==="system")document.documentElement.removeAttribute("data-theme");else document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light");}})();</script>
 </head>
 <body>
-<div class="wrap" style="padding-top:20px"><div class="topbar"><a class="brand" href="{up}">내팔<b>내본</b></a><nav class="nav" aria-label="메뉴"><a href="{up}"><span class="nav-ic" aria-hidden="true">🔮</span>사주 보기</a><a href="{up}gunghap.html"><span class="nav-ic" aria-hidden="true">💞</span>궁합 보기</a><a href="{up}{DDI_Y}/"{' aria-current="page"' if path[:4].isdigit() else ""}><span class="nav-ic" aria-hidden="true">{DDI_IC}</span>띠별 운세</a><a href="{up}today/"{' aria-current="page"' if path.startswith("today") else ""}><span class="nav-ic" aria-hidden="true">☀️</span>오늘의 운세</a></nav></div></div>
+<div class="wrap" style="padding-top:20px"><div class="topbar"><a class="brand" href="{up}">내팔<b>내본</b></a><nav class="nav" aria-label="메뉴"><a href="{up}"><span class="nav-ic" aria-hidden="true">🔮</span>사주 보기</a><a href="{up}gunghap.html"><span class="nav-ic" aria-hidden="true">💞</span>궁합 보기</a><a href="{up}{DDI_Y}/"{' aria-current="page"' if path[:4].isdigit() else ""}><span class="nav-ic" aria-hidden="true">{DDI_IC}</span>띠별 운세</a><a href="{up}today/"{' aria-current="page"' if path.startswith("today") else ""}><span class="nav-ic" aria-hidden="true">☀️</span>오늘의 운세</a><a href="{up}tarot.html"><span class="nav-ic" aria-hidden="true">🃏</span>타로</a></nav></div></div>
 <main class="seo"><div class="wrap">
 {body}
 <p class="foot-links"><a href="{up}">사주 보기</a> · <a href="{up}gunghap.html">궁합 보기</a> · <a href="{up}{DDI_Y}/">{DDI_Y} 띠별 운세</a> · <a href="{up}ilju/">60일주 풀이</a> · <a href="{up}gunghap-ddi/">띠 궁합</a> · <a href="{up}terms/">사주 용어 사전</a> · <a href="{up}guide.html">이용 안내</a> · <a href="{up}privacy.html">개인정보처리방침</a></p>
@@ -127,7 +127,7 @@ def cta(src,up="../"):
   <a class="seo-btn line" href="{up}gunghap.html?utm_source={src}">궁합 보기</a>
 </div>'''
 
-URLS=[("",1.0),("gunghap.html",0.9),("guide.html",0.3),("privacy.html",0.2)]
+URLS=[("",1.0),("gunghap.html",0.9),("tarot.html",0.8),("guide.html",0.3),("privacy.html",0.2)]
 
 # ---------- 띠별 신년운세: tools/build_year.py (연도별, 매년 10월 자동 생성) ----------
 def ddi_site():

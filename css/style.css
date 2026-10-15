@@ -751,3 +751,58 @@ table.ddi-big td a{display:block;color:inherit;text-decoration:none}
 .sg-note{margin:0 0 14px;font-size:13.5px;color:var(--sub)}
 .sg-act{display:flex;gap:8px;flex-wrap:wrap}.sg-act .btn{padding:10px 16px;font-size:14.5px}
 .sg-x{position:absolute;top:12px;right:14px;font:inherit;font-size:13px;font-weight:700;background:none;border:0;color:var(--sub);cursor:pointer}
+
+/* ===== 타로 (tarot.html, js/tarot.js) ===== */
+.tr-card .field{margin-bottom:16px}
+.tr-seg span{font-size:14.5px;padding:9px 4px}
+.tr-q{margin:10px 2px 0}
+.opt{font-style:normal;font-weight:500;color:var(--sub);font-size:13px}
+.tarot{padding:34px 0 10px}
+.tr-h{font-size:24px;margin:0 0 8px;text-wrap:balance}
+.tr-guide{color:var(--sub);margin:0 0 18px}
+.tr-spread{display:grid;grid-template-columns:repeat(auto-fill,minmax(50px,1fr));gap:8px;max-width:760px}
+.tc-back{aspect-ratio:2/3;border:0;border-radius:12px;cursor:pointer;color:#fff;font-size:20px;
+  background:repeating-linear-gradient(45deg,rgba(255,255,255,.09) 0 6px,transparent 6px 12px),linear-gradient(160deg,#E5484D,#C2185B);
+  box-shadow:0 4px 10px rgba(194,24,91,.25),inset 0 0 0 3px rgba(255,255,255,.35);transition:transform .2s,opacity .2s}
+.tc-back:hover{transform:translateY(-4px)}
+.tc-back:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.tc-back.picked{transform:translateY(-10px) scale(1.04);box-shadow:0 0 0 3px #FDEFF1,0 0 0 6px #D6304B,0 10px 18px rgba(194,24,91,.35)}
+.tr-row{display:grid;gap:18px;margin:18px 0}
+.tr-row.n1{grid-template-columns:minmax(0,320px);justify-content:center;text-align:center}
+.tr-row.n3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:620px){.tr-row.n3{grid-template-columns:1fr}.tr-row.n3 .tr-item{display:grid;grid-template-columns:96px 1fr;column-gap:16px;align-items:start}.tr-row.n3 .tr-flip{grid-row:1/5}.tr-row.n3 .tr-pos{grid-column:2}}
+.tr-item{animation:trIn .6s both;animation-delay:var(--d)}
+@keyframes trIn{from{opacity:0;transform:rotateY(90deg) translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.tr-item{animation:none}}
+.tr-pos{margin:0 0 6px;font-weight:800;color:var(--accent);font-size:14px}
+.tc-face{position:relative;aspect-ratio:2/3;max-width:200px;margin:0 auto;border-radius:14px;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  border:2px solid transparent;background-image:linear-gradient(var(--bg),var(--bg)),linear-gradient(160deg,#E5484D,#C2185B);background-origin:border-box;background-clip:padding-box,border-box;box-shadow:0 8px 20px rgba(120,60,70,.14)}
+.tc-face.big{max-width:240px}
+.tc-num{position:absolute;top:8px;left:0;right:0;text-align:center;font-family:"Noto Serif KR",serif;font-weight:900;font-size:13px;color:var(--accent)}
+.tc-art{font-size:46px;line-height:1.1}
+.tc-face.big .tc-art{font-size:70px}
+.tc-face.rev .tc-art{transform:rotate(180deg)}
+.tc-name{font-weight:800;font-size:16px;color:var(--ink)}
+.tc-face.big .tc-name{font-size:21px}
+.tc-en{font-size:11px;color:var(--sub);letter-spacing:.04em}
+.tc-rev{position:absolute;bottom:8px;font-size:11px;font-weight:800;color:#fff;background:#2F4A8A;border-radius:999px;padding:2px 8px}
+.tr-kw{margin:12px 0 4px;font-weight:800;color:var(--accent)}
+.tr-text{margin:0;line-height:1.7}
+.tr-sum,.tr-saju{border-radius:14px;padding:14px 16px;margin:14px 0;line-height:1.7}
+.tr-sum{background:#FDEFF1}
+.tr-saju{background:var(--surface)}
+.tr-saju a{color:var(--accent);font-weight:700;white-space:nowrap}
+.tr-again{background:var(--surface);border-radius:12px;padding:12px 14px;margin:0 0 16px;font-weight:600}
+.tr-next{margin:26px 0 10px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.tr-topics{display:flex;flex-wrap:wrap;gap:8px}
+.tr-note{color:var(--sub);font-size:13px;margin:18px 0 0}
+:root[data-theme="dark"] .tr-sum{background:#3A2530}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tr-sum{background:#3A2530}}
+/* 메뉴 5개 (2026-10-15 타로 추가): 휴대폰에선 윗줄 2개(사주·궁합) + 아랫줄 3개 */
+@media (max-width:520px){.nav{grid-template-columns:repeat(6,1fr)}.nav a{grid-column:span 2;padding:7px 4px;font-size:13.5px}.nav a:nth-child(-n+2){grid-column:span 3;font-size:14.5px}}
+/* 작은 카드: 숫자·역방향 표시를 그림과 겹치지 않게 흐름 안에 */
+.tc-face{padding:10px 6px}
+.tc-num{position:static;margin-bottom:2px}
+.tc-rev{position:static;margin-top:4px}
+.tr-row.n3 .tc-en{display:none}
+.tr-row.n3 .tc-art{font-size:40px}

@@ -46,6 +46,7 @@
 ```
 index.html          사주 보기 (입력 폼은 js/person.js가 채움)
 gunghap.html        궁합 보기 (두 사람 입력)
+tarot.html + js/tarot.js + js/tarot_cards.js  타로 (2026-10-15, 메뉴 맨 끝 🃏): 메이저 22장 정·역방향 × 오늘(1장)·연애·일공부·재물(3장: 지나온 흐름·지금·앞으로) 문장. 같은 사람·같은 날·같은 질문은 같은 결과 — 섞는 순서 = (생년월일 또는 기기 번호 tarotId)+한국 날짜+질문 해시, 고른 자리를 localStorage tarot:날짜:질문:누구에 기억해 '오늘 이 질문은 이미 뽑았어요'. 생년월일(선택, 기기에만 저장)을 넣으면 오늘 일진 천간이 내 일간에게 어떤 십신인지 한 줄. 카드 그림은 직접 그린 CSS 카드 + 이모지(저작권 없음). 통계는 visit page=tarot, 뽑으면 tarot·뽑기·질문
 privacy.html        개인정보처리방침 (문의 72second@naver.com)
 guide.html          이용 안내 (계산 방식, 참고용 고지)
 og.png, favicon.svg 링크 미리보기 이미지, 사이트 아이콘
