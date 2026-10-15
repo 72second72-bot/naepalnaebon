@@ -14,6 +14,8 @@ initTheme();
 trackVisit("tarot");
 
 const ls={get:k=>{try{return localStorage.getItem(k);}catch(e){return null;}},set:(k,v)=>{try{localStorage.setItem(k,v);}catch(e){}}};
+// 주소 끝에 #reset → 이 기기의 '오늘 뽑음' 기억만 지움 (서버 기록은 관리자가 지워야 다시 뽑힘)
+if(location.hash==="#reset"){ try{ Object.keys(localStorage).filter(k=>k.startsWith("tarot2:")).forEach(k=>localStorage.removeItem(k)); }catch(e){} history.replaceState(null,"",location.pathname); }
 const kstNow=()=>new Date(Date.now()+9*36e5);
 const kstDate=()=>kstNow().toISOString().slice(0,10);
 
