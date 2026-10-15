@@ -1,5 +1,6 @@
 // ===== 타로 (2026-10-15) =====
-// 같은 사람(이름+생년월일)·같은 날·같은 질문이면 어느 기기에서 뽑아도 같은 카드:
+// (2026-10-15) 오늘의 카드는 하루 한 번, 이번 주 연애·일·재물은 한 주(월~일)에 한 번
+// 같은 사람(이름+생년월일)·같은 날(주)·같은 질문이면 어느 기기에서 뽑아도 같은 카드:
 //  섞는 순서 = 이름 + 생년월일 + 한국 날짜 + 질문으로 정해진 계산(서버 저장 없음)
 //  고르는 재미는 그대로 두되, 뒤집히는 카드는 섞인 덱의 맨 위부터 차례로 (어느 자리를 눌러도 같은 결과)
 //  같은 기기에선 고른 자리까지 기억해 "오늘 이 질문은 이미 뽑았어요"로 바로 다시 보여 줌
@@ -18,6 +19,14 @@ const ls={get:k=>{try{return localStorage.getItem(k);}catch(e){return null;}},se
 if(location.hash==="#reset"){ try{ Object.keys(localStorage).filter(k=>k.startsWith("tarot2:")).forEach(k=>localStorage.removeItem(k)); }catch(e){} history.replaceState(null,"",location.pathname); }
 const kstNow=()=>new Date(Date.now()+9*36e5);
 const kstDate=()=>kstNow().toISOString().slice(0,10);
+// 이번 주 = 한국 시간 월요일~일요일. 주간 질문은 월요일 날짜로 기록·섞기 (서버 saju._tarot_d와 같은 규칙)
+const weekStart=()=>{ const t=kstNow(); t.setUTCDate(t.getUTCDate()-(t.getUTCDay()+6)%7); return t; };
+const md=t=>`${t.getUTCMonth()+1}월 ${t.getUTCDate()}일`;
+const weekRange=()=>{ const a=weekStart(), b=new Date(a); b.setUTCDate(b.getUTCDate()+6); return `${md(a)}(월) ~ ${md(b)}(일)`; };
+const nextMon=()=>{ const a=weekStart(); a.setUTCDate(a.getUTCDate()+7); return `${a.getUTCMonth()+1}/${a.getUTCDate()}`; };
+const periodOf=t=>TOPICS[t].week?weekStart().toISOString().slice(0,10):kstDate();
+// 조언 문장은 오늘의 카드와 같이 씀 → 주간 카드에선 '오늘'을 '이번 주'로
+const wk=(t,week)=>week?t.replace(/오늘 하루만/g,"이번 주만").replace(/오늘은/g,"이번 주는").replace(/오늘/g,"이번 주에").replace(/이번 주에 (\d+분)/,"하루 $1"):t;
 
 // ---------- 서버 기록 (Supabase saju.tarot, supabase/saju_update_3.sql) ----------
 // 이름 원문은 보내지 않고, 같은 사람인지 확인하는 값(who)만 이름+생년월일을 SHA-256으로 바꿔 보냄 (+ 가린 이름은 서버가 만듦)
@@ -115,7 +124,7 @@ $("#tgo").onclick=async()=>{
   if(typeof p==="string"){ $("#terr").textContent=p; return; }
   ls.set("tarotMe",JSON.stringify(p));
   syncTopic();
-  const who=`${p.name}|${p.y}-${p.m}-${p.d}`, date=kstDate();
+  const who=`${p.name}|${p.y}-${p.m}-${p.d}`, date=periodOf(topic);
   const key=`tarot2:${date}:${topic}:${who}`;
   cur={p,date,key,deck:deck(`${who}|${date}|${topic}`),need:TOPICS[topic].count,who:await whoOf(p)};
   cur.cards=cur.deck.slice(0,cur.need);   // 어느 자리를 골랐든 덱 맨 위부터 → 어느 기기에서도 같은 결과
@@ -131,7 +140,8 @@ function spread(){
   const box=$("#tarot"); box.hidden=false;
   box.innerHTML=`<div class="wrap">
     <h2 class="tr-h">${TOPICS[topic].ic} ${esc(cur.p.name)}님, ${esc(TOPICS[topic].q)}</h2>
-    <p class="tr-guide" id="tguide">마음속으로 질문을 떠올리고, 끌리는 카드 <b id="tleft">${cur.need}</b>장을 골라 주세요.${cur.need===1?' <span class="tr-tip">(오늘 질문은 딱 1장! 연애·일·재물은 3장을 골라요)</span>':''}</p>
+    ${TOPICS[topic].week?`<p class="tr-range">📅 ${weekRange()}</p>`:""}
+    <p class="tr-guide" id="tguide">마음속으로 질문을 떠올리고, 끌리는 카드 <b id="tleft">${cur.need}</b>장을 골라 주세요.${cur.need===1?' <span class="tr-tip">(오늘의 카드는 딱 1장!)</span>':''}</p>
     <div class="tr-spread" role="group" aria-label="뒤집힌 카드 22장">
       ${cur.deck.map((x,k)=>`<button type="button" class="tc-back" data-k="${k}" aria-label="${k+1}번째 카드"></button>`).join("")}
     </div></div>`;
@@ -165,7 +175,7 @@ function show(again){
         <p class="tr-kw">${esc(c.kw[r])}</p>
         <p class="tr-text">${esc(c[topic][r])}</p>
         <div class="tr-detail"><b>카드 이야기</b><p>${esc(m.d[r])}</p></div>
-        <div class="tr-detail"><b>이렇게 해 보세요</b><p>${esc(m.a[r])}</p></div>
+        <div class="tr-detail"><b>이렇게 해 보세요</b><p>${esc(wk(m.a[r],T.week))}</p></div>
         ${T.count===1?`<p class="tr-luck">🍀 오늘의 행운 색 <b>${esc(m.lc)}</b> · 행운의 물건 <b>${esc(m.li)}</b></p>`:""}
       </div></article>`;}).join("");
   let story="";
@@ -176,17 +186,18 @@ function show(again){
     story=`<div class="tr-sum"><b>세 장 이어 읽기</b>
       <p>${nm}님의 ${esc(T.label)} 흐름은 <b>'${esc(C(a).name)}'</b>의 <b>${esc(K(a))}</b>에서 시작해, 지금은 <b>'${esc(C(b).name)}'</b>처럼 <b>${esc(K(b))}</b>의 시기를 지나고 있어요. 앞으로는 <b>'${esc(C(c).name)}'</b>이 보여 주듯 <b>${esc(K(c))}</b> 쪽으로 흘러가요.</p>
       <p>${tone}</p>
-      <p class="tr-key">🔑 앞으로의 열쇠 · ${esc(MORE[c.i].a[c.rev?1:0])}</p></div>`;
+      <p class="tr-key">🔑 앞으로의 열쇠 · ${esc(wk(MORE[c.i].a[c.rev?1:0],true))}</p></div>`;
   }
   box.innerHTML=`<div class="wrap">
-    ${again?`<p class="tr-again">🔒 오늘 이 질문은 이미 뽑았어요(다른 기기에서 뽑았어도 같아요). 타로는 같은 질문을 하루에 한 번만 묻는 거래요. 내일 다시 뽑을 수 있어요.</p>`:""}
+    ${again?`<p class="tr-again">${T.week?`🔒 ${esc(T.label)}는 이번 주에 이미 뽑았어요(다른 기기에서 뽑았어도 같아요). 같은 질문은 한 주에 한 번! 다음 주 월요일(${nextMon()})에 새 카드가 열려요.`:"🔒 오늘의 카드는 이미 뽑았어요(다른 기기에서 뽑았어도 같아요). 타로는 같은 질문을 하루에 한 번만 묻는 거래요. 내일 다시 뽑을 수 있어요."}</p>`:""}
     <h2 class="tr-h">${T.ic} ${nm}님, ${esc(T.q)}</h2>
+    ${T.week?`<p class="tr-range">📅 ${weekRange()}</p>`:""}
     <div class="tr-row n${T.count}">${items}</div>
     ${story}
     ${sajuLine(cur.p)}
-    <p class="tr-same">✦ 같은 이름·생년월일이면 오늘은 어느 기기에서 뽑아도 같은 카드가 나와요.</p>
+    <p class="tr-same">✦ 같은 이름·생년월일이면 ${T.week?"이번 주엔":"오늘은"} 어느 기기에서 뽑아도 같은 카드가 나와요.${T.week?` 다음 카드는 월요일(${nextMon()})에 열려요.`:""}</p>
     <div class="tr-next">
-      <p class="small">다른 질문은 지금 바로 뽑을 수 있어요.</p>
+      <p class="small">다른 카드도 지금 바로 뽑을 수 있어요.</p>
       <div class="tr-topics">${Object.entries(TOPICS).filter(([k])=>k!==topic).map(([k,t])=>`<button type="button" class="btn line" data-t="${k}">${t.ic} ${esc(t.label)} 뽑기</button>`).join("")}</div>
       <button type="button" class="btn" id="tshare">친구에게 타로 보내기</button><p class="small" id="tmsg"></p>
     </div>
@@ -194,7 +205,7 @@ function show(again){
   </div>`;
   box.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{ document.querySelector(`input[name=topic][value=${b.dataset.t}]`).checked=true; $("#tgo").click(); });
   $("#tshare").onclick=async()=>{
-    const url=location.origin+location.pathname, text="오늘 타로 한 장 뽑아 봐 🔮 같은 질문은 하루 한 번!";
+    const url=location.origin+location.pathname, text="타로 뽑아 봐 🔮 오늘의 카드 + 이번 주 연애·일·재물";
     try{ if(navigator.share){ await navigator.share({title:"내팔내본 타로",text,url}); } else { await navigator.clipboard.writeText(text+" "+url); $("#tmsg").textContent="링크를 복사했어요!"; } track("share",{page:"tarot·share"}); }catch(e){}
   };
   box.scrollIntoView({behavior:"smooth",block:"start"});

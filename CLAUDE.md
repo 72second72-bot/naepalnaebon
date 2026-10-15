@@ -47,6 +47,7 @@
 index.html          사주 보기 (입력 폼은 js/person.js가 채움)
 gunghap.html        궁합 보기 (두 사람 입력)
 tarot.html + js/tarot.js + js/tarot_cards.js  타로 (2026-10-15, 메뉴 맨 끝 🃏): 메이저 22장 정·역방향 × 오늘(1장)·연애·일공부·재물(3장: 지나온 흐름·지금·앞으로) 문장. 이름·생년월일 필수. 같은 사람·같은 날·같은 질문은 어느 기기에서도 같은 결과 — 섞는 순서 = 이름+생년월일+한국 날짜+질문 해시, 고르는 재미는 두되 뒤집히는 카드는 덱 맨 위부터(어느 자리를 눌러도 같음), 같은 기기는 localStorage tarot2:날짜:질문:누구로 '오늘 이 질문은 이미 뽑았어요'. 결과: 꽉 찬 SVG 일러스트 카드(js/tarot.js cardSVG, 카드별 바탕색·무늬 js/tarot_more.js, 역방향은 카드째 뒤집음) + 키워드·질문별 풀이·카드 이야기·조언(오늘은 행운 색·물건, 3장은 '세 장 이어 읽기'+열쇠) + 오늘 일진 천간이 내 일간에게 어떤 십신인지 한 줄. 통계는 visit page=tarot, 뽑으면 tarot·뽑기·질문 → 관리자 '타로' 탭
+  기간 (2026-10-15 운영자 결정): ☀️ 오늘의 카드(1장, 하루 한 번) / 💞💼💰 이번 주 연애·일공부·재물(3장: 지난주의 흐름·이번 주·다음 주로 이어질 흐름, 한국 시간 월~일 한 주에 한 번, 섞기·잠금은 그 주 월요일 날짜). 주간 카드의 조언 문장은 wk()로 '오늘'→'이번 주'. 서버는 supabase/saju_update_4.sql(saju._tarot_d: today=오늘, 나머지=그 주 월요일)
   서버 기록 (2026-10-15 사용자 요청, supabase/saju_update_3.sql): saju.tarot 표(같은 who·한국 날짜·질문은 한 줄, unique) + tarot_check(오늘 이미 뽑았나)·tarot_draw(기록, 이미 있으면 처음 카드 돌려줌)·get_tarot(관리자). who = 브라우저에서 SHA-256('naepalnaebon|이름|생년월일'), 이름 원문은 안 보냄(가린 이름만 저장). 함수가 없거나 끊기면 예전처럼 기기 기억만으로 동작. 관리자 '타로' 탭 '타로 기록 (서버)': 기록 수·사람 수·역방향 비율·질문별·많이 나온 카드 TOP10·나이대·최근 100건
 privacy.html        개인정보처리방침 (문의 72second@naver.com)
 guide.html          이용 안내 (계산 방식, 참고용 고지)
@@ -78,6 +79,8 @@ js/stats.js         통계 기록 (Supabase URL·공개 키 설정 위치, 비�
 js/admin.js, manage.html  관리자 통계 페이지 (2026-10-08 admin.html에서 주소 변경, robots.txt에는 적지 않음) (비밀번호는 Supabase saju.admin에 bcrypt로 저장)
 supabase/saju_setup.sql  최초 설정 (saju 스키마, events/admin 테이블, log_event/get_stats) — 2026-10-07 실행 완료
 supabase/saju_update_2.sql  2차 확장 (deleted_at 삭제함, get_records 검색·삭제함 보기, trash/restore/destroy_records, empty_trash) — 2026-10-07 실행 완료 (get_stats는 DB 안에서 해당 줄만 치환해 적용, 결과는 파일과 동일)
+supabase/saju_update_3.sql  3차 타로 기록(saju.tarot, tarot_check/tarot_draw/get_tarot) — 2026-10-15 실행 완료
+supabase/saju_update_4.sql  4차 타로 기간(주간 질문은 월요일 날짜로 기록)
 supabase/saju_update_1.sql  1차 확장 (전체 저장·이름 가림·궁합 한 줄·유입/기기/결과 항목·get_records·purge_before, 자동 삭제 제거) — 2026-10-07 실행 완료
 tools/build_pages.py 검색용 정적 페이지 생성기: `python tools/build_pages.py` 실행 → 2027/(띠별 신년운세 13쪽), ilju/(60일주 61쪽), gunghap-ddi/(띠 궁합 79쪽), sitemap.xml 생성. 문장을 고치면 다시 실행 후 커밋
 tools/build_more.py  60일주·띠 궁합 페이지 함수 (js/ilju.js, js/johu.js를 읽어 씀)
