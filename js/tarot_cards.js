@@ -137,9 +137,9 @@ export const CARDS=[
 ];
 // 질문 종류
 export const TOPICS={
- today:{label:"오늘",ic:"☀️",q:"오늘 나에게 필요한 메시지",count:1},
- love:{label:"연애",ic:"💞",q:"내 연애, 어떻게 흘러갈까?",count:3},
- work:{label:"일·공부",ic:"💼",q:"일과 공부, 어떻게 풀릴까?",count:3},
- money:{label:"재물",ic:"💰",q:"돈의 흐름, 어떻게 될까?",count:3}
+ today:{label:"오늘",ic:"☀️",q:"오늘 꼭 필요한 메시지",count:1},
+ love:{label:"연애",ic:"💞",q:"연애는 어떻게 흘러갈까?",count:3},
+ work:{label:"일·공부",ic:"💼",q:"일과 공부는 어떻게 풀릴까?",count:3},
+ money:{label:"재물",ic:"💰",q:"돈의 흐름은 어떻게 될까?",count:3}
 };
 export const POS=["지나온 흐름","지금","앞으로"];
