@@ -86,7 +86,7 @@ tools/build_pages.py 검색용 정적 페이지 생성기: `python tools/build_p
 tools/build_more.py  60일주·띠 궁합 페이지 함수 (js/ilju.js, js/johu.js를 읽어 씀)
 tools/promo_cards.py SNS용 카드 이미지(1080×1350) 생성 → promo/2027/ (배포 제외)
 promo/sns/shot.html + make.ps1  인스타 게시물(1080×1350)·스토리(1080×1920) 카드: 실제 결과 화면(가상 예시 인물)을 틀에 넣어 크롬 headless로 캡처 → promo/sns/out/ (로컬 서버 켠 뒤 make.ps1 실행)
-tools/og_make.py     링크 미리보기 이미지 생성 (Pretendard 글꼴 필요)
+tools/og_make.py     링크 미리보기 이미지 생성 (Pretendard 글꼴 필요, 윈도우 경로) — og.png는 2026-10-15부터 tools/og_main.html(HTML) + tools/og_shot.sh(크롬 캡처)로 만듦: 카톡 작은 미리보기에서도 읽히게 글자 크게, 월별 표 뺌, 사주·궁합·타로
 tools/build_today.py 오늘의 띠별 운세: today/index.html + today/날짜.html + today/insta.jpg(1080×1350)·insta-story.jpg(1080×1920) + sitemap 갱신. 문장 tools/data/today_texts.json, 글꼴 tools/fonts, 띠 아이콘 tools/data/icons. 일진은 2000-01-01=戊午 기준 (엔진과 일치 확인)
 .github/workflows/today.yml     매일 한국 00:05 build_today 실행 → 커밋(작성자 황민수) → Vercel 배포
 .github/workflows/newyear.yml   매년 한국 10월 1일 tools/build_year.py 실행 → 다음 해 {연도}/ 띠별 운세 13쪽 + og-{연도}.png + 메뉴·배너 링크를 새해로 (tools/data/site.json에 연도 목록·현재 연도)
