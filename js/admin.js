@@ -3,6 +3,7 @@ import {$, esc} from "./util.js";
 import {initTheme} from "./theme.js";
 import {rpc, statsOn} from "./stats.js";
 import {PLACES, encodeShare} from "./person.js";
+import {CARDS} from "./tarot_cards.js";
 
 initTheme();
 const fmt=n=>Number(n||0).toLocaleString("ko-KR");
@@ -37,7 +38,7 @@ async function load(){
   try{ sessionStorage.setItem("adminPw",pw); }catch(e){}
   $("#login").hidden=true; $("#dash").hidden=false;
   render(stats);
-  page=0; loadRecords(); loadTrash(); loadGhDetail(); loadEngage();
+  page=0; loadRecords(); loadTrash(); loadGhDetail(); loadEngage(); loadTarot();
 }
 
 // ---------- 궁합 기록 풀어 읽기 ----------
@@ -248,7 +249,31 @@ function tarotPanel(s){
   return `<h2 class="ad-h2">타로</h2>
     <p class="small">${RANGE_NAME[range()]} 기준이에요. 같은 이름·생년월일·질문은 하루 한 번만 새로 뽑히고, 다시 열어 본 건 '뽑기'로 세지 않아요.</p>
     <div class="ad-tiles">${tile("타로 화면 열기",opens)}${tile("카드 뽑기",total,opens?`화면 연 사람 100명당 ${Math.round(total/opens*100)}번`:"")}${tile("가장 많이 뽑은 질문",total?Math.max(...Object.values(draws)):0,total?T[Object.entries(draws).sort((a,b)=>b[1]-a[1])[0][0]]:"")}</div>
-    <div class="ad-grid3">${barList("질문별 뽑기",draws,T,Object.keys(T))}</div>`;
+    <div class="ad-grid3">${barList("질문별 뽑기",draws,T,Object.keys(T))}</div>
+    <h2 class="ad-h2">타로 기록 (서버)</h2>
+    <p class="small">같은 사람(이름+생년월일)·같은 날·같은 질문은 한 번만 기록돼요. 이름은 가려서 저장해요.</p>
+    <div id="tarotDetail"><p class="small">불러오는 중…</p></div>`;
+}
+async function loadTarot(){
+  const box=$("#tarotDetail"); if(!box||!stats) return;
+  let R;
+  try{ R=await call("get_tarot",{d_from:range()===0?null:String(stats.from).slice(0,10),lim:5000}); }
+  catch(e){ box.innerHTML=/get_tarot|function|not find|찾을 수/i.test(e.message)?'<p class="small">아직 서버 기록 기능이 켜지지 않았어요. supabase/saju_update_3.sql을 실행하면 보여요.</p>':`<p class="err">${esc(e.message)}</p>`; return; }
+  if(!R.length){ box.innerHTML='<p class="small">이 기간에는 타로 기록이 없어요.</p>'; return; }
+  const T={today:"☀️ 오늘",love:"💞 연애",work:"💼 일·공부",money:"💰 재물"};
+  const people=new Set(R.map(r=>`${r.name}|${r.birth_y}-${r.birth_m}-${r.birth_d}`)).size;
+  const cnt={}, all=[]; R.forEach(r=>(r.cards||[]).forEach(([i,rev])=>{ all.push(rev); const k=CARDS[i]?.name||i; cnt[k]=(cnt[k]||0)+1; }));
+  const revPct=all.length?Math.round(all.filter(Boolean).length/all.length*100):0;
+  const byTopic=R.reduce((o,r)=>(o[r.topic]=(o[r.topic]||0)+1,o),{});
+  const age=r=>r.birth_y?Math.floor((new Date().getFullYear()-r.birth_y)/10)*10:null;
+  const byAge=R.reduce((o,r)=>{const a=age(r); if(a!=null) o[a]=(o[a]||0)+1; return o;},{});
+  const top=Object.fromEntries(Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,10));
+  const cardTxt=r=>(r.cards||[]).map(([i,rev])=>`${CARDS[i]?.ic||""} ${esc(CARDS[i]?.name||i)}${rev?' <span class="small">(역)</span>':""}`).join(" · ");
+  box.innerHTML=`<div class="ad-tiles">${tile("뽑기 기록",R.length)}${tile("뽑은 사람",people)}${tile("역방향 비율",revPct+"%")}</div>
+    <div class="ad-grid3">${barList("질문별 (서버 기록)",byTopic,T,Object.keys(T))}${barList("많이 나온 카드 (상위 10)",top)}${barList("연령대",byAge,AGE,Object.keys(AGE))}</div>
+    <div class="ad-table"><table><thead><tr><th>시각</th><th>이름</th><th>생년월일</th><th>질문</th><th>카드</th><th>기기</th></tr></thead>
+    <tbody>${R.slice(0,100).map(r=>`<tr><td>${kst(r.created_at)}</td><td>${esc(r.name||"")}</td><td>${r.birth_y||""}.${r.birth_m||""}.${r.birth_d||""}</td><td>${T[r.topic]||esc(r.topic)}</td><td style="white-space:normal">${cardTxt(r)}</td><td>${r.device==="mobile"?"휴대폰":r.device==="pc"?"PC":""}</td></tr>`).join("")}</tbody></table></div>
+    ${R.length>100?`<p class="small">최근 100건만 보여요 (전체 ${fmt(R.length)}건).</p>`:""}`;
 }
 
 // ---------- 오늘 들러 볼 게시물 (tools/engage.py가 매일 아침 만드는 engage/today.json) ----------
@@ -360,7 +385,7 @@ async function trash(ids){
 }
 async function refreshAfterChange(){ // 통계 숫자도 바뀌므로 다시 불러오기
   try{ stats=await call("get_stats",{days:range()}); render(stats); }catch(e){}
-  loadRecords(); loadTrash(); loadGhDetail();
+  loadRecords(); loadTrash(); loadGhDetail(); loadTarot();
 }
 
 // ---------- 삭제함 ----------
