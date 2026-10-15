@@ -841,3 +841,11 @@ table.ddi-big td a{display:block;color:inherit;text-decoration:none}
 .tr-sum p{margin:6px 0 0}
 .tr-key{font-weight:700}
 .tr-same{color:var(--sub);font-size:13.5px;margin:6px 0 0}
+/* PC 카드 펼치기 (2026-10-15): 카드를 크게 + 살짝 겹쳐 부채처럼 2줄 11장씩 */
+@media (min-width:860px){
+  .tr-spread{grid-template-columns:repeat(11,60px);gap:18px 0;max-width:none;justify-content:center;padding:14px 38px 6px 0}
+  .tc-back{width:98px;border-radius:14px;box-shadow:-4px 4px 12px rgba(47,74,138,.28),inset 0 0 0 4px rgba(255,255,255,.55),inset 0 0 0 8px rgba(255,255,255,.12)}
+  .tc-back::after{font-size:22px}
+  .tc-back:hover{transform:translateY(-14px);z-index:2;position:relative}
+  .tc-back.picked{transform:translateY(-18px) scale(1.04);z-index:3;position:relative}
+}
