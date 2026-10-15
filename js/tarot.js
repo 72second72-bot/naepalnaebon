@@ -8,7 +8,7 @@ import {CARDS, TOPICS, POS} from "./tarot_cards.js";
 import {MORE} from "./tarot_more.js";
 import {jdn, tenGod, STEM_KR, STEM_EL, BR_KR} from "./engine.js";
 import {initTheme} from "./theme.js";
-import {track, trackVisit} from "./stats.js";
+import {track, trackVisit, rpc, statsOn} from "./stats.js";
 
 initTheme();
 trackVisit("tarot");
@@ -16,6 +16,18 @@ trackVisit("tarot");
 const ls={get:k=>{try{return localStorage.getItem(k);}catch(e){return null;}},set:(k,v)=>{try{localStorage.setItem(k,v);}catch(e){}}};
 const kstNow=()=>new Date(Date.now()+9*36e5);
 const kstDate=()=>kstNow().toISOString().slice(0,10);
+
+// ---------- 서버 기록 (Supabase saju.tarot, supabase/saju_update_3.sql) ----------
+// 이름 원문은 보내지 않고, 같은 사람인지 확인하는 값(who)만 이름+생년월일을 SHA-256으로 바꿔 보냄 (+ 가린 이름은 서버가 만듦)
+async function whoOf(p){
+  const txt=`naepalnaebon|${p.name}|${p.y}-${p.m}-${p.d}`;
+  try{ const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(txt)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join(""); }catch(e){ return null; }
+}
+async function server(fn,p){
+  if(!statsOn()||!p.who) return null;
+  try{ const r=await rpc(fn,{p}); if(!r.ok) return null; const j=await r.json(); return Array.isArray(j)?j:null; }catch(e){ return null; }
+}
+const toCards=a=>a.map(([i,rev])=>({i:+i,rev:!!rev}));
 
 // ---------- 정해진 섞기 ----------
 function hash(s){ let h=1779033703^s.length; for(let i=0;i<s.length;i++){ h=Math.imul(h^s.charCodeAt(i),3432918353); h=h<<13|h>>>19; } return ()=>{ h=Math.imul(h^h>>>16,2246822507); h=Math.imul(h^h>>>13,3266489909); return (h^=h>>>16)>>>0; }; }
@@ -96,16 +108,20 @@ const topicOf=()=>document.querySelector("input[name=topic]:checked").value;
 const syncTopic=()=>{ topic=topicOf(); $("#tq").textContent=TOPICS[topic].q; $("#tcount").textContent=TOPICS[topic].count; };
 document.querySelectorAll("input[name=topic]").forEach(r=>r.onchange=syncTopic); syncTopic();
 
-$("#tgo").onclick=()=>{
+$("#tgo").onclick=async()=>{
   const p=readPerson(); $("#terr").textContent="";
   if(typeof p==="string"){ $("#terr").textContent=p; return; }
   ls.set("tarotMe",JSON.stringify(p));
   syncTopic();
   const who=`${p.name}|${p.y}-${p.m}-${p.d}`, date=kstDate();
   const key=`tarot2:${date}:${topic}:${who}`;
-  cur={p,date,key,deck:deck(`${who}|${date}|${topic}`),need:TOPICS[topic].count};
-  const saved=ls.get(key);
-  if(saved){ picks=JSON.parse(saved); show(true); return; }
+  cur={p,date,key,deck:deck(`${who}|${date}|${topic}`),need:TOPICS[topic].count,who:await whoOf(p)};
+  cur.cards=cur.deck.slice(0,cur.need);   // 어느 자리를 골랐든 덱 맨 위부터 → 어느 기기에서도 같은 결과
+  $("#tgo").disabled=true;
+  const had=await server("tarot_check",{who:cur.who,topic});   // 다른 기기에서 이미 뽑았으면 그 카드
+  $("#tgo").disabled=false;
+  if(had&&had.length===cur.need){ cur.cards=toCards(had); show(true); return; }
+  if(ls.get(key)){ show(true); return; }
   picks=[]; spread();
 };
 
@@ -121,7 +137,13 @@ function spread(){
     const k=+btn.dataset.k; if(picks.includes(k)||picks.length>=cur.need) return;
     picks.push(k); btn.classList.add("picked"); btn.setAttribute("aria-pressed","true");
     $("#tleft").textContent=cur.need-picks.length;
-    if(picks.length===cur.need){ ls.set(cur.key,JSON.stringify(picks)); track("visit",{page:"tarot·뽑기·"+topic,new_today:false}); setTimeout(()=>show(false),550); }
+    if(picks.length===cur.need){
+      ls.set(cur.key,JSON.stringify(picks)); track("visit",{page:"tarot·뽑기·"+topic,new_today:false});
+      const p=cur.p, t0=Date.now();
+      server("tarot_draw",{who:cur.who,topic,name:p.name,birth_y:String(p.y),birth_m:String(p.m),birth_d:String(p.d),
+        cards:cur.cards.map(x=>[x.i,x.rev?1:0]),device:matchMedia("(max-width:767px)").matches?"mobile":"pc",src:(document.referrer?new URL(document.referrer).hostname:"direct").slice(0,30)})
+        .then(r=>{ if(r&&r.length===cur.need) cur.cards=toCards(r); setTimeout(()=>show(false),Math.max(0,550-(Date.now()-t0))); });
+    }
   });
   box.scrollIntoView({behavior:"smooth",block:"start"});
 }
@@ -129,7 +151,7 @@ function spread(){
 function show(again){
   const box=$("#tarot"); box.hidden=false;
   const T=TOPICS[topic], nm=esc(cur.p.name);
-  const drawn=cur.deck.slice(0,cur.need);   // 어느 자리를 골랐든 덱 맨 위부터 → 어느 기기에서도 같은 결과
+  const drawn=cur.cards;
   const items=drawn.map((x,i)=>{const c=CARDS[x.i], m=MORE[x.i], r=x.rev?1:0;
     return `<article class="tr-item" style="--d:${i*0.25}s">
       ${T.count>1?`<p class="tr-pos">${i+1}. ${POS[i]}</p>`:""}
@@ -153,7 +175,7 @@ function show(again){
       <p class="tr-key">🔑 앞으로의 열쇠 · ${esc(MORE[c.i].a[c.rev?1:0])}</p></div>`;
   }
   box.innerHTML=`<div class="wrap">
-    ${again?`<p class="tr-again">🔒 오늘 이 질문은 이미 뽑았어요. 타로는 같은 질문을 하루에 한 번만 묻는 거래요. 내일 다시 뽑을 수 있어요.</p>`:""}
+    ${again?`<p class="tr-again">🔒 오늘 이 질문은 이미 뽑았어요(다른 기기에서 뽑았어도 같아요). 타로는 같은 질문을 하루에 한 번만 묻는 거래요. 내일 다시 뽑을 수 있어요.</p>`:""}
     <h2 class="tr-h">${T.ic} ${nm}님, ${esc(T.q)}</h2>
     <div class="tr-row n${T.count}">${items}</div>
     ${story}
