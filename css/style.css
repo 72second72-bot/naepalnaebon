@@ -366,7 +366,11 @@ a{color:var(--accent)}
 .nav a{display:inline-flex;align-items:center;gap:6px}
 .nav-ic{font-size:1.15em;line-height:1}
 .nav-ic{display:inline-flex;align-items:center;justify-content:center;width:1.55em;height:1.55em;border-radius:50%}
-.nav a[aria-current=page] .nav-ic{background:#fff}
+/* 탭 아이콘 동그라미 (2026-10-15): 모든 탭에 같은 동그라미 — 기본은 연분홍, 선택된 탭은 반투명 흰색(분홍 배경에 녹아들면서 아이콘은 또렷하게) */
+.nav-ic{background:#FDEFF1;transition:background .15s}
+.nav a[aria-current=page] .nav-ic{background:rgba(255,255,255,.28);box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+:root[data-theme="dark"] .nav a:not([aria-current=page]) .nav-ic{background:rgba(255,255,255,.08)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .nav a:not([aria-current=page]) .nav-ic{background:rgba(255,255,255,.08)}}
 /* 월별 운 표: 버튼과 같은 빨간 계열 (연한 분홍 → 진한 다홍) */
 :root{--heat1:#FDE6E8;--heat2:#F8BDC5;--heat3:#EE7C8D;--heat4:#D93652;--heat5:#A3123F;--onheat:#fff}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--heat1:#3A2128;--heat2:#5E2836;--heat3:#8E2F47;--heat4:#C93F5C;--heat5:#F07A8D;--onheat:#fff}}
