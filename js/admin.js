@@ -202,7 +202,7 @@ function render(s){
     <p class="small">사주 궁합 점수(보너스 뺀 점수)와 '사귀는 중' 보너스를 나눠 셌어요. 최종 점수 = 사주 궁합 점수 + 보너스(최대 100점).</p>
     <div id="ghDetail"><p class="small">불러오는 중…</p></div>
 
-  `)+panel("records",`
+  `)+panel("tarot",tarotPanel(s))+panel("records",`
     <h2 class="ad-h2">실행 기록</h2>
     <p class="small">선택한 기간의 사주·궁합 실행이에요. 이름 저장에 동의하지 않은 사람은 이름이 가려져 있어요. 지운 기록은 삭제함으로 가요.</p>
     <div class="ad-search">
@@ -238,6 +238,17 @@ function render(s){
   $("#dlRuns").onclick=()=>backup("runs");
   $("#dlAll").onclick=()=>backup("all");
   $("#purge").onclick=purge;
+}
+
+// ---------- 타로 (방문 기록의 page: tarot = 화면 열기, tarot·뽑기·질문 = 카드 뽑기) ----------
+function tarotPanel(s){
+  const P=s.pages||{}, T={today:"☀️ 오늘",love:"💞 연애",work:"💼 일·공부",money:"💰 재물"};
+  const draws=Object.fromEntries(Object.keys(T).map(k=>[k,P["tarot·뽑기·"+k]||0]));
+  const total=Object.values(draws).reduce((a,b)=>a+b,0), opens=P.tarot||0;
+  return `<h2 class="ad-h2">타로</h2>
+    <p class="small">${RANGE_NAME[range()]} 기준이에요. 같은 이름·생년월일·질문은 하루 한 번만 새로 뽑히고, 다시 열어 본 건 '뽑기'로 세지 않아요.</p>
+    <div class="ad-tiles">${tile("타로 화면 열기",opens)}${tile("카드 뽑기",total,opens?`화면 연 사람 100명당 ${Math.round(total/opens*100)}번`:"")}${tile("가장 많이 뽑은 질문",total?Math.max(...Object.values(draws)):0,total?T[Object.entries(draws).sort((a,b)=>b[1]-a[1])[0][0]]:"")}</div>
+    <div class="ad-grid3">${barList("질문별 뽑기",draws,T,Object.keys(T))}</div>`;
 }
 
 // ---------- 오늘 들러 볼 게시물 (tools/engage.py가 매일 아침 만드는 engage/today.json) ----------

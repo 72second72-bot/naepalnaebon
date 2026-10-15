@@ -36,7 +36,7 @@ else document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light
       <nav class="nav" aria-label="메뉴"><a href="./"><span class="nav-ic" aria-hidden="true">🔮</span>사주 보기</a><a href="gunghap.html"><span class="nav-ic" aria-hidden="true">💞</span>궁합 보기</a><a href="2027/"><span class="nav-ic" aria-hidden="true">🐑</span>띠별 운세</a><a href="today/"><span class="nav-ic" aria-hidden="true">☀️</span>오늘의 운세</a><a href="tarot.html" aria-current="page"><span class="nav-ic" aria-hidden="true">🃏</span>타로</a></nav>
     </div>
     <h1>마음속 질문 하나,<br>카드에게 물어보세요</h1>
-    <p class="lead">메이저 카드 22장 중 끌리는 카드를 직접 골라 보세요. 같은 질문은 하루에 한 번, 다시 뽑아도 오늘의 카드는 그대로예요.</p>
+    <p class="lead">메이저 카드 22장 중 끌리는 카드를 직접 골라 보세요. 같은 질문은 하루에 한 번, 어느 기기에서 다시 뽑아도 오늘의 카드는 그대로예요.</p>
     <p class="trust"><span>🙅 가입 없음</span><span>💳 결제 없음</span><span>🔒 하루 한 번</span><span class="fun">✨ 재미는 완전 있음</span></p>
     <div class="card tr-card">
       <div class="field full"><span class="t">무엇이 궁금하세요?</span>
@@ -46,16 +46,17 @@ else document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light
           <label><input type="radio" name="topic" value="work"><span>💼 일·공부</span></label>
           <label><input type="radio" name="topic" value="money"><span>💰 재물</span></label>
         </div>
-        <p class="small tr-q"><b id="tq">오늘 나에게 필요한 메시지</b> · 카드 <b id="tcount">1</b>장</p>
+        <p class="small tr-q"><b id="tq">오늘 꼭 필요한 메시지</b> · 카드 <b id="tcount">1</b>장</p>
       </div>
-      <div class="field full"><span class="t">생년월일 <em class="opt">(선택 · 넣으면 사주 한 줄도 같이 봐 드려요)</em></span>
+      <div class="field full"><label class="t" for="tname">이름</label><input type="text" id="tname" placeholder="예: 홍길동" maxlength="20" autocomplete="off"></div>
+      <div class="field full"><span class="t">생년월일 <em class="opt">(사주 한 줄도 같이 봐 드려요)</em></span>
         <div class="row3">
           <input type="number" id="ty" placeholder="년 (19960726도 돼요)" inputmode="numeric" aria-label="태어난 해">
           <input type="number" id="tm" placeholder="월" inputmode="numeric" aria-label="태어난 월">
           <input type="number" id="td" placeholder="일" inputmode="numeric" aria-label="태어난 일">
         </div></div>
       <div class="actions"><button class="btn" id="tgo">카드 섞기</button><p class="err" id="terr" role="alert"></p></div>
-      <p class="privacy">생년월일은 서버로 보내지 않고 이 기기에만 기억돼요. <a href="privacy.html">개인정보처리방침</a></p>
+      <p class="privacy">이름·생년월일은 서버로 보내지 않고 이 기기에만 기억돼요. 같은 이름·생년월일이면 오늘은 어느 기기에서 뽑아도 같은 카드가 나와요. <a href="privacy.html">개인정보처리방침</a></p>
     </div>
   </div>
 </header>
