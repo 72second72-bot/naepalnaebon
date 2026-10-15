@@ -102,7 +102,7 @@ function barList(title,obj,labelMap={},order){
 
 // ---------- 이름표 ----------
 const AGE=Object.fromEntries([0,10,20,30,40,50,60,70,80,90,100].map(a=>[String(a),a===0?"10세 미만":a+"대"]));
-const PAGE={index:"사주 보기",gunghap:"궁합 보기",privacy:"개인정보처리방침",guide:"이용 안내",admin:"관리자"};
+const PAGE={index:"사주 보기",gunghap:"궁합 보기",tarot:"타로","tarot·뽑기·today":"타로 뽑기 · 오늘","tarot·뽑기·love":"타로 뽑기 · 연애","tarot·뽑기·work":"타로 뽑기 · 일·공부","tarot·뽑기·money":"타로 뽑기 · 재물",privacy:"개인정보처리방침",guide:"이용 안내",admin:"관리자"};
 const SRC={kakao:"카카오톡",naver:"네이버",google:"구글",daum:"다음",instagram:"인스타그램",facebook:"페이스북",youtube:"유튜브",x:"X(트위터)",bing:"빙",direct:"직접 입력·즐겨찾기",other:"기타 사이트","?":"알 수 없음"};
 const YN={true:"예",false:"아니요","?":"알 수 없음"};
 const WEEK={1:"월",2:"화",3:"수",4:"목",5:"금",6:"토",7:"일"};
