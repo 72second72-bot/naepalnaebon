@@ -103,7 +103,7 @@ function barList(title,obj,labelMap={},order){
 
 // ---------- 이름표 ----------
 const AGE=Object.fromEntries([0,10,20,30,40,50,60,70,80,90,100].map(a=>[String(a),a===0?"10세 미만":a+"대"]));
-const PAGE={index:"사주 보기",gunghap:"궁합 보기",tarot:"타로","tarot·뽑기·today":"타로 뽑기 · 오늘","tarot·뽑기·love":"타로 뽑기 · 연애","tarot·뽑기·work":"타로 뽑기 · 일·공부","tarot·뽑기·money":"타로 뽑기 · 재물",privacy:"개인정보처리방침",guide:"이용 안내",admin:"관리자"};
+const PAGE={index:"사주 보기",gunghap:"궁합 보기",tarot:"타로","tarot·뽑기·today":"타로 뽑기 · 오늘의 카드","tarot·뽑기·love":"타로 뽑기 · 이번 주 연애","tarot·뽑기·work":"타로 뽑기 · 이번 주 일·공부","tarot·뽑기·money":"타로 뽑기 · 이번 주 재물",privacy:"개인정보처리방침",guide:"이용 안내",admin:"관리자"};
 const SRC={kakao:"카카오톡",naver:"네이버",google:"구글",daum:"다음",instagram:"인스타그램",facebook:"페이스북",youtube:"유튜브",x:"X(트위터)",bing:"빙",direct:"직접 입력·즐겨찾기",other:"기타 사이트","?":"알 수 없음"};
 const YN={true:"예",false:"아니요","?":"알 수 없음"};
 const WEEK={1:"월",2:"화",3:"수",4:"목",5:"금",6:"토",7:"일"};
@@ -243,7 +243,7 @@ function render(s){
 
 // ---------- 타로 (방문 기록의 page: tarot = 화면 열기, tarot·뽑기·질문 = 카드 뽑기) ----------
 function tarotPanel(s){
-  const P=s.pages||{}, T={today:"☀️ 오늘",love:"💞 연애",work:"💼 일·공부",money:"💰 재물"};
+  const P=s.pages||{}, T={today:"☀️ 오늘의 카드",love:"💞 이번 주 연애",work:"💼 이번 주 일·공부",money:"💰 이번 주 재물"};
   const draws=Object.fromEntries(Object.keys(T).map(k=>[k,P["tarot·뽑기·"+k]||0]));
   const total=Object.values(draws).reduce((a,b)=>a+b,0), opens=P.tarot||0;
   return `<h2 class="ad-h2">타로</h2>
@@ -260,7 +260,7 @@ async function loadTarot(){
   try{ R=await call("get_tarot",{d_from:range()===0?null:String(stats.from).slice(0,10),lim:5000}); }
   catch(e){ box.innerHTML=/get_tarot|function|not find|찾을 수/i.test(e.message)?'<p class="small">아직 서버 기록 기능이 켜지지 않았어요. supabase/saju_update_3.sql을 실행하면 보여요.</p>':`<p class="err">${esc(e.message)}</p>`; return; }
   if(!R.length){ box.innerHTML='<p class="small">이 기간에는 타로 기록이 없어요.</p>'; return; }
-  const T={today:"☀️ 오늘",love:"💞 연애",work:"💼 일·공부",money:"💰 재물"};
+  const T={today:"☀️ 오늘의 카드",love:"💞 이번 주 연애",work:"💼 이번 주 일·공부",money:"💰 이번 주 재물"};
   const people=new Set(R.map(r=>`${r.name}|${r.birth_y}-${r.birth_m}-${r.birth_d}`)).size;
   const cnt={}, all=[]; R.forEach(r=>(r.cards||[]).forEach(([i,rev])=>{ all.push(rev); const k=CARDS[i]?.name||i; cnt[k]=(cnt[k]||0)+1; }));
   const revPct=all.length?Math.round(all.filter(Boolean).length/all.length*100):0;
