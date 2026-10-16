@@ -163,7 +163,7 @@ function render(s){
       ${barList("들어온 사이트 (상위 10)",s.referrer)}
       ${barList("공유 링크로 들어옴",s.via_share,YN,["true","false","?"])}
       ${barList("예전에 와 본 기기",s.revisit,YN,["true","false","?"])}
-      ${barList("페이지별 열람",s.pages,PAGE)}
+      ${barList("페이지별 열람",Object.fromEntries(Object.entries(s.pages||{}).filter(([k])=>!k.startsWith("ad·"))),PAGE)}
     </div>
 
     <h2 class="ad-h2">기기 · 브라우저</h2>
@@ -203,7 +203,7 @@ function render(s){
     <p class="small">사주 궁합 점수(보너스 뺀 점수)와 '사귀는 중' 보너스를 나눠 셌어요. 최종 점수 = 사주 궁합 점수 + 보너스(최대 100점).</p>
     <div id="ghDetail"><p class="small">불러오는 중…</p></div>
 
-  `)+panel("tarot",tarotPanel(s))+panel("records",`
+  `)+panel("tarot",tarotPanel(s))+panel("ads",adsPanel(s))+panel("records",`
     <h2 class="ad-h2">실행 기록</h2>
     <p class="small">선택한 기간의 사주·궁합 실행이에요. 이름 저장에 동의하지 않은 사람은 이름이 가려져 있어요. 지운 기록은 삭제함으로 가요.</p>
     <div class="ad-search">
@@ -239,6 +239,20 @@ function render(s){
   $("#dlRuns").onclick=()=>backup("runs");
   $("#dlAll").onclick=()=>backup("all");
   $("#purge").onclick=purge;
+}
+
+// ---------- 광고 클릭 (js/outlink.js가 쿠팡 버튼을 누를 때 page='ad·자리·물건'으로 기록) ----------
+function adsPanel(s){
+  const P=s.pages||{}, by={}, place={}, item={};
+  for(const [k,n] of Object.entries(P)){ if(!k.startsWith("ad·")) continue; const [,pl,it]=k.split("·"); place[pl]=(place[pl]||0)+n; item[it||"?"]=(item[it||"?"]||0)+n; by[k]=n; }
+  const total=Object.values(by).reduce((a,b)=>a+b,0);
+  const visitors=s.period?.uniques||0;
+  const top=o=>Object.entries(o).sort((a,b)=>b[1]-a[1])[0];
+  return `<h2 class="ad-h2">광고(쿠팡) 버튼 클릭</h2>
+    <p class="small">${RANGE_NAME[range()]} 기준, 쿠팡 행운템 버튼을 눌러 쿠팡으로 넘어간 횟수예요. 관리자 기기에서 누른 건 세지 않아요. 실제 구매·수수료는 쿠팡 파트너스 화면에서 확인해요. (2026-10-16부터 기록)</p>
+    <div class="ad-tiles">${tile("클릭 수",total,visitors?`방문자 100명당 ${(total/visitors*100).toFixed(1)}번`:"")}${tile("가장 많이 누른 자리",total?top(place)[1]:0,total?top(place)[0]:"")}${tile("가장 인기 물건",total?top(item)[1]:0,total?top(item)[0]:"")}</div>
+    <div class="ad-grid3">${barList("자리별 클릭",place)}${barList("물건별 클릭",item)}</div>
+    <p class="small"><a href="https://partners.coupang.com/" target="_blank" rel="noopener">쿠팡 파트너스 리포트 열기 →</a></p>`;
 }
 
 // ---------- 타로 (방문 기록의 page: tarot = 화면 열기, tarot·뽑기·질문 = 카드 뽑기) ----------
