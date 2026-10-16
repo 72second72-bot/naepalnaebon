@@ -137,13 +137,17 @@ function trend(s){
 function render(s){
   const p=s.period||{}, t=s.today||{};
   const runs=(p.saju||0)+(p.gunghap||0);
+  // 방문 세 가지 (2026-10-16): 페이지 열람(광고 클릭 기록은 뺌) / 하루 1번(new_today) / 누적 1번(하루 첫 방문 중 revisit=false = 그 기기 첫 방문)
+  const adN=Object.entries(s.pages||{}).filter(([k])=>k.startsWith("ad·")).reduce((a,[,n])=>a+n,0);
+  const pv=Math.max(0,(p.visits||0)-adN), firstDev=(s.revisit||{})["false"]||0;
   const from=s.from?String(s.from).slice(0,10):"";
   const panel=(id,html)=>`<section class="ad-panel" data-panel="${id}"${id===curTab?"":" hidden"}>${html}</section>`;
   $("#out").innerHTML=panel("sum",`
     <p class="small ad-range-note">${RANGE_NAME[range()]} (${from} 00시 ~ 지금, 한국 시간)</p>
     <div class="ad-tiles">
-      ${tile("방문자 (하루 기준)",p.uniques,range()===1?"":`오늘 ${fmt(t.uniques)}`)}
-      ${tile("페이지 열람",p.visits,range()===1?"":`오늘 ${fmt(t.visits)}`)}
+      ${tile("페이지 열람",pv,adN?`새로고침·재접속 모두 · 광고 클릭 ${fmt(adN)} 뺌`:"새로고침·재접속 모두")}
+      ${tile("방문자 (하루 1번)",p.uniques,(range()===1?"같은 기기는 하루 1번":`오늘 ${fmt(t.uniques)} · 같은 기기 하루 1번`))}
+      ${tile("처음 온 기기 (누적 1번)",firstDev,"같은 기기는 처음 한 번만")}
       ${tile("사주 보기 실행",p.saju,range()===1?"":`오늘 ${fmt(t.saju)}`)}
       ${tile("궁합 보기 실행",p.gunghap,range()===1?"":`오늘 ${fmt(t.gunghap)}`)}
       ${tile("공유 버튼",p.shares,runs?`실행의 ${pct(p.shares,runs)}%`:"")}
