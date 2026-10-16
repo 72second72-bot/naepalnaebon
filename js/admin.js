@@ -35,7 +35,7 @@ async function load(){
     if(e.auth){ $("#login").hidden=false; $("#dash").hidden=true; try{sessionStorage.removeItem("adminPw");}catch(_){} }
     return;
   }
-  try{ sessionStorage.setItem("adminPw",pw); }catch(e){}
+  try{ sessionStorage.setItem("adminPw",pw); localStorage.setItem("naepal_admin_dev","1"); }catch(e){}   // 이 기기 등록: 사이트 맨 아래에 "관리" 글자
   $("#login").hidden=true; $("#dash").hidden=false;
   render(stats);
   page=0; loadRecords(); loadTrash(); loadGhDetail(); loadEngage(); loadTarot();
@@ -488,3 +488,6 @@ $("#enter").onclick=()=>{ pw=$("#pw").value; load(); };
 $("#pw").addEventListener("keydown",e=>{ if(e.key==="Enter"){ pw=$("#pw").value; load(); } });
 document.querySelectorAll("input[name=range]").forEach(r=>r.onchange=load);
 if(pw) load();
+
+// 이 기기 등록 해제 (사이트 맨 아래 '관리' 글자 없애기)
+document.getElementById("undev")?.addEventListener("click",e=>{ try{localStorage.removeItem("naepal_admin_dev");}catch(_){} e.target.textContent="해제했어요"; e.target.disabled=true; });

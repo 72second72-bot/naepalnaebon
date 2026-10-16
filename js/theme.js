@@ -17,4 +17,8 @@ export function initTheme(){
   // 들어가도 비밀번호가 있어야 하므로 보안 장치가 아니라 바로가기일 뿐
   const lab=document.querySelector(".foot-theme > .small");
   if(lab){ let n=0,t=0; lab.addEventListener("click",()=>{ const now=Date.now(); n=now-t<3000?n+1:1; if(n===1) t=now; if(n>=5){ n=0; location.href="manage.html"; } }); }
+  // 관리자 페이지에 로그인한 적 있는 기기에만 맨 아래 '관리' 글자 (admin.js가 naepal_admin_dev 기록)
+  let dev=false; try{dev=localStorage.getItem("naepal_admin_dev")==="1";}catch(e){}
+  const foot=document.querySelector("footer .wrap")||document.querySelector("footer");
+  if(dev&&foot&&!foot.querySelector(".admin-door")) foot.insertAdjacentHTML("beforeend",`<p class="admin-door"><a href="manage.html">관리</a></p>`);
 }
