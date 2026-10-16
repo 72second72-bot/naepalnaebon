@@ -229,34 +229,46 @@ def build_real(today):
     for l in lines: d.text((W/2,y),l,font=f,fill=WHITE,anchor="mt"); y+=int(f.size*1.22)
     pill(d,X0,H-118,tag,BD(30),WHITE,K.ACC); d.text((W-X0,H-118+30),"넘겨 봐 →",font=BD(34),fill=PINK,anchor="rm")
     files.append(img)
-    # 2~8장: 사진 배경(어둡게) + 번호·제목·본문
-    for i,(h,b) in enumerate(it["slides"],1):
-        img=bg(i,0.38); d=ImageDraw.Draw(img); counter(d,i+1,N)
-        pill(d,X0,70,tag,BD(28),WHITE,K.ACC)
-        IW=W-2*X0
-        fh=fit(d,h,(76,70,64,58,54),IW,2); hl=wrap(d,h,fh,IW)
-        fb=fit(d,b,(48,46,44,42,40),IW,6,RG); bl=wrap(d,b,fb,IW)
-        tot=int(110*1.0)+30+len(hl)*int(fh.size*1.28)+46+len(bl)*int(fb.size*1.7)
-        y=(H-tot)//2+20
-        d.text((X0,y),f"{i:02d}",font=EB(110),fill=(255,120,140)); y+=110+30
-        for l in hl: d.text((X0,y),l,font=fh,fill=WHITE); y+=int(fh.size*1.28)
-        d.line([(X0,y+18),(X0+90,y+18)],fill=(255,120,140),width=6); y+=46
-        for l in bl: d.text((X0,y),l,font=fb,fill=(236,236,242)); y+=int(fb.size*1.7)
-        d.text((X0,H-80),"내팔내본",font=EB(32),fill=WHITE,anchor="lm"); d.text((W-X0,H-80),"저장해 두고 꺼내 봐",font=BD(28),fill=(220,220,228),anchor="rm")
+    # 2~8장: 사진 배경(어둡게) + 작은 머리말 · 분홍 제목 · 흰 줄 · 설명 · 번호 목록 (가운데 정렬 묶음)
+    ACC2=(255,150,170); IW=W-2*X0
+    for i,(h,lead,items) in enumerate(it["slides"],1):
+        img=bg(i,0.34); d=ImageDraw.Draw(img); counter(d,i+1,N)
+        d.text((X0,97),"내팔내본",font=EB(36),fill=WHITE,anchor="lm")
+        sub=it.get("sub") or it["kicker"]
+        fh=fit(d,h,(80,72,66,60),IW,2); hl=wrap(d,h,fh,IW)
+        fl=RG(38); ll=wrap(d,lead,fl,IW) if lead else []
+        fi=next((RG(z) for z in (42,40,38,36,34) if sum(len(wrap(d,f"{n}. {t}",RG(z),IW)) for n,t in enumerate(items,1))<=len(items)*2), RG(34))
+        il=[wrap(d,f"{n}. {t}",fi,IW) for n,t in enumerate(items,1)]
+        LH=int(fi.size*1.55)
+        tot=50+16+len(hl)*int(fh.size*1.22)+40+6+44+(len(ll)*int(fl.size*1.5)+30 if ll else 0)+sum(len(x) for x in il)*LH+(len(il)-1)*14
+        y=(H-tot)//2
+        d.text((W/2,y),sub,font=BD(34),fill=(235,235,240),anchor="mt"); y+=50+16
+        for l in hl: d.text((W/2,y),l,font=fh,fill=ACC2,anchor="mt"); y+=int(fh.size*1.22)
+        y+=40; d.line([(W/2-210,y),(W/2+210,y)],fill=WHITE,width=6); y+=6+44
+        for l in ll: d.text((W/2,y),l,font=fl,fill=(225,225,232),anchor="mt"); y+=int(fl.size*1.5)
+        if ll: y+=30
+        for lines in il:
+            for j,l in enumerate(lines): d.text((X0+(0 if j==0 else int(d.textlength("0. ",font=fi))),y),l,font=fi,fill=WHITE); y+=LH
+            y+=14
+        d.text((W/2,H-70),"저장해 두고 꺼내 봐",font=BD(28),fill=(210,210,220),anchor="mm")
         files.append(img)
-    # 마지막 장: 빨강 바탕 마무리
+    # 마지막 장: 사이트 화면 + 안내 (참고 게시물의 '여기서 물어보면 됨' 장처럼)
     img,d=red_bg()
-    d.text((W/2,320),"도움 됐으면 저장!",font=EB(96),fill=WHITE,anchor="mm")
-    d.text((W/2,440),f"{it['tag']} 태그해 줘",font=BD(50),fill=PINK,anchor="mm")
-    K.card(img,[X0,600,W-X0,980],r=40,sh=False,outline=WHITE); d=ImageDraw.Draw(img)
-    fc=fit(d,it["cta"],(54,50,46,42),W-2*X0-80,1)
-    d.text((W/2,690),it["cta"],font=fc,fill=K.INK,anchor="mm")
-    d.text((W/2,770),"생년월일만 넣으면 1초, 전부 무료",font=RG(38),fill=K.SUB,anchor="mm")
-    K.gpill(img,[W/2-300,830,W/2+300,930]); d=ImageDraw.Draw(img)
-    d.text((W/2,880),"프로필 링크에서 보기",font=EB(44),fill=WHITE,anchor="mm")
-    d.text((W/2,1110),"믿거나 말거나, 알고 나면 덜 헤매",font=BD(40),fill=WHITE,anchor="mm")
+    d.text((W/2,150),"도움 됐으면 저장!",font=EB(84),fill=WHITE,anchor="mm")
+    d.text((W/2,240),f"{it['tag']} 태그해 줘",font=BD(44),fill=PINK,anchor="mm")
+    shot=Image.open(os.path.join(DATA,"shot_real.png")).convert("RGB")
+    sw=560; shot=shot.resize((sw,int(shot.height*sw/shot.width))); sh=min(shot.height,640); shot=shot.crop((0,0,sw,sh))
+    sx=(W-sw)//2; sy=320
+    K.shadow(img,[sx,sy,sx+sw,sy+sh],36,(60,0,20),90,24,12)
+    m=Image.new("L",(sw,sh),0); ImageDraw.Draw(m).rounded_rectangle([0,0,sw-1,sh-1],radius=36,fill=255); img.paste(shot,(sx,sy),m)
+    d=ImageDraw.Draw(img); d.rounded_rectangle([sx-6,sy-6,sx+sw+6,sy+sh+6],radius=42,outline=WHITE,width=6)
+    fc=fit(d,it["cta"],(48,44,40,36),W-2*X0,1)
+    d.text((W/2,sy+sh+80),it["cta"],font=fc,fill=WHITE,anchor="mm")
+    K.gpill(img,[W/2-290,sy+sh+130,W/2+290,sy+sh+222]); d=ImageDraw.Draw(img)
+    d.rounded_rectangle([W/2-290,sy+sh+130,W/2+290,sy+sh+222],radius=46,fill=WHITE)
+    d.text((W/2,sy+sh+176),"프로필 링크에서 무료로 →",font=EB(42),fill=K.ACC,anchor="mm")
     footer(img,d,N,N,dark=True); files.append(img)
-    heads="\n".join(f"{n}. {h}" for n,(h,_) in enumerate(it["slides"],1))
+    heads="\n".join(f"{n}. {h}" for n,(h,_,__) in enumerate(it["slides"],1))
     caption=f"""{it['hook'].replace(chr(10),' ')}
 {it['kicker']}
 
