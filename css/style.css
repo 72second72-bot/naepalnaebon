@@ -861,3 +861,6 @@ table.ddi-big td a{display:block;color:inherit;text-decoration:none}
 .foot-theme > .small{user-select:none;-webkit-user-select:none;touch-action:manipulation}
 /* 관리자 페이지 메뉴: 자리가 좁아 모두 아이콘만 (2026-10-16, 마우스를 올리면 이름) */
 .nav a.nav-iconly{padding-left:9px;padding-right:9px;gap:0}
+/* 메뉴 아이콘 동그라미 여백 (2026-10-16): 동그라미 크기는 그대로, 이모지만 작게 → 테두리와 딱 붙지 않게 */
+.nav-ic{font-size:.92em;width:1.95em;height:1.95em;line-height:1}
+@media (max-width:440px){.nav-ic{width:1.8em;height:1.8em}}
