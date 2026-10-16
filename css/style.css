@@ -859,5 +859,5 @@ table.ddi-big td a{display:block;color:inherit;text-decoration:none}
 .admin-undev{margin:28px 0 8px;font-size:13px;color:var(--sub)}
 .admin-undev button{font:inherit;color:var(--sub);background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}
 .foot-theme > .small{user-select:none;-webkit-user-select:none;touch-action:manipulation}
-/* 관리자 페이지 메뉴: 자리가 좁아 타로는 아이콘만 (2026-10-16) */
+/* 관리자 페이지 메뉴: 자리가 좁아 모두 아이콘만 (2026-10-16, 마우스를 올리면 이름) */
 .nav a.nav-iconly{padding-left:9px;padding-right:9px;gap:0}
