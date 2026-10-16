@@ -13,4 +13,8 @@ export function initTheme(){
     if(v==="system") root.removeAttribute("data-theme"); else root.setAttribute("data-theme",v);
     try{localStorage.setItem("theme",v);}catch(e){}
   });
+  // 숨은 관리자 입구 (2026-10-16 운영자 요청): 맨 아래 '화면' 글자를 3초 안에 5번 누르면 관리자 페이지로
+  // 들어가도 비밀번호가 있어야 하므로 보안 장치가 아니라 바로가기일 뿐
+  const lab=document.querySelector(".foot-theme > .small");
+  if(lab){ let n=0,t=0; lab.addEventListener("click",()=>{ const now=Date.now(); n=now-t<3000?n+1:1; if(n===1) t=now; if(n>=5){ n=0; location.href="manage.html"; } }); }
 }
