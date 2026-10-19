@@ -39,8 +39,8 @@
 ## 배포
 - 인스타그램 @naepalnaebon_official (크리에이터 계정, 페이스북 페이지 '내팔내본'에 연결). Meta 앱 '내팔내본'(ID 1112217208024197). GitHub Secrets IG_USER_ID=17841421552527680, IG_ACCESS_TOKEN=페이지 액세스 토큰(만료 없음, 데이터 액세스 만료 2027-01-06 표시 → 12/28 점검 예약). 2026-10-08 첫 자동 게시 성공
 - 이름(2026-10-08 사용자 결정): **내팔내본** (내 팔자 내가 본다) · 사주/궁합/운세, 영문 naepalnaebon. 도메인은 구입 안 함 → https://naepalnaebon.vercel.app 이 기본 주소, 옛 hms-saju.vercel.app은 301로 넘김
-- 사이트: https://hms-saju.vercel.app
-- 저장소: https://github.com/72second72-bot/HMS-saju (main 브랜치에 push하면 Vercel이 자동 배포)
+- 사이트: https://naepalnaebon.vercel.app (옛 hms-saju.vercel.app은 넘김)
+- 저장소: https://github.com/72second72-bot/naepalnaebon (2026-10-19 HMS-saju에서 이름 변경, 옛 주소는 GitHub가 넘겨 줌. main 브랜치에 push하면 Vercel이 자동 배포)
 - `.vercelignore`로 인수인계파일·CLAUDE.md·tests·.claude는 배포에서 제외 (공개 주소로 404 확인)
 
 ## 파일 구조
