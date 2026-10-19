@@ -227,7 +227,7 @@ def build_real(today):
     for q in it["photo"]: pics+=pexels(q,4)
     print("사진",len(pics),"장")
     def bg(i,strength):
-        if pics: return darken(cover_crop(pics[i%len(pics)]),strength,0)
+        if pics: return darken(cover_crop(pics[i%len(pics)]).filter(ImageFilter.GaussianBlur(4)),strength,0)   # 글이 잘 읽히게 살짝 흐리게
         return mood_bg(today.toordinal()*10+i)
     files=[]; tag=f"생활 사주 꿀팁 #{no}"
     # 1장 표지: 사진 전체 + 아래쪽 어둡게 + 큰 제목
