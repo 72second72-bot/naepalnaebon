@@ -312,7 +312,7 @@ a{color:var(--accent)}
 .share-end{border-bottom:0;padding-top:10px}
 /* 이미지 캡처할 때: 버튼은 숨기고 사이트 주소 표시 */
 .capturing .share-card,.capturing .share-row{display:none}
-.capturing .wrap::after{content:"hms-saju.vercel.app · 무료 사주 풀이";display:block;margin-top:18px;font-size:13px;color:var(--sub);font-weight:600}
+.capturing .wrap::after{content:"naepalnaebon.vercel.app · 무료 사주 풀이";display:block;margin-top:18px;font-size:13px;color:var(--sub);font-weight:600}
 /* PDF(인쇄): 입력 폼·탭·버튼은 빼고, 밝은 색으로 */
 @media print{
   :root,:root[data-theme="dark"]{--bg:#fff;--surface:#F3F5F9;--line:#DDE2EA;--ink:#1C2438;--sub:#5A6478;--accent:#2F4A8A}
