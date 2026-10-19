@@ -4,7 +4,7 @@
   python tools/build_life.py why  [날짜]   # 「그럴 만한 이유」 넘겨 보기 6장 (수·토 20:30). 글 tools/data/why_texts.json
   python tools/build_life.py line [날짜]   # 「오늘의 한 줄」 1장 (매일 08:30). 글 tools/data/line_texts.json + 오늘의 띠별 운
   python tools/build_life.py real [날짜]   # 「생활 사주 꿀팁」 사진 넘겨 보기 9장 (목·일 20:30). 글 tools/data/real_texts.json
-                                           #   사진: GitHub Secret PEXELS_API_KEY가 있으면 Pexels(무료·상업 이용 가능)에서 검색어로 받아 씀, 없으면 어두운 그라데이션 배경
+                                           #   사진: GitHub Secret PEXELS_API_KEY 또는 PIXABAY_API_KEY(둘 다 무료·상업 이용 가능)로 검색어 사진을 받아 씀, 없으면 어두운 그라데이션 배경
 결과: share/weekly/{날짜}_{모드}_{번호}.jpg + {날짜}_{모드}.json → tools/post_weekly.py가 배포 확인 후 게시 (.github/workflows/life.yml)
 디자인은 사이트와 같게(tools/brand.py): 흰 바탕 · 연분홍 면 · 빨강 그라데이션 · 남색 글자 · 둥근 카드
 """
@@ -167,10 +167,23 @@ def real_index(today):
     n=sum(1 for k in range((today-REAL_START).days+1) if (REAL_START+timedelta(k)).weekday() in REAL_DAYS)
     return max(0,n-1)
 PHOTO_CACHE=os.path.join(ROOT,"tools","data","photos")
-def pexels(query,n=6):
-    """Pexels 검색 → 세로 사진 n장(PIL). 키가 없거나 실패하면 빈 목록"""
-    key=os.environ.get("PEXELS_API_KEY","").strip()
+def pixabay(query,n=6):
+    """Pixabay 검색 → 세로 사진 n장(PIL). 무료·상업 이용 가능, 출처 표기 의무 없음. 키가 없거나 실패하면 빈 목록"""
+    key=os.environ.get("PIXABAY_API_KEY","").strip()
     if not key: return []
+    try:
+        url="https://pixabay.com/api/?"+urllib.parse.urlencode({"key":key,"q":query,"image_type":"photo","orientation":"vertical","safesearch":"true","per_page":max(3,n),"order":"popular"})
+        js=json.load(urllib.request.urlopen(urllib.request.Request(url,headers={"User-Agent":"naepalnaebon"}),timeout=20)); out=[]
+        for h in js.get("hits",[])[:n]:
+            raw=urllib.request.urlopen(urllib.request.Request(h["largeImageURL"],headers={"User-Agent":"naepalnaebon"}),timeout=30).read()
+            out.append(Image.open(io.BytesIO(raw)).convert("RGB"))
+        return out
+    except Exception as e:
+        print("Pixabay 사진 받기 실패:",query,e); return []
+def pexels(query,n=6):
+    """Pexels 검색 → 세로 사진 n장(PIL). 키가 없으면 Pixabay로, 둘 다 없거나 실패하면 빈 목록"""
+    key=os.environ.get("PEXELS_API_KEY","").strip()
+    if not key: return pixabay(query,n)
     try:
         url="https://api.pexels.com/v1/search?"+urllib.parse.urlencode({"query":query,"orientation":"portrait","per_page":n,"size":"large"})
         req=urllib.request.Request(url,headers={"Authorization":key,"User-Agent":"naepalnaebon"})
