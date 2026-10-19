@@ -105,6 +105,8 @@ tools/build_meme_reel.py + post_meme_reel.py + .github/workflows/meme.yml  매�
 생활 심리 시리즈 (2026-10-14 사용자 결정, unse.wiki 참고: 사주를 앞세우지 않고 생활·심리로 시작해 끝에서 사주로 잇기, 새 시리즈는 반말·저장/태그/보내기 유도):
   tools/build_life.py why + .github/workflows/why.yml   수·토 20:30 「그럴 만한 이유」 넘겨 보기 6장(표지 → 유형 3 → 사주로 보면 → 너는 몇 번?). 글 tools/data/why_texts.json 16편(차례대로, 끝에 추가)
   tools/build_life.py line + .github/workflows/line.yml 매일 08:30 「오늘의 한 줄」 1장: 띠별 마음 한 줄(오늘 총운 hi/mid/lo에 따라 tools/data/line_texts.json에서 고름)
+  tools/build_life.py real + .github/workflows/real.yml 목·일 20:30 「생활 사주 꿀팁」 사진 넘겨 보기 9장 (2026-10-16 운영자 승인, 2026-10-22=#1): 표지(사진+큰 제목) → 7장(작은 머리말·분홍 제목·흰 줄·번호 목록, 1편은 분야별 질문 5개씩) → 사이트 결과 화면 캡처(tools/data/shot_real.png) 마무리. 글 tools/data/real_texts.json 8편(끝에 추가). 사진은 Secret PEXELS_API_KEY가 있으면 Pexels(무료·상업 가능)에서 검색어로, 없으면 어두운 빛망울 배경. 남의 인스타 사진·연예인 사진 금지
+  대화 썰(chat) 22편 2026-10-16 다시 씀: 실제 카톡처럼 짧고 자연스럽게, 억지 반전·사주 끼워 넣기 줄임
   공감 밈 릴스에 「너라면?」 고르기(pick, meme_reels.json pick 12편): 2026-10-15부터 7일 순서 pick·chat·ohaeng·pick·vs·chat·steps (그 전 날짜는 예전 순서, 이어서 고름)
 tools/engage.py + .github/workflows/engage.yml  오늘 들러 볼 게시물 (2026-10-14, MBTI석사과정과 같은 방식): 매일 07:40 해시태그 14개(사주·궁합·운세·심리, 7일 30개 한도) 최근 72시간 게시물을 읽기만 → engage/today.json(robots 제외) → 관리자 '들러 볼 게시물' 탭에 링크 + 댓글 예시 3유형(공감·질문·칭찬저장 하나씩, 복사). 댓글·팔로우는 운영자가 직접(자동은 인스타 규칙 위반). 홍보·상담 게시물은 PROMO로 뺌
 tools/topic_pause.py 잠시 쉬는 주제 (2026-10-14 운영자 요청): 2026년 말까지 이별·재회(재회·헤어진·이별·전 애인 등) 글은 공감 밈 릴스·순위 릴스에서 빼고 다음 글로. 2027-01-01부터 저절로 다시 나옴

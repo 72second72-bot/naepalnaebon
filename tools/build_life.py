@@ -162,7 +162,7 @@ def build_why(today):
     return f"{today.isoformat()}_why",files,caption
 
 # ---------- ③ 생활 사주 꿀팁 (사진 넘겨 보기) ----------
-REAL_START=date(2026,10,18); REAL_DAYS=(3,6)   # 목·일
+REAL_START=date(2026,10,22); REAL_DAYS=(3,6)   # 목·일 (첫 게시 10/22 목 = #1)
 def real_index(today):
     n=sum(1 for k in range((today-REAL_START).days+1) if (REAL_START+timedelta(k)).weekday() in REAL_DAYS)
     return max(0,n-1)
