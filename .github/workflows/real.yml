@@ -34,6 +34,15 @@ jobs:
         if: github.event.inputs.dry == 'true'
         uses: actions/upload-artifact@v4
         with: { name: real-preview, path: "share/weekly/*_real_*.jpg" }
+      - name: 시험 이미지를 preview 브랜치에도 (배포·게시 없음, 미리 보기용)
+        if: github.event.inputs.dry == 'true'
+        run: |
+          git config user.name "황민수"
+          git config user.email "72second72@gmail.com"
+          git checkout -B preview
+          git add -f share/weekly/*_real_*.jpg
+          git commit -m "미리 보기: 생활 사주 꿀팁 시험 이미지" || true
+          git push -f origin preview
       - name: 커밋·배포
         if: github.event.inputs.dry != 'true'
         run: |
