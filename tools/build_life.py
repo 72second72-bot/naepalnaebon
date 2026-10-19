@@ -3,12 +3,15 @@
 생활 심리 시리즈 (반말, 사주는 뒤에서 자연스럽게) — 2026-10-14 시작
   python tools/build_life.py why  [날짜]   # 「그럴 만한 이유」 넘겨 보기 6장 (수·토 20:30). 글 tools/data/why_texts.json
   python tools/build_life.py line [날짜]   # 「오늘의 한 줄」 1장 (매일 08:30). 글 tools/data/line_texts.json + 오늘의 띠별 운
+  python tools/build_life.py real [날짜]   # 「생활 사주 꿀팁」 사진 넘겨 보기 9장 (목·일 20:30). 글 tools/data/real_texts.json
+                                           #   사진: GitHub Secret PEXELS_API_KEY가 있으면 Pexels(무료·상업 이용 가능)에서 검색어로 받아 씀, 없으면 어두운 그라데이션 배경
 결과: share/weekly/{날짜}_{모드}_{번호}.jpg + {날짜}_{모드}.json → tools/post_weekly.py가 배포 확인 후 게시 (.github/workflows/life.yml)
 디자인은 사이트와 같게(tools/brand.py): 흰 바탕 · 연분홍 면 · 빨강 그라데이션 · 남색 글자 · 둥근 카드
 """
 import io, os, sys, json
 from datetime import datetime, timedelta, date
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter, ImageEnhance
+import random, urllib.request, urllib.parse
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import brand as K
 import build_today as T
@@ -158,6 +161,126 @@ def build_why(today):
 #심리 #성격유형 #공감 #인간관계 #사주 #그럴만한이유 #내팔내본"""
     return f"{today.isoformat()}_why",files,caption
 
+# ---------- ③ 생활 사주 꿀팁 (사진 넘겨 보기) ----------
+REAL_START=date(2026,10,22); REAL_DAYS=(3,6)   # 목·일 (첫 게시 10/22 목 = #1)
+def real_index(today):
+    n=sum(1 for k in range((today-REAL_START).days+1) if (REAL_START+timedelta(k)).weekday() in REAL_DAYS)
+    return max(0,n-1)
+PHOTO_CACHE=os.path.join(ROOT,"tools","data","photos")
+def pexels(query,n=6):
+    """Pexels 검색 → 세로 사진 n장(PIL). 키가 없거나 실패하면 빈 목록"""
+    key=os.environ.get("PEXELS_API_KEY","").strip()
+    if not key: return []
+    try:
+        url="https://api.pexels.com/v1/search?"+urllib.parse.urlencode({"query":query,"orientation":"portrait","per_page":n,"size":"large"})
+        req=urllib.request.Request(url,headers={"Authorization":key,"User-Agent":"naepalnaebon"})
+        js=json.load(urllib.request.urlopen(req,timeout=20)); out=[]
+        for ph in js.get("photos",[])[:n]:
+            raw=urllib.request.urlopen(urllib.request.Request(ph["src"]["large2x"],headers={"User-Agent":"naepalnaebon"}),timeout=30).read()
+            out.append(Image.open(io.BytesIO(raw)).convert("RGB"))
+        return out
+    except Exception as e:
+        print("사진 받기 실패:",query,e); return []
+def cover_crop(im):
+    r=max(W/im.width,H/im.height); im=im.resize((int(im.width*r+1),int(im.height*r+1)),Image.LANCZOS)
+    x=(im.width-W)//2; y=(im.height-H)//2; return im.crop((x,y,x+W,y+H))
+def mood_bg(seed):
+    """사진이 없을 때: 남색→자주 그라데이션 + 흐릿한 빛망울"""
+    rnd=random.Random(seed); img=Image.new("RGB",(W,H)); d=ImageDraw.Draw(img)
+    a,b=(22,26,44),(78,30,62)
+    for y in range(H):
+        t=y/H; d.line([(0,y),(W,y)],fill=tuple(int(a[i]*(1-t)+b[i]*t) for i in range(3)))
+    lay=Image.new("RGBA",(W,H),(0,0,0,0)); ld=ImageDraw.Draw(lay)
+    for _ in range(14):
+        r=rnd.randint(60,220); x=rnd.randint(-80,W+80); y=rnd.randint(-80,H+80)
+        col=rnd.choice([(229,72,77),(255,170,190),(255,214,170),(160,120,255)])
+        ld.ellipse([x-r,y-r,x+r,y+r],fill=col+(rnd.randint(40,90),))
+    lay=lay.filter(ImageFilter.GaussianBlur(60)); img.paste(lay,(0,0),lay)
+    return img
+def darken(img,k,bottom=0):
+    img=ImageEnhance.Brightness(img).enhance(k)
+    if bottom:
+        g=Image.new("L",(1,H))
+        for y in range(H): g.putpixel((0,y),int(max(0,(y-H*0.35)/(H*0.65))**1.4*bottom))
+        img.paste(Image.new("RGB",(W,H),(10,10,18)),(0,0),g.resize((W,H)))
+    return img
+def counter(d,k,N):
+    s=f"{k}/{N}"; f=BD(30); w=d.textlength(s,font=f)+40
+    d.rounded_rectangle([W-X0-w,70,W-X0,124],radius=27,fill=(0,0,0)); d.text((W-X0-w/2,97),s,font=f,fill=WHITE,anchor="mm")
+def build_real(today):
+    data=json.load(io.open(os.path.join(DATA,"real_texts.json"),encoding="utf-8"))["items"]
+    k=real_index(today); it=data[k%len(data)]; no=k+1; N=len(it["slides"])+2
+    pics=[]
+    for q in it["photo"]: pics+=pexels(q,4)
+    print("사진",len(pics),"장")
+    def bg(i,strength):
+        if pics: return darken(cover_crop(pics[i%len(pics)]),strength,0)
+        return mood_bg(today.toordinal()*10+i)
+    files=[]; tag=f"생활 사주 꿀팁 #{no}"
+    # 1장 표지: 사진 전체 + 아래쪽 어둡게 + 큰 제목
+    img=darken(cover_crop(pics[0]),0.8,235) if pics else darken(mood_bg(today.toordinal()),1,180)
+    d=ImageDraw.Draw(img)
+    d.text((X0,97),"내팔내본",font=EB(40),fill=WHITE,anchor="lm"); counter(d,1,N)
+    lines=it["hook"].split("\n"); f=EB(100)
+    while max(d.textlength(l,font=f) for l in lines)>W-2*X0 and f.size>64: f=EB(f.size-4)
+    hgt=len(lines)*int(f.size*1.22)
+    y=H-150-hgt
+    d.text((W/2,y-70),it["kicker"],font=BD(40),fill=(235,235,240),anchor="mm")
+    for l in lines: d.text((W/2,y),l,font=f,fill=WHITE,anchor="mt"); y+=int(f.size*1.22)
+    pill(d,X0,H-118,tag,BD(30),WHITE,K.ACC); d.text((W-X0,H-118+30),"넘겨 봐 →",font=BD(34),fill=PINK,anchor="rm")
+    files.append(img)
+    # 2~8장: 사진 배경(어둡게) + 작은 머리말 · 분홍 제목 · 흰 줄 · 설명 · 번호 목록 (가운데 정렬 묶음)
+    ACC2=(255,150,170); IW=W-2*X0
+    for i,(h,lead,items) in enumerate(it["slides"],1):
+        img=bg(i,0.34); d=ImageDraw.Draw(img); counter(d,i+1,N)
+        d.text((X0,97),"내팔내본",font=EB(36),fill=WHITE,anchor="lm")
+        sub=it.get("sub") or it["kicker"]
+        fh=fit(d,h,(80,72,66,60),IW,2); hl=wrap(d,h,fh,IW)
+        fl=RG(38); ll=wrap(d,lead,fl,IW) if lead else []
+        fi=next((RG(z) for z in (42,40,38,36,34) if sum(len(wrap(d,f"{n}. {t}",RG(z),IW)) for n,t in enumerate(items,1))<=len(items)*2), RG(34))
+        il=[wrap(d,f"{n}. {t}",fi,IW) for n,t in enumerate(items,1)]
+        LH=int(fi.size*1.55)
+        tot=50+16+len(hl)*int(fh.size*1.22)+40+6+44+(len(ll)*int(fl.size*1.5)+30 if ll else 0)+sum(len(x) for x in il)*LH+(len(il)-1)*14
+        y=(H-tot)//2
+        d.text((W/2,y),sub,font=BD(34),fill=(235,235,240),anchor="mt"); y+=50+16
+        for l in hl: d.text((W/2,y),l,font=fh,fill=ACC2,anchor="mt"); y+=int(fh.size*1.22)
+        y+=40; d.line([(W/2-210,y),(W/2+210,y)],fill=WHITE,width=6); y+=6+44
+        for l in ll: d.text((W/2,y),l,font=fl,fill=(225,225,232),anchor="mt"); y+=int(fl.size*1.5)
+        if ll: y+=30
+        for lines in il:
+            for j,l in enumerate(lines): d.text((X0+(0 if j==0 else int(d.textlength("0. ",font=fi))),y),l,font=fi,fill=WHITE); y+=LH
+            y+=14
+        d.text((W/2,H-70),"저장해 두고 꺼내 봐",font=BD(28),fill=(210,210,220),anchor="mm")
+        files.append(img)
+    # 마지막 장: 사이트 화면 + 안내 (참고 게시물의 '여기서 물어보면 됨' 장처럼)
+    img,d=red_bg()
+    d.text((W/2,150),"도움 됐으면 저장!",font=EB(84),fill=WHITE,anchor="mm")
+    d.text((W/2,240),f"{it['tag']} 태그해 줘",font=BD(44),fill=PINK,anchor="mm")
+    shot=Image.open(os.path.join(DATA,"shot_real.png")).convert("RGB")
+    sw=560; shot=shot.resize((sw,int(shot.height*sw/shot.width))); sh=min(shot.height,640); shot=shot.crop((0,0,sw,sh))
+    sx=(W-sw)//2; sy=320
+    K.shadow(img,[sx,sy,sx+sw,sy+sh],36,(60,0,20),90,24,12)
+    m=Image.new("L",(sw,sh),0); ImageDraw.Draw(m).rounded_rectangle([0,0,sw-1,sh-1],radius=36,fill=255); img.paste(shot,(sx,sy),m)
+    d=ImageDraw.Draw(img); d.rounded_rectangle([sx-6,sy-6,sx+sw+6,sy+sh+6],radius=42,outline=WHITE,width=6)
+    fc=fit(d,it["cta"],(48,44,40,36),W-2*X0,1)
+    d.text((W/2,sy+sh+80),it["cta"],font=fc,fill=WHITE,anchor="mm")
+    K.gpill(img,[W/2-290,sy+sh+130,W/2+290,sy+sh+222]); d=ImageDraw.Draw(img)
+    d.rounded_rectangle([W/2-290,sy+sh+130,W/2+290,sy+sh+222],radius=46,fill=WHITE)
+    d.text((W/2,sy+sh+176),"프로필 링크에서 무료로 →",font=EB(42),fill=K.ACC,anchor="mm")
+    footer(img,d,N,N,dark=True); files.append(img)
+    heads="\n".join(f"{n}. {h}" for n,(h,_,__) in enumerate(it["slides"],1))
+    caption=f"""{it['hook'].replace(chr(10),' ')}
+{it['kicker']}
+
+{heads}
+
+도움 됐으면 저장해 두고 📌
+{it['tag']} 태그해 줘 👇
+
+{it['cta']} → 프로필 링크에서 무료로 🔮
+#생활꿀팁 #현실조언 #공감 #사주 #운세 #생활사주꿀팁 #내팔내본"""
+    return f"{today.isoformat()}_real",files,caption
+
 # ---------- ② 오늘의 한 줄 ----------
 def build_line(today):
     P=json.load(io.open(os.path.join(DATA,"line_texts.json"),encoding="utf-8"))
@@ -202,7 +325,7 @@ if __name__=="__main__":
     # 아침 글(오늘의 한 줄)은 예약 실행이 오후 2시 넘어 밀리면 그날은 건너뜀 (수동 실행은 그대로)
     if mode=="line" and len(sys.argv)<=2 and os.environ.get("GITHUB_EVENT_NAME")=="schedule" and (datetime.utcnow()+timedelta(hours=9)).hour>=14:
         print("skip 0 (너무 늦어 건너뜀)"); sys.exit(0)
-    stamp,files,caption={"why":build_why,"line":build_line}[mode](today)
+    stamp,files,caption={"why":build_why,"line":build_line,"real":build_real}[mode](today)
     paths=[]
     for k,img in enumerate(files,1):
         p=f"share/weekly/{stamp}_{k}.jpg"; img.save(os.path.join(ROOT,p),quality=90,optimize=True); paths.append(p)
