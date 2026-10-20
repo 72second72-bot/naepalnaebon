@@ -8,7 +8,8 @@ import {buildNav} from "./resultnav.js";
 import {markTerms, glossarySection, initTermTips} from "./glossary.js";
 import {emphasize} from "./emph.js";
 import {showLoading} from "./loading.js";
-import {myDayHTML} from "./myday.js";
+import {myDayHTML, myDay} from "./myday.js";
+import ILJU from "./ilju.js";
 import {matchHTML} from "./match.js";
 import {track, trackVisit, personInfo} from "./stats.js";
 import {PLACES} from "./person.js";
@@ -36,15 +37,17 @@ async function run(fromLink){
 const NAV_LABEL={"오늘의 내 운세":"오늘","평생 지니고 갈 운의 열쇠":"운의 열쇠","타고난 성향":"성향","연애 성향":"연애","일평생 대운 흐름":"대운","한눈에 보는 월별 운":"월별 표","월별 흐름":"월별 흐름","종합 정리":"정리","상세 풀이":"상세 풀이","나의 능력치":"능력치","💞 나와 찰떡인 사람":"찰떡"};
 function decorate(f){
   const res=$("#result"), hero=res.querySelector(".r-hero"); if(!hero) return;
-  const url=location.origin+location.pathname+"#"+encodeShare({s:f.raw});
-  const title=`${f.name?f.name+"님의 ":""}사주 풀이`;
-  const note=`링크에는 입력한 ${f.name?"이름과 ":""}생년월일이 담겨요.`;
-  hero.querySelector(".wrap").insertAdjacentHTML("beforeend",shareCardHTML("shareTop",note));
-  { const ch=computeChart(chartInput(f)); hero.insertAdjacentHTML("afterend",myDayHTML(ch,analyze(ch),f.gender,f.name?esc(f.name)+"님":"당신")); }
+  // 공유: '이름·생년월일 가리고 공유하기'가 기본 (2026-10-20). 링크는 결과를 다시 계산해야 해서 생년월일은 담기고 이름만 빠짐
+  const priv={hide:true,note:()=>priv.hide?"링크엔 이름이 빠지고 생년월일만 담겨요. 이미지·스토리엔 이름·생년월일이 안 보여요.":`링크·이미지에 ${f.name?"이름과 ":""}생년월일이 담겨요.`};
+  const url=()=>location.origin+location.pathname+"#"+encodeShare({s:priv.hide?{...f.raw,n:""}:f.raw});
+  const title=()=>`${f.name&&!priv.hide?f.name+"님의 ":""}사주 풀이`;
+  const note=priv.note();
+  hero.querySelector(".wrap").insertAdjacentHTML("beforeend",shareCardHTML("shareTop",note,{priv:true}));
+  { const ch=computeChart(chartInput(f)), an=analyze(ch); hero.insertAdjacentHTML("afterend",myDayHTML(ch,an,f.gender,f.name?esc(f.name)+"님":"당신")); hero.insertAdjacentHTML("afterend",summaryHTML(f,ch,an,res)); wireSummary(res); }
   { const ch=computeChart(chartInput(f)); res.insertAdjacentHTML("beforeend",matchHTML(f,ch,analyze(ch))); }   // 나와 찰떡인 사람 (js/match.js)
-  res.insertAdjacentHTML("beforeend",`<section class="share-end"><div class="wrap">${shareCardHTML("shareEnd",note)}</div></section>`);
+  res.insertAdjacentHTML("beforeend",`<section class="share-end"><div class="wrap">${shareCardHTML("shareEnd",note,{priv:true})}</div></section>`);
   const storyEl=()=>{
-    const box=document.createElement("div"); box.className="story-card";
+    const box=document.createElement("div"); box.className="story-card"+(priv.hide?" pv-off":"");
     const q=sel=>res.querySelector(sel);
     const radar=q("section.ability svg")?.outerHTML||"";
     const good=q("section.life .sec-desc b")?.textContent||"";
@@ -52,7 +55,7 @@ function decorate(f){
     const today=q("#myday .md-total .dots")?.outerHTML||"";
     box.innerHTML=`<div class="sc-head"><span class="sc-brand">내팔<b>내본</b></span><span class="sc-tag">나의 사주 카드</span></div>
       <div class="sc-body">
-        <p class="sc-who">${esc(hero.querySelector(".who")?.textContent||"")}</p>
+        <p class="sc-who">${hero.querySelector(".who")?.innerHTML||""}</p>
         <h2>${hero.querySelector("h2.big")?.innerHTML||""}</h2>
         <div class="chips">${hero.querySelector(".chips")?.innerHTML||""}</div>
         <div class="pillars">${hero.querySelector(".pillars")?.innerHTML||""}</div>
@@ -63,7 +66,7 @@ function decorate(f){
       <div class="sc-foot"><span class="sc-ask">태그하고 올리면 스토리에서 소개해 드려요</span><span class="sc-ig">@naepalnaebon_official</span><span class="sc-url">나도 내 사주 보기 · naepalnaebon.vercel.app</span></div>`;
     document.body.appendChild(box); return box;
   };
-  const opts={storyEl,url,title,kakaoDesc:(hero.querySelector("h2.big")?.innerText||"").replace(/\s+/g," "),imageEl:hero,fileName:"saju_"+(f.name||"result"),onShare:m=>track("share",{page:"index·"+m})};
+  const opts={storyEl,url,get title(){return title();},priv,get kakaoDesc(){ const h=hero.querySelector("h2.big")?.cloneNode(true); if(h&&priv.hide) h.querySelector(".pv-name")?.remove(); return (h?.textContent||"").replace(/\s+/g," ").trim(); },imageEl:hero,get fileName(){ return "saju_"+(priv.hide?"result":(f.name||"result")); },onShare:m=>track("share",{page:"index·"+m})};
   wireShareCard($("#shareTop"),opts); wireShareCard($("#shareEnd"),opts);
   // 용어 풀이: 본문 용어에 밑줄 + 맨 아래 용어 사전
   emphasize(res);   // 긴 문단 요점 굵게·할 일 형광펜
@@ -90,6 +93,32 @@ trackVisit("index");
 // 공유 링크로 들어온 경우: 폼을 채우고 바로 결과 보여주기
 const shared=decodeShare(location.hash);
 if(shared){ fillPerson(form,shared); run(true); }
+
+// 30초 요약 (2026-10-20): 나를 설명하는 한 문장 · 돋보이는 능력 두 가지 · 오늘 해 볼 일 하나 + 관심 분야로 바로 가기
+const firstSentence=t=>(t||"").split(/(?<=[.!?])\s+/)[0]||"";
+function summaryHTML(f,ch,an,res){
+  const line=firstSentence(ILJU[gzName(ch.dayP)]?.n);
+  const bs=[...(res.querySelectorAll("section.ability .ab-grid p:first-child b")||[])].map(b=>b.textContent).slice(0,2);
+  const md=myDay(ch,an,f.gender), sens=(md.text||"").split(/(?<=[.!?])\s+/);
+  const todo=sens.find(x=>/세요[.!]?$/.test(x))||sens[0]||"";
+  const GO=[["💞","연애","연애 성향"],["💼","일·돈","평생 지니고 갈 운의 열쇠"],["🧭","성향","타고난 성향"],["📈","앞으로 흐름","월별 흐름"],["💑","찰떡 상대","💞 나와 찰떡인 사람"]];
+  return `<section class="summary"><div class="wrap"><div class="sum-card">
+    <p class="sum-k">⏱ 30초 요약</p>
+    <p class="sum-line">${esc(line)}</p>
+    <dl class="sum-dl">
+      ${bs.length?`<div><dt>돋보이는 능력</dt><dd>${bs.map(b=>`<span class="sum-chip">${esc(b)}</span>`).join("")}</dd></div>`:""}
+      ${todo?`<div><dt>오늘 해 볼 일</dt><dd>${esc(todo)}</dd></div>`:""}
+    </dl>
+    <p class="sum-go-t">궁금한 것부터 보기</p>
+    <div class="sum-go">${GO.map(([ic,l,h])=>`<button type="button" data-h="${h}">${ic} ${l}</button>`).join("")}</div>
+  </div></div></section>`;
+}
+function wireSummary(res){
+  res.querySelectorAll(".sum-go button").forEach(b=>b.onclick=()=>{
+    const sec=[...res.querySelectorAll(":scope > section")].find(x=>x.querySelector("h2")?.textContent.trim()===b.dataset.h);
+    if(sec) window.scrollTo({top:sec.getBoundingClientRect().top+window.scrollY-60,behavior:"smooth"});
+  });
+}
 
 // AI에게 더 물어보기: 정확히 계산된 사주를 질문 문장과 함께 복사 (챗GPT 등에 붙여 넣기)
 function addAskAI(res,f){
