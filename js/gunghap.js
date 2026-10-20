@@ -21,6 +21,8 @@ import {stemRelation, branchRelation, elementCount, W_CDF, SCORE_BANDS, scoreFro
 export {SCORE_BANDS};
 import {STEM_REL, HAP_KIND, SPOUSE_STAR, DAY_BR, YEAR_BR, COMPLEMENT, ADVICE, GH_CLOSING, GRADE} from "./gunghap_texts.js";
 
+// 이름 자리: 공유 이미지·스토리에서 '가리기'를 켜면 이름 대신 '첫 번째 분' 같은 말이 보이게 (2026-10-20)
+const pvN=(nm,alt)=>nm===alt?nm:`<span class="pv-name">${nm}</span><span class="pv-alt">${alt}</span>`;
 const fill=(t,v)=>t.replace(/\{(\w+)\}/g,(_,k)=>v[k]??"");
 
 // 점수 공식(일간·지지 관계, W_CDF, 점수 변환)은 js/gh_score.js — 찰떡 상대 찾기(js/match.js)와 함께 씀
@@ -262,7 +264,7 @@ export function renderResult(r){
   const res=$("#result");
   res.innerHTML=`
   <section class="r-hero" id="gh-top"><div class="wrap">
-    <p class="who">${RL.n} 궁합 · ${A} · ${gzKr(r.ca.dayP)}(${gzName(r.ca.dayP)}) 일주 &nbsp;×&nbsp; ${B} · ${gzKr(r.cb.dayP)}(${gzName(r.cb.dayP)}) 일주</p>
+    <p class="who">${RL.n} 궁합 · ${pvN(A,"첫 번째 분")} · ${gzKr(r.ca.dayP)}(${gzName(r.ca.dayP)}) 일주 &nbsp;×&nbsp; ${pvN(B,"두 번째 분")} · ${gzKr(r.cb.dayP)}(${gzName(r.cb.dayP)}) 일주</p>
     <h2 class="big">두 사람은<br>${r.grade}이에요</h2>
     <div class="gh-type"><span class="gt-ic" aria-hidden="true">${STEM_ICON[sP]}${STEM_ICON[sQ]}</span><div><b>${typeName}</b><p>${TYPE_TAG[r.rel]}</p></div></div>
     <div class="gh-score"><b>${r.total}</b><span>점</span></div>
@@ -277,8 +279,8 @@ export function renderResult(r){
       <span>성격 ${dots(r.parts.성격)}</span><span>생활 ${dots(r.parts.생활)}</span><span>띠 ${dots(r.parts.띠)}</span><span>서로 채움 ${dots(r.parts.보완)}</span>
     </div>
     <div class="gh-two">
-      <div><div class="cap">${A}</div>${pillarsMini(r.ca)}</div>
-      <div><div class="cap">${B}</div>${pillarsMini(r.cb)}</div>
+      <div><div class="cap">${pvN(A,"첫 번째 분")}</div>${pillarsMini(r.ca)}</div>
+      <div><div class="cap">${pvN(B,"두 번째 분")}</div>${pillarsMini(r.cb)}</div>
     </div>
     <p class="note">테두리 친 글자가 각자의 ‘나’를 뜻하는 일간이에요. 점수는 성격, 생활, 띠, 서로 채워 주는 기운을 함께 따져 계산했어요.</p>
   </div></section>
@@ -297,14 +299,17 @@ export function renderResult(r){
   pb.onclick=()=>{ pp.hidden=!pp.hidden; pb.setAttribute("aria-expanded",String(!pp.hidden)); };
 
   // 공유 카드(위·아래)와 항목 바로가기
-  const url=location.origin+location.pathname+"#"+encodeShare({a:r.fa.raw,b:r.fb.raw})+"&r="+r.relKey+(r.bonus?"&c="+r.dating:"");
-  const note="링크에는 두 사람의 입력 정보가 담겨요.";
-  res.querySelector(".r-hero .wrap").insertAdjacentHTML("beforeend",shareCardHTML("shareTop",note));
-  res.insertAdjacentHTML("beforeend",`<section class="share-end"><div class="wrap">${shareCardHTML("shareEnd",note)}</div></section>`);
+  // 공유: '이름·생년월일 가리고 공유하기' 기본 켬 (2026-10-20, 사주 보기와 같은 방식). 링크엔 이름만 빠지고 생년월일은 담김(결과를 다시 계산해야 해서)
+  const hasName=!!(r.fa.name||r.fb.name);
+  const priv={hide:true,note:()=>priv.hide?"링크엔 이름이 빠지고 두 사람의 생년월일만 담겨요. 이미지·스토리엔 이름이 안 보여요.":`링크·이미지에 두 사람의 ${hasName?"이름과 ":""}생년월일이 담겨요.`};
+  const url=()=>location.origin+location.pathname+"#"+encodeShare(priv.hide?{a:{...r.fa.raw,n:""},b:{...r.fb.raw,n:""}}:{a:r.fa.raw,b:r.fb.raw})+"&r="+r.relKey+(r.bonus?"&c="+r.dating:"");
+  const note=priv.note();
+  res.querySelector(".r-hero .wrap").insertAdjacentHTML("beforeend",shareCardHTML("shareTop",note,{priv:true}));
+  res.insertAdjacentHTML("beforeend",`<section class="share-end"><div class="wrap">${shareCardHTML("shareEnd",note,{priv:true})}</div></section>`);
   const storyEl=()=>{
-    const box=document.createElement("div"); box.className="story-card";
+    const box=document.createElement("div"); box.className="story-card"+(priv.hide?" pv-off":"");
     box.innerHTML=`<div class="sc-head"><span class="sc-brand">내팔<b>내본</b></span><span class="sc-tag">우리 궁합 카드</span></div>
-      <div class="sc-body"><p class="sc-who">${RL.n} 궁합 · ${A} × ${B}</p>
+      <div class="sc-body"><p class="sc-who">${RL.n} 궁합 · ${pvN(A,"첫 번째 분")} × ${pvN(B,"두 번째 분")}</p>
       <h2>두 사람은<br>${r.grade}이에요</h2>
       <div class="sc-score"><b>${r.total}</b><span>점</span><em>${r.bonus?`💕 ${r.db[1]} +${r.bonus}`:`상위 ${r.top}%`}</em></div>
       <div class="gh-type"><span class="gt-ic">${STEM_ICON[sP]}${STEM_ICON[sQ]}</span><div><b>${typeName}</b></div></div>
@@ -313,7 +318,7 @@ export function renderResult(r){
       <div class="sc-foot"><span class="sc-ask">태그하고 올리면 스토리에서 소개해 드려요</span><span class="sc-ig">@naepalnaebon_official</span><span class="sc-url">우리도 궁합 보기 · naepalnaebon.vercel.app</span></div>`;
     document.body.appendChild(box); return box;
   };
-  const opts={storyEl,url,title:`${r.A}과 ${r.B}의 궁합 ${r.total}점`,kakaoDesc:`${typeName} · ${r.grade}`,ogImage:location.origin+"/og-gunghap.png",imageEl:res.querySelector(".r-hero"),fileName:"gunghap_result",onShare:m=>track("share",{page:"gunghap·"+m})};
+  const opts={storyEl,url,priv,get title(){ return priv.hide||!hasName?`우리 궁합 ${r.total}점`:`${r.A}과 ${r.B}의 궁합 ${r.total}점`; },kakaoDesc:`${typeName} · ${r.grade}`,ogImage:location.origin+"/og-gunghap.png",imageEl:res.querySelector(".r-hero"),fileName:"gunghap_result",onShare:m=>track("share",{page:"gunghap·"+m})};
   wireShareCard($("#shareTop"),opts); wireShareCard($("#shareEnd"),opts);
   emphasize(res);   // 긴 문단 요점 굵게·할 일 형광펜 (용어 밑줄보다 먼저)
   const terms=markTerms(res);

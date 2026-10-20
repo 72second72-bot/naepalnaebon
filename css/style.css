@@ -909,3 +909,4 @@ table.ddi-big td a{display:block;color:inherit;text-decoration:none}
 :root[data-theme="dark"] .sum-card{background:#3A2530}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .sum-card{background:#3A2530}}
 @media (max-width:520px){.sum-dl div{grid-template-columns:1fr;gap:4px}.sum-line{font-size:17.5px}}
+.pv-alt{display:none}.pv-off .pv-alt{display:inline}
