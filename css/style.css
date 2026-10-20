@@ -865,3 +865,22 @@ table.ddi-big td a{display:block;color:inherit;text-decoration:none}
 .nav-ic{font-size:1.1em;width:1.95em;height:1.95em;line-height:1}
 .nav a{padding-left:9px}
 @media (max-width:440px){.nav-ic{width:1.8em;height:1.8em}}
+/* 나와 찰떡인 사람 (2026-10-20 시험, js/match.js) */
+.match h3{margin:26px 0 10px;font-size:19px}
+.mt-list{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.mt-card{display:grid;grid-template-columns:40px 1fr auto;gap:12px;align-items:center;background:var(--surface);border-radius:16px;padding:14px 16px}
+.mt-card:first-child{background:#FDEFF1}
+.mt-rank{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:900;color:#fff;background:linear-gradient(135deg,#E5484D,#C2185B)}
+.mt-name{margin:0;font-weight:800;font-size:17px}.mt-name em{font-style:normal;font-weight:600;color:var(--sub);font-size:14px;margin-left:4px}
+.mt-ic{margin-right:4px}.mt-why{margin:4px 0 0;font-size:14.5px;line-height:1.55}
+.mt-ex{margin:6px 0 0;font-size:13.5px;color:var(--sub)}.mt-ex a{color:var(--accent);font-weight:700}
+.mt-score{text-align:center;color:var(--accent)}.mt-score b{font-size:26px;font-weight:900}.mt-score small{font-size:13px}
+.mt-ddi{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.mt-ddi li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;background:var(--surface);border-radius:14px;padding:12px 14px}
+.mt-ddi li.samhap{background:#FDEFF1}.mt-ddi small{flex-basis:100%;color:var(--sub)}
+.mt-tag{font-size:12.5px;font-weight:800;color:#fff;background:var(--accent);border-radius:999px;padding:2px 9px}
+.mt-ddi li.chung .mt-tag{background:#7C8698}.mt-ys{font-weight:700}
+.mt-trait,.mt-hint{background:var(--surface);border-radius:16px;padding:14px 16px}
+.mt-trait p,.mt-hint p{margin:6px 0;line-height:1.6}.mt-trait b,.mt-hint b{color:var(--accent);margin-right:6px}
+:root[data-theme="dark"] .mt-card:first-child,:root[data-theme="dark"] .mt-ddi li.samhap{background:#3A2530}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .mt-card:first-child,:root:not([data-theme="light"]) .mt-ddi li.samhap{background:#3A2530}}
