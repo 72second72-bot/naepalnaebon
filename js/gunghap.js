@@ -19,6 +19,7 @@ import {track, trackVisit, personInfo} from "./stats.js";
 import {PLACES} from "./person.js";
 import {stemRelation, branchRelation, elementCount, W_CDF, SCORE_BANDS, scoreFromPct} from "./gh_score.js";
 export {SCORE_BANDS};
+import {talkCards} from "./gunghap_talk.js";
 import {STEM_REL, HAP_KIND, SPOUSE_STAR, DAY_BR, YEAR_BR, COMPLEMENT, ADVICE, GH_CLOSING, GRADE} from "./gunghap_texts.js";
 
 // 이름 자리: 공유 이미지·스토리에서 '가리기'를 켜면 이름 대신 '첫 번째 분' 같은 말이 보이게 (2026-10-20)
@@ -240,6 +241,7 @@ export function renderResult(r){
   const fights=[...new Set(fk.filter(Boolean))].slice(0,3).map(k=>FIGHT[k]);
   const fightHTML=`<ol class="gh-fight">${fights.map(f=>`<li><p class="gf-when"><b>이럴 때 부딪혀요</b>${f.when}</p><p class="gf-fix"><b>이렇게 풀어요</b>${f.fix}</p></li>`).join("")}</ol>`;
   const elA=STEM_EL[ds], elB=STEM_EL[dsB];
+  const talk3=talkCards(r,elB,B);   // 궁합 대화 카드 (js/gunghap_talk.js)
   const wordsHTML=`<div class="gh-words">
     <div><h4>${A}이 ${B}에게</h4><p><b>하면 좋은 말</b> ${WORDS[elB].good}</p><p><b>피할 말</b> ${WORDS[elB].avoid}</p></div>
     <div><h4>${B}이 ${A}에게</h4><p><b>하면 좋은 말</b> ${WORDS[elA].good}</p><p><b>피할 말</b> ${WORDS[elA].avoid}</p></div></div>`;
@@ -290,11 +292,19 @@ export function renderResult(r){
   ${sec("gh-el","오행 비교",`<div class="gh-elgrid">${elementBars(r.aa,A)}${elementBars(r.ab,B)}${elementBars({count:sum},"두 사람 합계")}</div>`+blk("서로 채워 주는 기운",elText,r.parts.보완))}
   ${sec("gh-life","생활 궁합",blk(RL.rhythm,P([r.dText]),r.parts.생활)+blk("대화 방식",P([talk]))+blk(RL.money,P([money]))+blk("누가 이끌까",P([lead]))+blk("감정 표현",P([emo]))+blk("다퉜을 때 푸는 법",P([FIX[r.dRel]])))}
   ${sec("gh-fight","부딪힐 때와 말 한마디",blk("싸움 포인트 TOP 3와 화해법",fightHTML)+blk("서로에게 하면 좋은 말",wordsHTML))}
+  ${sec("gh-talk","💬 서로에게 물어볼 질문",`<p class="sec-desc">점수만 보고 끝내지 말고, 직접 물어보세요. 두 사람 사주를 보고 고른 질문 3개예요.</p>
+    <ol class="gh-talk">${talk3.map((t,i)=>`<li><span class="gt-tag">${i+1} · ${t.tag}</span><p class="gt-q">“${t.q}”</p><p class="gt-why">${t.why}</p></li>`).join("")}</ol>
+    <button type="button" class="btn gt-copy">💬 질문 복사해서 보내기</button><p class="gt-msg small" role="status"></p>`)}
   ${sec("gh-ddi","첫인상과 띠",blk("띠 궁합",P([r.yText]),r.parts.띠)+ddiTableHTML(r.ca.yearP.b,r.cb.yearP.b))}
   ${sec("gh-date",RL.rec,blk(RL.days,goodDaysHTML(r))+blk("추천 장소와 활동",recHTML))}
   ${sec("gh-flow","앞으로의 흐름",`<p class="sec-desc">두 사람의 월별 ${RL.monthName}이에요. 숫자는 별점(1~5)이고 색이 진할수록 좋은 달이에요. ‘함께’는 두 사람 중 낮은 쪽 점수예요.</p>${heat}`+blk("함께하기 좋은 달",P([bothText]))+blk("큰 흐름이 겹치는 시기",P([ovText])))}
   ${sec("gh-advice","두 사람을 위한 조언",P([ADVICE[r.weakest],REL_ADVICE[r.relKey],GH_CLOSING]))}`;
   res.hidden=false;
+  { const tb=res.querySelector(".gt-copy"), tm=res.querySelector(".gt-msg");
+    if(tb) tb.onclick=async()=>{ const head=r.relKey==="work"?"궁합 보다가 궁금해서요 😊":"우리 궁합 보다가 궁금해졌어 😊";
+      const t=head+"\n"+talk3.map((x,i)=>`${i+1}. ${x.q}`).join("\n");
+      try{ await navigator.clipboard.writeText(t); tm.textContent="복사했어요! 카톡이나 DM에 붙여 넣어 보내 보세요."; }catch(e){ window.prompt("아래 질문을 복사해 보내세요.",t); }
+      track("share",{page:"gunghap·talk"}); }; }
   const pb=res.querySelector(".gh-pct-btn"), pp=res.querySelector("#ghPct");
   pb.onclick=()=>{ pp.hidden=!pp.hidden; pb.setAttribute("aria-expanded",String(!pp.hidden)); };
 
@@ -324,7 +334,7 @@ export function renderResult(r){
   const terms=markTerms(res);
   if(terms.length) res.querySelector(".share-end").insertAdjacentHTML("beforebegin",glossarySection(terms));
   initTermTips();
-  const L={"gh-top":"점수","gh-chem":"케미","gh-intro":"소개","gh-char":"성격","gh-el":"오행","gh-life":"생활","gh-fight":"다툼","gh-ddi":"띠","gh-date":r.relKey==="lover"?"데이트":"추천","gh-flow":"흐름","gh-advice":"조언"};
+  const L={"gh-top":"점수","gh-chem":"케미","gh-intro":"소개","gh-char":"성격","gh-el":"오행","gh-life":"생활","gh-fight":"다툼","gh-talk":"질문","gh-ddi":"띠","gh-date":r.relKey==="lover"?"데이트":"추천","gh-flow":"흐름","gh-advice":"조언"};
   if(terms.length) L.glossary="용어";
   buildNav(res,Object.entries(L).map(([id,label])=>({el:document.getElementById(id),label})));
   scrollToResult(res);
