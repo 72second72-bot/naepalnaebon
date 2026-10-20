@@ -38,8 +38,8 @@ export function lineSVG(pts,nowX,label="흐름 그래프"){
 // 반원 게이지: v=1~5
 export function gaugeSVG(v,title){
   const r=40, C=50, len=Math.PI*r, f=Math.max(0,Math.min(1,v/5));
-  return `<div class="gauge"><svg viewBox="0 0 100 60" role="img" aria-label="${title} ${v}점">
+  return `<div class="gauge"><svg viewBox="0 0 100 60" role="img" aria-label="${title} 5점 만점에 ${v}점">
     <path d="M${C-r},52 A${r},${r} 0 0 1 ${C+r},52" class="gg-bg"/>
     <path d="M${C-r},52 A${r},${r} 0 0 1 ${C+r},52" class="gg-fg${v>=4?" hi":""}" stroke-dasharray="${len*f} ${len}"/>
-    <text x="50" y="48" text-anchor="middle" class="gg-v">${v}</text></svg><div class="gg-t">${title}</div></div>`;
+    <text x="50" y="48" text-anchor="middle" class="gg-v">${v}<tspan class="gg-of" dx="1">/5</tspan></text></svg><div class="gg-t">${title}</div></div>`;
 }

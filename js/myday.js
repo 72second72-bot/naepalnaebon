@@ -48,7 +48,7 @@ export function myDay(ch,an,gender,date=new Date()){
     text:[pick(GOD_DAY[god],k),BR_DAY[rel]].filter(Boolean).join(" "), luckEl:EL_LUCK[good[0]]?good[0]:se, color:luck.color.split("·")[0], num:luck.num.split(",")[k.getDate()%2].trim()};
 }
 
-const stars=n=>`<span class="dots${n>=4?" hi":""}" aria-label="${n}점">${[1,2,3,4,5].map(i=>`<i class="${i<=n?"on":i-0.5===n?"half":""}"></i>`).join("")}</span>`;
+const stars=n=>`<span class="dots${n>=4?" hi":""}" aria-label="5점 만점에 ${n}점">${[1,2,3,4,5].map(i=>`<i class="${i<=n?"on":i-0.5===n?"half":""}"></i>`).join("")}<em class="dots-n">${n}/5</em></span>`;
 export function myDayHTML(ch,an,gender,nm){
   const r=myDay(ch,an,gender), W="일월화수목금토";
   return `<section class="myday" id="myday"><div class="wrap">

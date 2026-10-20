@@ -3,7 +3,7 @@ import {kakaoOn, kakaoShare} from "./kakao.js";
 const inKakao=/KAKAOTALK/i.test(navigator.userAgent);
 
 // 화면에 넣을 공유 카드
-export function shareCardHTML(id,note,{mini=false}={}){
+export function shareCardHTML(id,note,{mini=false,priv=false}={}){
   const btns=`${kakaoOn()?`<button class="sbtn kakao" data-act="kakao"><span class="si">💬</span>카카오톡</button>`:""}<button class="sbtn" data-act="copy"><span class="si">🔗</span>링크 복사</button>
       ${navigator.share?`<button class="sbtn" data-act="share"><span class="si">📤</span>공유하기</button>`:""}
       <button class="sbtn" data-act="image"><span class="si">🖼️</span>이미지로 저장</button>
@@ -11,7 +11,8 @@ export function shareCardHTML(id,note,{mini=false}={}){
       <button class="sbtn" data-act="pdf"><span class="si">📄</span>PDF로 저장</button>`;
   if(mini) return `<div class="share-mini" id="${id}"><span class="share-mini-t">공유</span>${btns}<p class="share-msg small" role="status"></p></div>`;
   return `<div class="share-card" id="${id}">
-    <div class="share-head"><b>결과 공유하기</b><span class="small">${note}</span></div>
+    <div class="share-head"><b>결과 공유하기</b><span class="small sp-note">${note}</span></div>
+    ${priv?`<label class="share-priv"><input type="checkbox" class="sp-hide" checked> <span>이름·생년월일 가리고 공유하기</span></label>`:""}
     <div class="share-btns">${btns}</div>
     <p class="share-msg small" role="status"></p>
   </div>`;
@@ -25,16 +26,21 @@ export function scrollToResult(res){
   },80);
 }
 
-// opts: {url, title, imageEl, fileName, onShare(method)}
+// opts: {url(문자 또는 함수), title, imageEl, fileName, onShare(method), priv:{hide, note()}}
+// priv가 있으면 '이름·생년월일 가리고 공유하기'(기본 켬, 2026-10-20): 링크에서 이름 빼기 + 이미지·스토리에서 이름·생년월일 가리기
 export function wireShareCard(card,opts){
   const msg=card.querySelector(".share-msg");
   const say=t=>{ msg.textContent=t; };
+  const U=()=>typeof opts.url==="function"?opts.url():opts.url;
+  const sync=()=>{ document.querySelectorAll(".sp-hide").forEach(x=>x.checked=!!opts.priv?.hide); document.querySelectorAll(".sp-note").forEach(x=>{ if(opts.priv) x.textContent=opts.priv.note(); }); };
+  const box=card.querySelector(".sp-hide");
+  if(box&&opts.priv){ box.onchange=()=>{ opts.priv.hide=box.checked; sync(); }; sync(); }
   card.querySelectorAll("[data-act]").forEach(b=>b.onclick=async()=>{
     const act=b.dataset.act;
     opts.onShare?.(act);
-    if(act==="kakao") return kakaoShare({title:opts.title,desc:opts.kakaoDesc||"생년월일만 넣으면 사주·대운·월별 운을 무료로 풀어 드려요.",image:opts.ogImage||(location.origin+"/og.png"),url:opts.url}).catch(()=>say("카카오톡 공유를 불러오지 못했어요. 링크 복사를 이용해 주세요."));
-    if(act==="copy") return copyLink(opts.url,say);
-    if(act==="share"){ try{ await navigator.share({title:opts.title,url:opts.url}); }catch(e){} return; }
+    if(act==="kakao") return kakaoShare({title:opts.title,desc:opts.kakaoDesc||"생년월일만 넣으면 사주·대운·월별 운을 무료로 풀어 드려요.",image:opts.ogImage||(location.origin+"/og.png"),url:U()}).catch(()=>say("카카오톡 공유를 불러오지 못했어요. 링크 복사를 이용해 주세요."));
+    if(act==="copy") return copyLink(U(),say);
+    if(act==="share"){ try{ await navigator.share({title:opts.title,url:U()}); }catch(e){} return; }
     if(act==="image") return saveImage(opts,say,b);
     if(act==="story") return saveStory(opts,say,b);
     if(act==="pdf") return savePdf(say);
@@ -66,12 +72,13 @@ async function saveImage(opts,say,btn){
     const h2c=await loadH2C();
     await document.fonts?.ready;
     el.classList.add("capturing"); // 캡처용 꾸밈(사이트 주소 표시, 버튼 숨김)
+    if(opts.priv?.hide) el.classList.add("pv-off");   // 이름·생년월일 가리기
     const bg=getComputedStyle(document.body).backgroundColor;
     const canvas=await h2c(el,{backgroundColor:bg,scale:Math.min(2,window.devicePixelRatio||1)*1.2,useCORS:true,logging:false});
-    el.classList.remove("capturing");
+    el.classList.remove("capturing","pv-off");
     await outputCanvas(canvas,opts.fileName,opts,say);
   }catch(e){
-    el.classList.remove("capturing");
+    el.classList.remove("capturing","pv-off");
     say("이미지를 만들지 못했어요. 잠시 뒤 다시 시도해 주세요.");
   }
   btn.disabled=false;
@@ -100,7 +107,7 @@ async function saveStory(opts,say,btn){
     el=opts.storyEl();
     const canvas=await h2c(el,{scale:2,useCORS:true,logging:false,backgroundColor:null,width:540,height:960});
     await outputCanvas(canvas,opts.fileName+"_story",opts,say);
-    storyGuide(opts.url);
+    storyGuide(typeof opts.url==="function"?opts.url():opts.url);
   }catch(e){ say("이미지를 만들지 못했어요. 잠시 뒤 다시 시도해 주세요."); }
   el?.remove(); btn.disabled=false;
 }

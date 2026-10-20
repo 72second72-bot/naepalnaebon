@@ -102,7 +102,7 @@ export function glyphBox(i,isStem,cls=""){
   const el=isStem?STEM_EL[i]:BR_EL[i], h=isStem?STEMS[i]:BRANCHES[i], k=isStem?STEM_KR[i]:BR_KR[i];
   return `<div class="glyph el-${el} ${cls}"><span class="h hanja">${h}</span><span class="k">${k} · ${el}</span></div>`;
 }
-export const dots=n=>`<span class="dots${n>=4?" hi":""}" aria-label="${n}점">${[1,2,3,4,5].map(i=>`<i class="${i<=n?"on":""}"></i>`).join("")}</span>`;
+export const dots=n=>`<span class="dots${n>=4?" hi":""}" aria-label="5점 만점에 ${n}점">${[1,2,3,4,5].map(i=>`<i class="${i<=n?"on":""}"></i>`).join("")}<em class="dots-n">${n}/5</em></span>`;   // 2026-10-20: 몇 점 만점인지 바로 보이게
 
 export function render(data){
   const {name,gender,ch,an,months,solarDate,calType,lunarStr}=data;
@@ -247,8 +247,8 @@ export function render(data){
 
   $("#result").innerHTML=`
   <section class="r-hero"><div class="wrap">
-    <p class="who">${calType==="lunar"?`음력 ${lunarStr} (양력 ${solarDate.y}.${solarDate.m}.${solarDate.d})`:`양력 ${solarDate.y}.${solarDate.m}.${solarDate.d}`}${ch.hourP?` ${String(data.hh).padStart(2,"0")}:${String(data.mi).padStart(2,"0")}`:""} · ${gender==="M"?"남성":"여성"} · ${ANIMALS[ch.yearP.b]}띠</p>
-    <h2 class="big">${nm}은 ${gzKr(ch.dayP)}(${gzName(ch.dayP)}) 일주,<br>${dm[0]}의 사주예요</h2>
+    <p class="who"><span class="pv-birth">${calType==="lunar"?`음력 ${lunarStr} (양력 ${solarDate.y}.${solarDate.m}.${solarDate.d})`:`양력 ${solarDate.y}.${solarDate.m}.${solarDate.d}`}${ch.hourP?` ${String(data.hh).padStart(2,"0")}:${String(data.mi).padStart(2,"0")}`:""} · </span>${gender==="M"?"남성":"여성"} · ${ANIMALS[ch.yearP.b]}띠</p>
+    <h2 class="big"><span class="pv-name">${nm}은 </span>${gzKr(ch.dayP)}(${gzName(ch.dayP)}) 일주,<br>${dm[0]}의 사주예요</h2>
     <div class="chips">${chips.map(c=>`<span class="chip">#${c}</span>`).join("")}</div>
     ${gaugesHTML}
     <div class="pillars">${pillarsHTML}</div>
