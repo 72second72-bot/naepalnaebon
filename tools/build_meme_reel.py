@@ -24,7 +24,20 @@ START=date(2026,10,11); CYCLE=["chat","ohaeng","chat","vs","chat","steps"]   # �
 START2=date(2026,10,15); CYCLE2=["pick","chat","ohaeng","pick","vs","chat","steps"]
 CX=R.CX; X0,X1=120,960   # 인스타 버튼에 안 가리는 가로 범위
 
+# 2026-10-21부터 주 3회(월·수·금)만 (운영자 요청: 릴스가 너무 잦음). 게시하는 날만 세어 순서를 이어 감
+START3=date(2026,10,21); DAYS3=(0,2,4); CYCLE3=["pick","chat","ohaeng","vs","chat","steps"]
 def pick(d0):
+    if d0>=START3:
+        used={}
+        d=START
+        while d<START3:   # 예전 순서에서 형식마다 몇 번 나왔는지
+            ty,_=pick_daily(d); used[ty]=used.get(ty,0)+1; d+=timedelta(days=1)
+        n=sum(1 for i in range((d0-START3).days) if (START3+timedelta(days=i)).weekday() in DAYS3)   # d0 전까지 게시한 날 수
+        L=len(CYCLE3); ty=CYCLE3[n%L]
+        k=used.get(ty,0)+(n//L)*CYCLE3.count(ty)+CYCLE3[:n%L].count(ty)
+        L2=TP.keep(M[ty],d0); return ty,L2[k%len(L2)]
+    return pick_daily(d0)
+def pick_daily(d0):
     if d0>=START2:   # 새 순서: 예전 순서에서 이미 나온 만큼 이어서 고름
         old=(START2-START).days; L=len(CYCLE); done={t:(old//L)*CYCLE.count(t)+CYCLE[:old%L].count(t) for t in set(CYCLE)}
         n=(d0-START2).days; L=len(CYCLE2); ty=CYCLE2[n%L]

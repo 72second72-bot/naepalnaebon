@@ -2,9 +2,9 @@
 name: 인스타 릴스
 on:
   schedule:
-    - cron: "30 9 * * *"   # 18:30 KST
-    - cron: "30 10 * * *"  # 19:30 (빠질 때 대비, 이미 올렸으면 건너뜀)
-    - cron: "0 12 * * *"   # 21:00
+    - cron: "30 9 * * 6"   # 토 18:30 KST (2026-10-21부터 주 1회: 일요일 주제 '다음 주' 순위를 미리, 운영자 요청)
+    - cron: "30 10 * * 6"  # 19:30 (빠질 때 대비, 이미 올렸으면 건너뜀)
+    - cron: "0 12 * * 6"   # 21:00
   workflow_dispatch:
     inputs:
       dry: { description: "true면 게시하지 않고 영상만 만들기", required: false, default: "false" }
