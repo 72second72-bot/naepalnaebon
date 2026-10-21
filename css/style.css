@@ -163,7 +163,8 @@ dl.kv dd{margin:0}
 .dubar i{display:block;width:100%;background:var(--ink);border-radius:7px}
 .dlist{list-style:none;margin:8px 0 0;padding:0}
 .dl-item{padding:18px 0;border-top:1px solid var(--line)}
-.dl-item.cur{background:var(--surface);border-radius:14px;padding:18px;border-top-color:transparent;margin:4px 0}
+.dl-item.cur{background:var(--surface);border-radius:12px;padding:18px 14px;margin:0 -14px;border-top-color:transparent;box-shadow:inset 4px 0 0 var(--accent)}
+.dl-item.cur+.dl-item{border-top-color:transparent}
 .dl-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
 .dl-head b{font-size:17px}
 .dl-item p{margin:0}
