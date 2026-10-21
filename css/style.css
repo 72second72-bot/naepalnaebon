@@ -1045,3 +1045,12 @@ table.ddi-big td a{display:block;color:inherit;text-decoration:none}
  .hero .hero-deco{float:right;zoom:.46;margin:-6px -8px 6px 14px}
  .hero .hero-deco em{display:none}
  .hero .hero-deco.pdeco{height:150px}}
+/* 궁합 원 안 사람 모양 + 반짝이 (2026-10-21) */
+.ghdeco .vn{display:flex;align-items:center}
+.ghdeco .vn i{display:block;width:44px;height:44px;opacity:.9}
+.ghdeco .vn.b{mix-blend-mode:normal}
+.ghdeco .vn i svg{display:block;width:100%;height:100%}
+.ghdeco .vn.a{justify-content:flex-start;padding-left:24px;box-sizing:border-box}
+.ghdeco .vn.b{justify-content:flex-end;padding-right:24px;box-sizing:border-box}
+.ghdeco .vn-s{position:absolute;color:#E5484D;font-size:16px;line-height:1}
+.ghdeco .vn-s.s1{left:4px;top:14px}.ghdeco .vn-s.s2{right:2px;top:128px;color:#5B6BB0;font-size:13px}
