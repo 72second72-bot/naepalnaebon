@@ -988,3 +988,22 @@ table.ddi-big td a{display:block;color:inherit;text-decoration:none}
  .hero-row .today-luck .ls-btn{padding-top:10px;padding-bottom:10px}
  .hero-seo{padding:20px 18px}.hero-seo .seo-lead{font-size:16px}
  .nav a .nav-ic{font-size:21px}}
+/* 휴대폰 오행 아이콘: 제목 오른쪽 빈자리에 PC처럼 비스듬히 쌓기 (2026-10-21) */
+@media (max-width:600px){
+ .hero{position:relative}
+ .hero .five-ic{position:absolute;right:14px;top:12px;display:grid;grid-template-columns:repeat(2,30px);gap:5px;margin:0}
+ .hero .five-ic span{width:30px;height:30px;border-radius:9px;box-shadow:0 3px 8px rgba(194,24,91,.12)}
+ .hero .five-ic span:nth-child(odd){transform:rotate(-7deg)!important}.hero .five-ic span:nth-child(even){transform:rotate(6deg)!important}
+ .hero .five-ic span:nth-child(5){grid-column:1/3;justify-self:center}
+ .hero .five-ic img{width:21px;height:21px}
+ .hero:has(.five-ic) .brand-kicker,.hero:has(.five-ic) h1{max-width:calc(100% - 78px)}
+ .hero:has(.five-ic) .hero-tx>h1:first-child{margin-top:4px}
+ .hero:has(.five-ic) .hero-tx>h1:first-child+.lead{padding-top:14px}}
+/* 타로 첫 화면 장식 카드 (2026-10-21) */
+.hero-cards{order:2;flex:none;position:relative;width:230px;height:190px}
+.hero-cards .hc{position:absolute;top:10px;width:98px;filter:drop-shadow(0 8px 14px rgba(120,20,60,.22))}
+.hero-cards .hc svg{display:block;width:100%;height:auto}
+.hero-cards .hc0{left:0;transform:rotate(-14deg);top:26px}
+.hero-cards .hc1{left:66px;transform:rotate(0);z-index:1;top:4px}
+.hero-cards .hc2{left:132px;transform:rotate(14deg);top:26px}
+@media (max-width:700px){.hero-cards{display:none}}

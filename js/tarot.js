@@ -210,3 +210,6 @@ function show(again){
   };
   box.scrollIntoView({behavior:"smooth",block:"start"});
 }
+
+// 첫 화면 소개 상자 오른쪽 장식: 별·태양·달 카드 부채꼴 (PC만 보임)
+{const h=document.getElementById("heroCards"); if(h) h.innerHTML=[18,19,17].map((i,k)=>`<span class="hc hc${k}">${cardSVG(i,false,"hero"+k)}</span>`).join("");}
