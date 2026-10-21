@@ -998,7 +998,7 @@ table.ddi-big td a{display:block;color:inherit;text-decoration:none}
  .hero .five-ic img{width:21px;height:21px}
  .hero:has(.five-ic) .brand-kicker,.hero:has(.five-ic) h1{max-width:calc(100% - 78px)}
  .hero:has(.five-ic) .hero-tx>h1:first-child{margin-top:4px}
- .hero:has(.five-ic) .hero-tx>h1:first-child+.lead{padding-top:14px}}
+ }
 /* 타로 첫 화면 장식 카드 (2026-10-21) */
 .hero-cards{order:2;flex:none;position:relative;width:230px;height:190px}
 .hero-cards .hc{position:absolute;top:10px;width:98px;filter:drop-shadow(0 8px 14px rgba(120,20,60,.22))}
@@ -1007,3 +1007,18 @@ table.ddi-big td a{display:block;color:inherit;text-decoration:none}
 .hero-cards .hc1{left:66px;transform:rotate(0);z-index:1;top:4px}
 .hero-cards .hc2{left:132px;transform:rotate(14deg);top:26px}
 @media (max-width:700px){.hero-cards{display:none}}
+/* 오행 아이콘 2·3 배치 (위 2개 가운데, 아래 3개) — 2026-10-21 */
+.hero .five-ic{grid-template-columns:repeat(6,34px)!important;column-gap:0;row-gap:10px}
+.hero .five-ic span:nth-child(1){grid-column:2/span 2!important;justify-self:center}
+.hero .five-ic span:nth-child(2){grid-column:4/span 2!important;justify-self:center}
+.hero .five-ic span:nth-child(3){grid-column:1/span 2!important;justify-self:center}
+.hero .five-ic span:nth-child(4){grid-column:3/span 2!important;justify-self:center}
+.hero .five-ic span:nth-child(5){grid-column:5/span 2!important;justify-self:center}
+.hero .five-ic span:nth-child(1){transform:rotate(-8deg) translateY(4px)!important}
+.hero .five-ic span:nth-child(2){transform:rotate(7deg)!important}
+.hero .five-ic span:nth-child(3){transform:rotate(5deg)!important}
+.hero .five-ic span:nth-child(4){transform:rotate(-4deg) translateY(6px)!important}
+.hero .five-ic span:nth-child(5){transform:rotate(8deg)!important}
+@media (max-width:600px){
+ .hero .five-ic{grid-template-columns:repeat(6,16px)!important;row-gap:5px;top:14px}
+ .hero:has(.five-ic) .brand-kicker,.hero:has(.five-ic) h1{max-width:calc(100% - 100px)}}
