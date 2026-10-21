@@ -76,7 +76,13 @@ def short(desc,n=80):
     if len(desc)<=n: return desc
     cut=desc[:n-1]; sp=cut.rfind(" ")
     return (cut[:sp] if sp>n*0.6 else cut).rstrip(" ,.·:")+"…"
+# 신년 운세·오늘의 운세 머리 부분(머리말·제목·설명)을 분홍 소개 상자로 묶기 (2026-10-21)
+HERO_RE=re.compile(r'(<p class="seo-kicker">.*?<p class="seo-lead">.*?</p>)',re.S)
+def hero_wrap(path,body):
+    if not (path.startswith("today/") or re.match(r"\d{4}/",path)) or 'class="hero' in body: return body
+    return HERO_RE.sub(lambda m:'<div class="hero hero-seo"><div class="hero-tx">\n'+m.group(1)+'\n</div></div>',body,count=1)
 def page(path,title,desc,body,og="og.png",depth=1):
+    body=hero_wrap(path,body)
     up="../"*depth
     return f'''<!DOCTYPE html>
 <html lang="ko">
@@ -105,7 +111,7 @@ def page(path,title,desc,body,og="og.png",depth=1):
 <script>(function(){{var t;try{{t=localStorage.getItem("theme");}}catch(e){{}}if(t==="system")document.documentElement.removeAttribute("data-theme");else document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light");}})();</script>
 </head>
 <body>
-<div class="wrap" style="padding-top:20px"><div class="topbar"><a class="brand" href="{up}">내팔<b>내본</b></a><nav class="nav" aria-label="메뉴"><a href="{up}"><span class="nav-ic" aria-hidden="true">🔮</span>사주 보기</a><a href="{up}gunghap.html"><span class="nav-ic" aria-hidden="true">💞</span>궁합 보기</a><a href="{up}{DDI_Y}/"{' aria-current="page"' if path[:4].isdigit() else ""}><span class="nav-ic" aria-hidden="true">{DDI_IC}</span>띠별 운세</a><a href="{up}today/"{' aria-current="page"' if path.startswith("today") else ""}><span class="nav-ic" aria-hidden="true">☀️</span>오늘의 운세</a><a href="{up}tarot.html"><span class="nav-ic" aria-hidden="true">🃏</span>타로</a></nav></div></div>
+<div class="wrap" style="padding-top:20px"><div class="topbar"><a class="brand" href="{up}">내팔<b>내본</b></a><nav class="nav" aria-label="메뉴"><a href="{up}"><span class="nav-ic" aria-hidden="true">🔮</span>사주 보기</a><a href="{up}gunghap.html"><span class="nav-ic" aria-hidden="true">💞</span>궁합 보기</a><a href="{up}{DDI_Y}/"{' aria-current="page"' if path[:4].isdigit() else ""}><span class="nav-ic" aria-hidden="true">{DDI_IC}</span>신년 운세</a><a href="{up}today/"{' aria-current="page"' if path.startswith("today") else ""}><span class="nav-ic" aria-hidden="true">☀️</span>오늘의 운세</a><a href="{up}tarot.html"><span class="nav-ic" aria-hidden="true">🃏</span>타로</a></nav></div></div>
 <main class="seo"><div class="wrap">
 {body}
 <p class="foot-links"><a href="{up}">사주 보기</a> · <a href="{up}gunghap.html">궁합 보기</a> · <a href="{up}{DDI_Y}/">{DDI_Y} 띠별 운세</a> · <a href="{up}ilju/">60일주 풀이</a> · <a href="{up}gunghap-ddi/">띠 궁합</a> · <a href="{up}terms/">사주 용어 사전</a> · <a href="{up}guide.html">이용 안내</a> · <a href="{up}privacy.html">개인정보처리방침</a></p>

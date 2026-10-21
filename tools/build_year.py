@@ -212,11 +212,11 @@ def make_og(Y):
 def switch_links(Y):
     """고정 HTML의 '띠별 운세' 링크·아이콘·첫 화면 배너를 Y년으로"""
     I=year_info(Y); ic=ICON[I["yb"]]
-    for f in ["index.html","gunghap.html","guide.html","privacy.html","manage.html"]:
+    for f in ["index.html","gunghap.html","guide.html","privacy.html","manage.html","tarot.html"]:
         p=os.path.join(ROOT,f)
         if not os.path.exists(p): continue
         s=io.open(p,encoding="utf-8").read()
-        s=re.sub(r'<a href="\d{4}/"><span class="nav-ic" aria-hidden="true">[^<]*</span>띠별 운세</a>',f'<a href="{Y}/"><span class="nav-ic" aria-hidden="true">{ic}</span>띠별 운세</a>',s)
+        s=re.sub(r'<a href="\d{4}/"><span class="nav-ic" aria-hidden="true">[^<]*</span>(?:띠별|신년) 운세</a>',f'<a href="{Y}/"><span class="nav-ic" aria-hidden="true">{ic}</span>신년 운세</a>',s)
         s=re.sub(r'<a class="promo" href="\d{4}/">.*?</a>',f'<a class="promo" href="{Y}/"><span aria-hidden="true">{ic}</span><span><b>{Y}년 띠별 신년운세</b> {I["kr"]}, 내 띠의 한 해 흐름 보기 →</span></a>',s)
         s=re.sub(r'<a href="\d{4}/">\d{4} 띠별 운세</a>',f'<a href="{Y}/">{Y} 띠별 운세</a>',s)
         io.open(p,"w",encoding="utf-8",newline="\n").write(s)
