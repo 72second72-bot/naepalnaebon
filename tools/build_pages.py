@@ -94,8 +94,8 @@ def hero_deco(path,body):
                 if m.group(3) in SLUG: ani=SLUG.index(m.group(3)); cap=f"{ANIMALS[ani]}띠 · {cap}"
     if not gz or gz[0] not in STEMS or gz[1] not in BR: return ""
     si,bi=STEMS.index(gz[0]),BR.index(gz[1]); ani=bi if ani is None else ani
-    return (f'<div class="hero-deco pdeco" aria-hidden="true"><span class="pd-ani"><img src="../img/ddi/{SLUG[ani]}.png" alt="" width="80" height="80"></span>'
-            f'<span class="pd-h el-{STEM_EL[si]} hanja">{gz[0]}</span><span class="pd-h el-{BR_EL[bi]} hanja">{gz[1]}</span><em>{cap}</em></div>')
+    return (f'<div class="hero-deco pdeco" aria-hidden="true"><div class="pd-st hanja"><span>{gz[0]}</span><span>{gz[1]}</span></div>'
+            f'<span class="pd-ani"><img src="../img/ddi/{SLUG[ani]}.png" alt="" width="60" height="60"></span><em>{cap}</em></div>')
 def hero_wrap(path,body):
     if not (path.startswith("today/") or re.match(r"\d{4}/",path)) or 'class="hero' in body: return body
     deco=hero_deco(path,body)
