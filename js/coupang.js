@@ -19,7 +19,7 @@ export function lsBtn(el,title,kicker,slot=0){
   const x=pickItem(el,slot); if(!x) return "";
   return `<a class="ls-btn e-${el}" href="${x.url}" target="_blank" rel="sponsored noopener"><span class="ls-badge hanja">${HAN[el]}</span><span class="ls-tx">${kicker?`<em>${kicker}</em>`:""}<b>${title||EL_NAME[el]+" 기운 행운템"}</b><small>${x.icon} ${x.item}</small></span><span class="ls-go">보러 가기</span></a>`;
 }
-export const DISCLOSURE="이 링크로 구매하시면 쿠팡 파트너스 활동에 따라 일정액의 수수료를 받을 수 있어요.";
+export const DISCLOSURE="쿠팡 파트너스 활동으로 일정액의 수수료를 받을 수 있어요.";
 export function luckShop(els,slot=1){
   // 첫 화면 '오늘의 행운템'과 같은 물건은 빼서 한 화면에 같은 광고가 두 번 나오지 않게
   const home=pickItem(todayEl(),0)?.url;
