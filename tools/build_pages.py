@@ -77,10 +77,29 @@ def short(desc,n=80):
     cut=desc[:n-1]; sp=cut.rfind(" ")
     return (cut[:sp] if sp>n*0.6 else cut).rstrip(" ,.·:")+"…"
 # 신년 운세·오늘의 운세 머리 부분(머리말·제목·설명)을 분홍 소개 상자로 묶기 (2026-10-21)
+# 오른쪽 빈자리 장식: 띠 그림 + 간지 두 글자(오행 색). 오늘=그날 일진, 신년=그해(띠 페이지는 그 띠 그림), 년생=태어난 해 간지
 HERO_RE=re.compile(r'(<p class="seo-kicker">.*?<p class="seo-lead">.*?</p>)',re.S)
+def hero_deco(path,body):
+    gz=cap=None; ani=None
+    if path.startswith("today/"):
+        m=re.search(r"<b>[가-힣]{2}\((.)(.)\)일</b>",body)
+        if m: gz=(m.group(1),m.group(2)); cap="오늘의 일진"
+    else:
+        m=re.match(r"(\d{4})/(?:(\d{4})\.html|([a-z]+)\.html)?$",path)
+        if m:
+            Y=int(m.group(1)); by=int(m.group(2)) if m.group(2) else None
+            if by: gz=(STEMS[(by-4)%10],BR[(by-4)%12]); cap=f"{STEM_KR[(by-4)%10]}{BR_KR[(by-4)%12]}생"
+            else:
+                gz=(STEMS[(Y-4)%10],BR[(Y-4)%12]); cap=f"{Y} {STEM_KR[(Y-4)%10]}{BR_KR[(Y-4)%12]}년"
+                if m.group(3) in SLUG: ani=SLUG.index(m.group(3)); cap=f"{ANIMALS[ani]}띠 · {cap}"
+    if not gz or gz[0] not in STEMS or gz[1] not in BR: return ""
+    si,bi=STEMS.index(gz[0]),BR.index(gz[1]); ani=bi if ani is None else ani
+    return (f'<div class="hero-deco pdeco" aria-hidden="true"><span class="pd-ani"><img src="../img/ddi/{SLUG[ani]}.png" alt="" width="80" height="80"></span>'
+            f'<span class="pd-h el-{STEM_EL[si]} hanja">{gz[0]}</span><span class="pd-h el-{BR_EL[bi]} hanja">{gz[1]}</span><em>{cap}</em></div>')
 def hero_wrap(path,body):
     if not (path.startswith("today/") or re.match(r"\d{4}/",path)) or 'class="hero' in body: return body
-    return HERO_RE.sub(lambda m:'<div class="hero hero-seo"><div class="hero-tx">\n'+m.group(1)+'\n</div></div>',body,count=1)
+    deco=hero_deco(path,body)
+    return HERO_RE.sub(lambda m:f'<div class="hero hero-seo">{deco}<div class="hero-tx">\n'+m.group(1)+'\n</div></div>',body,count=1)
 def page(path,title,desc,body,og="og.png",depth=1):
     body=hero_wrap(path,body)
     up="../"*depth
