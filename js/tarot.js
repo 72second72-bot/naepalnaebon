@@ -10,6 +10,7 @@ import {MORE} from "./tarot_more.js";
 import {jdn, tenGod, STEM_KR, STEM_EL, BR_KR} from "./engine.js";
 import {initTheme} from "./theme.js";
 import {track, trackVisit, rpc, statsOn} from "./stats.js";
+import {shareCardHTML, wireShareCard} from "./share.js";
 
 initTheme();
 trackVisit("tarot");
@@ -23,6 +24,8 @@ const kstDate=()=>kstNow().toISOString().slice(0,10);
 const weekStart=()=>{ const t=kstNow(); t.setUTCDate(t.getUTCDate()-(t.getUTCDay()+6)%7); return t; };
 const md=t=>`${t.getUTCMonth()+1}월 ${t.getUTCDate()}일`;
 const weekRange=()=>{ const a=weekStart(), b=new Date(a); b.setUTCDate(b.getUTCDate()+6); return `${md(a)}(월) ~ ${md(b)}(일)`; };
+const rangeOf=ds=>{ const a=new Date(ds+"T00:00:00Z"), b=new Date(a); b.setUTCDate(b.getUTCDate()+6); return `${md(a)}(월) ~ ${md(b)}(일)`; };
+const dayOf=ds=>{ const a=new Date(ds+"T00:00:00Z"); return `${md(a)} ${"일월화수목금토"[a.getUTCDay()]}요일`; };
 const nextMon=()=>{ const a=weekStart(); a.setUTCDate(a.getUTCDate()+7); return `${a.getUTCMonth()+1}/${a.getUTCDate()}`; };
 const periodOf=t=>TOPICS[t].week?weekStart().toISOString().slice(0,10):kstDate();
 // 조언 문장은 오늘의 카드와 같이 씀 → 주간 카드에선 '오늘'을 '이번 주'로
@@ -164,12 +167,13 @@ function spread(){
 
 function show(again){
   const box=$("#tarot"); box.hidden=false;
-  const T=TOPICS[topic], nm=esc(cur.p.name);
+  const T=TOPICS[topic], nm=esc(cur.p.name||""), shared=!!cur.shared;
+  const who=nm?`<span class="pv-name">${nm}님, </span>`:"";
   const drawn=cur.cards;
   const items=drawn.map((x,i)=>{const c=CARDS[x.i], m=MORE[x.i], r=x.rev?1:0;
     return `<article class="tr-item" style="--d:${i*0.25}s">
       ${T.count>1?`<p class="tr-pos">${i+1}. ${POS[i]}</p>`:""}
-      <div class="tr-card-art">${cardSVG(x.i,x.rev,`${topic}${i}`)}${x.rev?'<span class="tc-rev">역방향 · 거꾸로 나온 카드</span>':""}</div>
+      <div class="tr-card-art"><span class="tc-wrap${x.rev?" rev":""}">${cardSVG(x.i,x.rev,`${topic}${i}`)}</span>${x.rev?'<span class="tc-rev">역방향 · 거꾸로 나온 카드</span>':""}</div>
       <div class="tr-body">
         <h3 class="tr-name">${esc(c.name)} <span>${esc(c.en)}</span></h3>
         <p class="tr-kw">${esc(c.kw[r])}</p>
@@ -184,32 +188,73 @@ function show(again){
     const up=drawn.filter(x=>!x.rev).length;
     const tone=up===3?"세 장 모두 정방향이에요. 흐름이 순하게 풀려 가는 시기예요.":up===2?"대체로 좋은 흐름이에요. 한 군데만 신경 쓰면 잘 풀려요.":up===1?"조금 막히는 부분이 있지만, 방향을 잡으면 충분히 바꿀 수 있어요.":"지금은 잠시 숨을 고를 때예요. 서두르지 않는 게 가장 좋은 선택이에요.";
     story=`<div class="tr-sum"><b>세 장 이어 읽기</b>
-      <p>${nm}님의 ${esc(T.label)} 흐름은 <b>'${esc(C(a).name)}'</b>의 <b>${esc(K(a))}</b>에서 시작해, 지금은 <b>'${esc(C(b).name)}'</b>처럼 <b>${esc(K(b))}</b>의 시기를 지나고 있어요. 앞으로는 <b>'${esc(C(c).name)}'</b>이 보여 주듯 <b>${esc(K(c))}</b> 쪽으로 흘러가요.</p>
+      <p>${nm?`<span class="pv-name">${nm}님의 </span>`:""}${esc(T.label)} 흐름은 <b>'${esc(C(a).name)}'</b>의 <b>${esc(K(a))}</b>에서 시작해, 지금은 <b>'${esc(C(b).name)}'</b>처럼 <b>${esc(K(b))}</b>의 시기를 지나고 있어요. 앞으로는 <b>'${esc(C(c).name)}'</b>이 보여 주듯 <b>${esc(K(c))}</b> 쪽으로 흘러가요.</p>
       <p>${tone}</p>
       <p class="tr-key">🔑 앞으로의 열쇠 · ${esc(wk(MORE[c.i].a[c.rev?1:0],true))}</p></div>`;
   }
   box.innerHTML=`<div class="wrap">
-    ${again?`<p class="tr-again">${T.week?`🔒 ${esc(T.label)}는 이번 주에 이미 뽑았어요(다른 기기에서 뽑았어도 같아요). 같은 질문은 한 주에 한 번! 다음 주 월요일(${nextMon()})에 새 카드가 열려요.`:"🔒 오늘의 카드는 이미 뽑았어요(다른 기기에서 뽑았어도 같아요). 타로는 같은 질문을 하루에 한 번만 묻는 거래요. 내일 다시 뽑을 수 있어요."}</p>`:""}
-    <h2 class="tr-h">${T.ic} ${nm}님, ${esc(T.q)}</h2>
-    ${T.week?`<p class="tr-range">📅 ${weekRange()}</p>`:""}
+    ${shared?`<p class="tr-again">🔮 ${nm?`<b>${nm}</b>님이`:"친구가"} 뽑은 타로 카드예요. 나도 같은 질문으로 뽑아 볼까요?</p>`:""}
+    ${again&&!shared?`<p class="tr-again">${T.week?`🔒 ${esc(T.label)}는 이번 주에 이미 뽑았어요(다른 기기에서 뽑았어도 같아요). 같은 질문은 한 주에 한 번! 다음 주 월요일(${nextMon()})에 새 카드가 열려요.`:"🔒 오늘의 카드는 이미 뽑았어요(다른 기기에서 뽑았어도 같아요). 타로는 같은 질문을 하루에 한 번만 묻는 거래요. 내일 다시 뽑을 수 있어요."}</p>`:""}
+    <div class="tr-cap" id="trCap">
+    <h2 class="tr-h">${T.ic} ${who}${esc(T.q)}</h2>
+    <p class="tr-range">📅 ${T.week?rangeOf(cur.date):dayOf(cur.date)}</p>
     <div class="tr-row n${T.count}">${items}</div>
     ${story}
-    ${sajuLine(cur.p)}
-    <p class="tr-same">✦ 같은 이름·생년월일이면 ${T.week?"이번 주엔":"오늘은"} 어느 기기에서 뽑아도 같은 카드가 나와요.${T.week?` 다음 카드는 월요일(${nextMon()})에 열려요.`:""}</p>
-    <div class="tr-next">
+    </div>
+    ${shared?`<div class="tr-next"><a class="btn" href="tarot.html" id="tmine">🃏 나도 타로 뽑아 보기</a></div>`:`${sajuLine(cur.p)}${shareCardHTML("trShare","",{priv:true})}`}
+    ${shared?"":`<p class="tr-same">✦ 같은 이름·생년월일이면 ${T.week?"이번 주엔":"오늘은"} 어느 기기에서 뽑아도 같은 카드가 나와요.${T.week?` 다음 카드는 월요일(${nextMon()})에 열려요.`:""}</p>`}
+    ${shared?"":`<div class="tr-next">
       <p class="small">다른 카드도 지금 바로 뽑을 수 있어요.</p>
       <div class="tr-topics">${Object.entries(TOPICS).filter(([k])=>k!==topic).map(([k,t])=>`<button type="button" class="btn line" data-t="${k}">${t.ic} ${esc(t.label)} 뽑기</button>`).join("")}</div>
-      <button type="button" class="btn" id="tshare">친구에게 타로 보내기</button><p class="small" id="tmsg"></p>
-    </div>
+      <button type="button" class="btn line" id="tshare">🔗 타로 페이지 보내기</button><p class="small" id="tmsg"></p>
+    </div>`}
     <p class="tr-note">타로는 재미와 마음 정리를 위한 참고용이에요. 결과가 앞날을 정하지 않아요.</p>
   </div>`;
   box.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{ document.querySelector(`input[name=topic][value=${b.dataset.t}]`).checked=true; $("#tgo").click(); });
+  if(shared){ $("#tmine").onclick=e=>{ e.preventDefault(); history.replaceState(null,"",location.pathname); box.hidden=true; const r=document.querySelector(`input[name=topic][value=${topic}]`); if(r){ r.checked=true; syncTopic(); } document.querySelector(".tr-card").scrollIntoView({behavior:"smooth"}); }; box.scrollIntoView({block:"start"}); return; }
+  wireTarotShare(T);
   $("#tshare").onclick=async()=>{
     const url=location.origin+location.pathname, text="타로 뽑아 봐 🔮 오늘의 카드 + 이번 주 연애·일·재물";
     try{ if(navigator.share){ await navigator.share({title:"내팔내본 타로",text,url}); } else { await navigator.clipboard.writeText(text+" "+url); $("#tmsg").textContent="링크를 복사했어요!"; } track("share",{page:"tarot·share"}); }catch(e){}
   };
   box.scrollIntoView({behavior:"smooth",block:"start"});
 }
+
+// ---------- 결과 공유 (2026-10-28): 링크(#r=뽑은 카드 그대로) · 이미지 · 인스타 스토리 ----------
+// 링크엔 질문·날짜·카드만 담김(생년월일 없음). '이름 가리기'(기본 켬)면 이름도 빠짐 → 받은 사람은 같은 카드를 그대로 봄
+const b64=s=>btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const unb64=b=>new TextDecoder().decode(Uint8Array.from(atob(b.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0)));
+function wireTarotShare(T){
+  const priv={hide:true,note:()=>priv.hide?"링크·이미지에 이름이 빠져요. 생년월일은 담기지 않아요.":"링크·이미지에 이름이 담겨요. 생년월일은 담기지 않아요."};
+  const code=()=>b64(JSON.stringify([topic,cur.date,cur.cards.map(x=>x.i*2+(x.rev?1:0)),priv.hide?"":cur.p.name]));
+  const url=()=>location.origin+location.pathname+"#r="+code();
+  const cap=$("#trCap");
+  const storyEl=()=>{
+    const box=document.createElement("div"); box.className="story-card tr-story"+(priv.hide?" pv-off":"");
+    const nm=esc(cur.p.name), one=T.count===1;
+    const cards=cur.cards.map((x,i)=>{ const c=CARDS[x.i], r=x.rev?1:0;
+      return `<div class="ts-c">${one?"":`<p class="ts-pos">${POS[i]}</p>`}<div class="ts-art${x.rev?" rev":""}">${cardSVG(x.i,x.rev,"st"+i)}</div><b>${esc(c.name)}${x.rev?" <em>역</em>":""}</b><span>${esc(c.kw[r].split(" · ").slice(0,2).join(" · "))}</span></div>`; }).join("");
+    const c0=cur.cards[0], line=one?esc(CARDS[c0.i][topic][c0.rev?1:0]):esc(cap.querySelector(".tr-sum p:nth-of-type(2)")?.textContent||"");
+    box.innerHTML=`<div class="sc-head"><span class="sc-brand">내팔<b>내본</b></span><span class="sc-tag">🃏 타로</span></div>
+      <div class="sc-body"><p class="sc-who">${T.week?rangeOf(cur.date):dayOf(cur.date)}</p>
+        <h2>${T.ic} <span class="pv-name">${nm}님의 </span>${esc(T.label)}</h2>
+        <div class="ts-row n${T.count}">${cards}</div>
+        <p class="ts-line">${line}</p></div>
+      <div class="sc-foot"><span class="sc-ask">태그하고 올리면 스토리에서 소개해 드려요</span><span class="sc-ig">@naepalnaebon_official</span><span class="sc-url">나도 타로 뽑기 · naepalnaebon.vercel.app</span></div>`;
+    document.body.appendChild(box); return box;
+  };
+  wireShareCard($("#trShare"),{url,storyEl,priv,imageEl:cap,ogImage:location.origin+"/og.png",
+    get title(){ return `${!priv.hide&&cur.p.name?cur.p.name+"님의 ":""}타로 · ${T.label}`; },
+    get kakaoDesc(){ return cur.cards.map(x=>CARDS[x.i].name+(x.rev?"(역)":"")).join(" · ")+" — 나도 타로 뽑아 보기"; },
+    get fileName(){ return "tarot_"+topic; },onShare:m=>track("share",{page:"tarot·"+m})});
+}
+// 받은 링크(#r=…)로 들어오면 그 카드를 그대로 보여 줌
+{ const m=location.hash.match(/^#r=([\w-]+)/);
+  if(m){ try{ const [t,d,cs,n]=JSON.parse(unb64(m[1]));
+    if(TOPICS[t]&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Array.isArray(cs)&&cs.length===TOPICS[t].count&&cs.every(v=>Number.isInteger(v)&&v>=0&&v<CARDS.length*2)){
+      topic=t; cur={p:{name:String(n||"").slice(0,20)},date:d,cards:cs.map(v=>({i:v>>1,rev:!!(v&1)})),shared:true};
+      track("visit",{page:"tarot·받은링크·"+t,new_today:false}); show(false);
+    } }catch(e){} } }
 
 // 첫 화면 소개 상자 오른쪽 장식: 별·태양·달 카드 부채꼴 (PC만 보임)
 {const h=document.getElementById("heroCards"); if(h) h.innerHTML=[18,19,17].map((i,k)=>`<span class="hc hc${k}">${cardSVG(i,false,"hero"+k)}</span>`).join("");}
