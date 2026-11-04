@@ -54,6 +54,7 @@ else document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light
     <script>/* 첫 화면 배너: 12월(한국 시간)에만 신년운세, 나머지 달은 오늘의 운세 */(function(){var m=new Date(Date.now()+9*36e5).getUTCMonth()+1;if(m!==12){var a=document.querySelector("a.promo");if(a){a.href="today/";a.innerHTML='<span aria-hidden="true">☀️</span><span><b>오늘의 운세</b> 오늘 내 띠는 몇 점? 띠별·년생별 운세 보기 →</span>';}}})();</script>
     <div id="todayLuck" class="today-luck"></div><script type="module">import {todayLuck} from "./js/coupang.js";document.getElementById("todayLuck").innerHTML=todayLuck();</script>
     </div>
+    <div id="hist" class="hist" hidden></div>
     <div class="card" id="inputs">
       <div id="person"></div>
       <div class="actions"><button class="btn" id="go">사주 보기</button><p class="err" id="err" role="alert"></p></div>
