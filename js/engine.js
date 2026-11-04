@@ -162,6 +162,8 @@ export function analyze(ch){
   if(strength==="신강") helpful=[relEl(1),relEl(2),relEl(3)];
   else if(strength==="신약") helpful=[relEl(4),relEl(0)];
   else helpful=missing.length?missing:[relEl(1)];
+  // (2026-11-04) 이미 3개 이상 있는 기운은 '필요한 기운'에서 뺌 — 물이 많은데 물을 더 채우라는 결과가 나오던 문제(약 11%)
+  { const h=helpful.filter(e=>count[e]<3); helpful=h.length?h:[[1,2,3,4,0].map(relEl).sort((x,y)=>count[x]-count[y])[0]]; }
   return {glyphs,count,strength,ratio,missing,excess,groups,helpful,relEl};
 }
 // --- 월운 생성 ---

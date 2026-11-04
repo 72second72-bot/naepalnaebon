@@ -26,7 +26,7 @@ export function luckShop(els,slot=1){
   const ok=els.filter((e,i)=>items(e).length&&pickItem(e,slot+i)?.url!==home);
   if(!ok.length) return "";
   return `<div class="luckshop no-print"><div class="ls-h">내 사주에 필요한 기운, 물건으로 채워 보기</div>
-    <div class="ls-row">${ok.map(e=>lsBtn(e,null,"부족한 기운 채우기",slot+els.indexOf(e))).join("")}</div>
+    <div class="ls-row">${ok.map(e=>lsBtn(e,null,"나에게 힘이 되는 기운",slot+els.indexOf(e))).join("")}</div>
     <p class="ls-note">${DISCLOSURE}</p></div>`;
 }
 // 버튼 하나 (오늘의 행운템 등). title·sub를 바꿔 쓰고, 고지 문구도 함께
