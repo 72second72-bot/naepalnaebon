@@ -99,7 +99,9 @@ def hero_deco(path,body):
 def hero_wrap(path,body):
     if not (path.startswith("today/") or re.match(r"\d{4}/",path)) or 'class="hero' in body: return body
     deco=hero_deco(path,body)
-    return HERO_RE.sub(lambda m:f'<div class="hero hero-seo">{deco}<div class="hero-tx">\n'+m.group(1)+'\n</div></div>',body,count=1)
+    ym=re.match(r"(\d{4})/",path)   # 신년 운세 페이지엔 '내 사주로 보는 신년운세'(newyear.html) 버튼
+    go=f'\n<a class="seo-btn ny-go" href="../newyear.html">🎍 띠 말고 내 사주로 {ym.group(1)} 신년운세 보기 →</a>' if ym else ""
+    return HERO_RE.sub(lambda m:f'<div class="hero hero-seo">{deco}<div class="hero-tx">\n'+m.group(1)+go+'\n</div></div>',body,count=1)
 def page(path,title,desc,body,og="og.png",depth=1):
     body=hero_wrap(path,body)
     up="../"*depth
@@ -152,7 +154,7 @@ def cta(src,up="../"):
   <a class="seo-btn line" href="{up}gunghap.html?utm_source={src}">궁합 보기</a>
 </div>'''
 
-URLS=[("",1.0),("gunghap.html",0.9),("tarot.html",0.8),("guide.html",0.3),("privacy.html",0.2)]
+URLS=[("",1.0),("newyear.html",0.9),("gunghap.html",0.9),("tarot.html",0.8),("guide.html",0.3),("privacy.html",0.2)]
 
 # ---------- 띠별 신년운세: tools/build_year.py (연도별, 매년 10월 자동 생성) ----------
 def ddi_site():
