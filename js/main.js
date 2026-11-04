@@ -13,6 +13,7 @@ import ILJU from "./ilju.js";
 import {matchHTML} from "./match.js";
 import {track, trackVisit, personInfo} from "./stats.js";
 import {PLACES} from "./person.js";
+import {saveSaju, renderHistory, lastMe} from "./history.js";
 
 const form=$("#person");
 
@@ -29,6 +30,7 @@ async function run(fromLink){
   if(!fromLink) track("saju",{page:"index",...personInfo(f,ch,data.an,f.consent,PLACES)}); // 공유 링크로 연 결과는 실행으로 세지 않음
   await showLoading(fromLink?3000:6000); // 공유 링크로 들어온 경우는 짧게
   render(data);
+  if(!/[&#]adm=1/.test(location.hash)){ saveSaju(f.raw); renderHistory($("#hist")); }   // 최근 본 결과 (이 기기에만)
   decorate(f);
   busy=false; $("#go").disabled=false;
 }
@@ -93,6 +95,8 @@ trackVisit("index");
 // 공유 링크로 들어온 경우: 폼을 채우고 바로 결과 보여주기
 const shared=decodeShare(location.hash);
 if(shared){ fillPerson(form,shared); run(true); }
+else { const me=lastMe(); if(me) fillPerson(form,me); }   // 지난번에 넣은 정보 미리 채우기
+renderHistory($("#hist"));
 
 // 30초 요약 (2026-10-20): 나를 설명하는 한 문장 · 돋보이는 능력 두 가지 · 오늘 해 볼 일 하나 + 관심 분야로 바로 가기
 const firstSentence=t=>(t||"").split(/(?<=[.!?])\s+/)[0]||"";

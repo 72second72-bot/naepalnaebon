@@ -13,6 +13,7 @@ import {REL, REL_ADVICE, STEM_ICON, STEM_IMG, TYPE_TAG, DATE_EL, FIGHT, WORDS} f
 import {markTerms, glossarySection, initTermTips} from "./glossary.js";
 import {glyphBox, dots} from "./render.js";
 import {personFormHTML, initPerson, readPerson, fillPerson, chartInput, periodMonths, encodeShare, decodeShare, shareLink} from "./person.js";
+import {saveGunghap, renderHistory, lastMe} from "./history.js";
 import {initTheme} from "./theme.js";
 import {showLoading} from "./loading.js";
 import {track, trackVisit, personInfo} from "./stats.js";
@@ -356,6 +357,7 @@ async function run(fromLink){
   if(!fromLink) track("gunghap",{page:"gunghap·"+relKey+(r.bonus?`·사귐${SINCE[r.dating]}+${r.bonus}`:""),...personInfo(ra.f,r.ca,r.aa,ra.f.consent,PLACES),score:r.base,partner:personInfo(rb.f,r.cb,r.ab,ra.f.consent,PLACES)});
   await showLoading(fromLink?3000:6000,GH_STEPS);
   renderResult(r);
+  if(!/[&#]adm=1/.test(location.hash)){ saveGunghap(ra.f.raw,rb.f.raw,relKey,dating); renderHistory($("#hist")); }   // 최근 본 결과 (이 기기에만)
   busy=false; $("#go").disabled=false;
 }
 
@@ -378,6 +380,8 @@ if($("#personA")){
   $("#ghDating")?.addEventListener("change",syncCouple); syncCouple();
   if(a&&b){ fillPerson($("#personA"),a); fillPerson($("#personB"),b); run(true); }
   // 초대 링크(#i=…): 보낸 사람을 두 번째 칸에 채우고, 받은 사람은 첫 번째 칸에 자기 정보만 넣으면 됨
+  if(!(a&&b)){ const me=lastMe(); if(me) fillPerson($("#personA"),me); }   // 첫 번째 칸 = 지난번에 넣은 내 정보
+  renderHistory($("#hist"));
   const inv=decodeShare(location.hash,"i");
   if(inv&&!a){
     fillPerson($("#personB"),inv);
