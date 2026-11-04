@@ -50,7 +50,7 @@ export function lifeHTML(ch,an,gender,nm){
           <dt>사람</dt><dd>${[...peopleGood,...goodLuck.map(x=>x.people)].join(", ")}</dd>
           <dt>행운 색·방향·숫자</dt><dd>${goodLuck.map(x=>`${x.color} / ${x.dir} / ${x.num}`).join(" · ")}</dd>
         </dl>
-        ${luckShop(good)}
+        ${luckShop(good.filter(e=>an.count[e]<3))}
       </div>
       <div class="lbox bad">
         <h3>멀리하면 좋은 것</h3>
