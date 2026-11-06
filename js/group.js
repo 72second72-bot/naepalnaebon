@@ -1,0 +1,165 @@
+// ===== 우리 모임 케미 지도 (group.html, 2026-11-06 운영자 승인: 단톡방 궁합) =====
+// 3~8명의 이름(별명)·생년월일로 두 사람씩 궁합(궁합 보기와 같은 공식, 관계=친구·시간 모름·서울)을 모두 계산해
+// 모임 점수 · 케미 지도(점수표) · 찰떡 콤비/티격태격 콤비 · 한 사람씩 모임 속 역할 · 모임에 부족한 기운을 보여 준다.
+// 공유 링크 #g=코드(이름·성별·양음력·생년월일 목록). 서버에는 '몇 명 모임을 실행했는지'만 세고 생년월일은 보내지 않는다.
+import {$, esc} from "./util.js";
+import {computeChart, analyze, lunarToSolar, STEM_EL, ELS, EL_HANJA, ANIMALS, gzKr} from "./engine.js";
+import {compute} from "./gunghap.js";
+import {initTheme} from "./theme.js";
+import {shareCardHTML, wireShareCard, scrollToResult} from "./share.js";
+import {showLoading} from "./loading.js";
+import {track, trackVisit} from "./stats.js";
+import {lastMe} from "./history.js";
+
+const MAX=8, MIN=3;
+// 일간(태어난 날의 천간)별 모임 속 역할
+const ROLE=[
+  ["🧭","모임장","어디 갈지, 언제 볼지 결국 정하는 사람. 이 사람이 빠지면 약속이 안 잡혀요."],
+  ["🤝","연결고리","누구와도 금방 친해져 모임에 새 사람을 데려오는 인맥왕이에요."],
+  ["🎉","분위기 메이커","등장만 해도 텐션이 올라가요. 단톡방이 조용하면 제일 먼저 말 거는 사람."],
+  ["🕯️","고민 상담소","다들 힘들 때 슬쩍 개인톡 보내는 사람. 말없이 들어 주는 게 특기예요."],
+  ["⛰️","든든한 맏이","무슨 일이 생겨도 '괜찮아, 내가 할게'. 모임이 흔들리지 않게 잡아 줘요."],
+  ["🧾","살림꾼 총무","회비, 예약, 정산까지 꼼꼼히. 이 사람 덕분에 모임이 굴러가요."],
+  ["⚡","직진 행동대장","'지금 갈래?' 한마디로 번개를 성사시키는 실행력 담당이에요."],
+  ["💎","깐깐한 정리왕","사진 정리, 일정 공유, 맛집 리스트까지. 디테일은 이 사람 몫이에요."],
+  ["🌊","아이디어 뱅크","엉뚱한 제안이 결국 제일 재밌는 추억이 돼요. 여행 기획 담당."],
+  ["🔭","조용한 관찰자","말수는 적지만 다 보고 있어요. 한마디 툭 던지면 다들 빵 터지는 사람."]
+];
+const GROUP_TYPE={
+  목:["🌳","아이디어가 자라는 숲 같은 모임","같이 있으면 새로운 계획이 계속 생겨요. 다만 벌여 놓은 계획을 끝까지 챙길 사람이 필요해요."],
+  화:["🔥","모이면 텐션 폭발 모임","만나면 시간 가는 줄 몰라요. 신나는 만큼 가끔은 서로 서운한 마음도 챙겨 주세요."],
+  토:["⛰️","언제 만나도 편한 고향 같은 모임","오래 봐도 질리지 않는 사이예요. 가끔은 새로운 데 가 보는 것도 좋아요."],
+  금:["💎","할 땐 하는 실속파 모임","약속은 확실하고 정산은 깔끔해요. 말이 조금 직설적일 수 있으니 리액션을 아끼지 마세요."],
+  수:["🌊","밤새 얘기하는 속 깊은 모임","한번 이야기를 시작하면 끝이 없어요. 생각만 하다 계획이 미뤄지기 쉬우니 날짜부터 박아 두세요."]
+};
+const MISSING={
+  목:"새 일을 먼저 벌이는 사람이 없어요. 가끔은 누가 먼저 '우리 이거 해 볼까?' 하고 던져 보세요.",
+  화:"리액션 담당이 비어 있어요. 단톡방에 이모티콘 하나라도 더 보내 주면 분위기가 확 살아요.",
+  토:"중심을 잡아 줄 사람이 없어요. 정기 모임 날짜를 정해 두면 흩어지지 않아요.",
+  금:"결정·정산 담당이 비어 있어요. 회비나 약속 정리는 한 사람에게 맡겨 두세요.",
+  수:"속 얘기를 꺼내는 사람이 드물어요. 가끔은 진지한 이야기도 나눠 보세요."
+};
+
+// ---------- 입력 ----------
+const rowsEl=$("#gRows");
+function rowHTML(i,v={}){
+  return `<div class="g-row" data-i="${i}">
+    <span class="g-no">${i+1}</span>
+    <input type="text" class="g-n" placeholder="이름·별명" maxlength="10" value="${esc(v.n||"")}" aria-label="${i+1}번째 사람 이름">
+    <input type="number" class="g-y" placeholder="년(1996)" inputmode="numeric" value="${v.y||""}" aria-label="태어난 해">
+    <input type="number" class="g-m" placeholder="월" inputmode="numeric" value="${v.m||""}" aria-label="태어난 달">
+    <input type="number" class="g-d" placeholder="일" inputmode="numeric" value="${v.d||""}" aria-label="태어난 날">
+    <select class="g-c" aria-label="양력·음력"><option value="s"${v.c!=="l"?" selected":""}>양력</option><option value="l"${v.c==="l"?" selected":""}>음력</option></select>
+    <select class="g-g" aria-label="성별"><option value="M"${v.g!=="F"?" selected":""}>남</option><option value="F"${v.g==="F"?" selected":""}>여</option></select>
+    <button type="button" class="g-x" aria-label="이 사람 빼기">×</button></div>`;
+}
+function draw(list){
+  rowsEl.innerHTML=list.map((v,i)=>rowHTML(i,v)).join("");
+  rowsEl.querySelectorAll(".g-x").forEach(b=>b.onclick=()=>{ const l=read(true); if(l.length<=MIN){ $("#gErr").textContent=`최소 ${MIN}명은 있어야 해요.`; return; } l.splice(+b.closest(".g-row").dataset.i,1); draw(l); });
+  rowsEl.querySelectorAll(".g-y").forEach(inp=>inp.addEventListener("input",()=>{ const v=inp.value.trim(); if(/^\d{8}$/.test(v)){ const r=inp.closest(".g-row"); inp.value=v.slice(0,4); r.querySelector(".g-m").value=+v.slice(4,6); r.querySelector(".g-d").value=+v.slice(6,8); } }));
+  $("#gAdd").hidden=list.length>=MAX;
+}
+function read(raw){
+  return [...rowsEl.querySelectorAll(".g-row")].map(r=>({n:r.querySelector(".g-n").value.trim().slice(0,10),y:r.querySelector(".g-y").value.trim(),m:r.querySelector(".g-m").value.trim(),d:r.querySelector(".g-d").value.trim(),c:r.querySelector(".g-c").value,g:r.querySelector(".g-g").value}));
+}
+$("#gAdd").onclick=()=>{ const l=read(true); if(l.length<MAX){ l.push({}); draw(l); rowsEl.querySelector(".g-row:last-child .g-n").focus(); } };
+
+// 입력값 → 궁합 계산용 사람 정보 (시간 모름·서울, 궁합 보기와 같은 형식)
+function toPerson(v,i){
+  const y=+v.y, m=+v.m, d=+v.d;
+  if(!(y>=1900&&y<=2030&&m>=1&&m<=12&&d>=1&&d<=31)) return `${i+1}번째 분의 생년월일을 확인해 주세요.`;
+  let sd={y,m,d};
+  if(v.c==="l"){ const s=lunarToSolar(y,m,d,false); if(!s) return `${i+1}번째 분의 음력 날짜를 확인해 주세요.`; sd=s; }
+  else if(d>new Date(y,m,0).getDate()) return `${i+1}번째 분의 생년월일을 확인해 주세요.`;
+  const name=v.n||`${i+1}번`;
+  return {name,gender:v.g==="F"?"F":"M",calType:v.c==="l"?"lunar":"solar",solarDate:sd,hh:12,mi:0,unknownTime:true,lon:126.98,
+    raw:{n:v.n||"",g:v.g==="F"?"F":"M",c:v.c==="l"?"l":"s",lp:0,y,m,d,t:"",p:"126.98"}};
+}
+
+// ---------- 계산 ----------
+function analyzeGroup(ps){
+  const ch=ps.map(f=>computeChart({y:f.solarDate.y,m:f.solarDate.m,d:f.solarDate.d,hh:12,mi:0,unknownTime:true,lon:f.lon,gender:f.gender,useDst:null}));
+  const an=ch.map(analyze);
+  const n=ps.length, S=Array.from({length:n},()=>Array(n).fill(null)), pairs=[];
+  for(let i=0;i<n;i++) for(let j=i+1;j<n;j++){ const r=compute(ps[i],ps[j],"friend"); S[i][j]=S[j][i]=r.base; pairs.push({i,j,s:r.base}); }
+  pairs.sort((a,b)=>b.s-a.s);
+  const avg=Math.round(pairs.reduce((t,p)=>t+p.s,0)/pairs.length);
+  const tally={목:0,화:0,토:0,금:0,수:0}; ch.forEach(c=>tally[STEM_EL[c.dayP.s]]++);
+  const top=ELS.slice().sort((a,b)=>tally[b]-tally[a])[0];
+  const total={목:0,화:0,토:0,금:0,수:0}; an.forEach(a=>ELS.forEach(e=>total[e]+=a.count[e]||0));
+  const miss=ELS.filter(e=>total[e]===0); const weak=miss.length?miss:[ELS.slice().sort((a,b)=>total[a]-total[b])[0]];
+  const best=ps.map((_,i)=>{ let k=-1,b=-1; S[i].forEach((v,j)=>{ if(v!=null&&v>b){b=v;k=j;} }); return k; });
+  return {ps,ch,S,pairs,avg,top,total,weak,best};
+}
+
+const band=s=>s>=90?5:s>=80?4:s>=70?3:s>=60?2:1;
+function resultHTML(G,title){
+  const {ps,ch,S,pairs,avg,top,total,weak,best}=G, n=ps.length, nm=i=>esc(ps[i].name);
+  const [gic,gname,gdesc]=GROUP_TYPE[top];
+  const hi=pairs[0], lo=pairs[pairs.length-1];
+  const head=`<tr><th></th>${ps.map((p,i)=>`<th scope="col">${nm(i)}</th>`).join("")}</tr>`;
+  const rows=ps.map((p,i)=>`<tr><th scope="row">${nm(i)}</th>${ps.map((q,j)=>i===j?`<td class="g-me">—</td>`:`<td class="g-b${band(S[i][j])}">${S[i][j]}</td>`).join("")}</tr>`).join("");
+  const roles=ps.map((p,i)=>{ const s=ch[i].dayP.s, [ic,rn,rd]=ROLE[s]; return `<li><span class="g-ric">${ic}</span><div><b>${nm(i)} · ${rn}</b><p>${rd}</p><p class="small">찰떡 짝꿍: <b>${nm(best[i])}</b> (${S[i][best[i]]}점) · ${esc(gzKr(ch[i].dayP))}일주 · ${ANIMALS[ch[i].yearP.b]}띠</p></div></li>`; }).join("");
+  return `<section class="r-hero g-hero"><div class="wrap" id="gCap">
+      <p class="who">${title?esc(title)+" · ":""}${n}명의 케미 지도</p>
+      <div class="g-score"><b>${avg}</b><span>점</span></div>
+      <p class="g-type">${gic} <b>${gname}</b></p>
+      <p>${gdesc}</p>
+      <div class="g-duo"><div class="g-good">💞 찰떡 콤비<br><b>${nm(hi.i)} × ${nm(hi.j)}</b> <span>${hi.s}점</span></div><div class="g-bad">⚡ 티격태격 콤비<br><b>${nm(lo.i)} × ${nm(lo.j)}</b> <span>${lo.s}점</span></div></div>
+      <div class="g-table-wrap"><table class="g-table"><caption>두 사람씩 궁합 점수</caption>${head}${rows}</table></div>
+      <ol class="g-roles">${roles}</ol>
+    </div></section>
+    <section><div class="wrap">
+      <h2>이 모임에 채우면 좋은 것</h2>
+      <p>${weak.map(e=>`<b>${e}(${EL_HANJA[e]})</b> 기운이 ${total[e]===0?"한 사람도 없어요":"가장 적어요"}. ${MISSING[e]}`).join("<br>")}</p>
+      <p class="small">점수는 두 사람씩 '궁합 보기'(친구 사이, 태어난 시간 모름)와 같은 방법으로 계산했어요. 두 사람 궁합을 더 자세히 보려면 아래 버튼을 눌러 보세요.</p>
+      <div class="ny-btns"><a class="btn line" href="gunghap.html">💞 두 사람 궁합 자세히 보기</a><a class="btn line" href="./">🔮 내 사주 보기</a></div>
+      <div id="gShareWrap"></div>
+    </div></section>`;
+}
+
+const b64=s=>btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const unb64=b=>new TextDecoder().decode(Uint8Array.from(atob(b.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0)));
+
+let busy=false;
+async function run(fromLink){
+  if(busy) return;
+  const vs=read().filter(v=>v.y||v.m||v.d||v.n);
+  $("#gErr").textContent="";
+  if(vs.length<MIN){ $("#gErr").textContent=`${MIN}명 이상 넣어 주세요.`; return; }
+  const ps=[]; for(let i=0;i<vs.length;i++){ const p=toPerson(vs[i],i); if(typeof p==="string"){ $("#gErr").textContent=p; return; } ps.push(p); }
+  busy=true; $("#gGo").disabled=true;
+  const title=$("#gTitle").value.trim().slice(0,20);
+  if(!fromLink) track("visit",{page:`group·실행·${ps.length}명`,new_today:false});
+  await showLoading(fromLink?2000:4000,["모두의 사주 여덟 글자를 세우는 중","두 사람씩 궁합을 맞춰 보는 중","모임 속 역할을 정하는 중","케미 지도를 그리는 중"]);
+  const G=analyzeGroup(ps), res=$("#result");
+  res.innerHTML=resultHTML(G,title); res.hidden=false;
+  const code=b64(JSON.stringify([title,vs.map(v=>[v.n,v.g,v.c,+v.y,+v.m,+v.d])]));
+  const url=location.origin+location.pathname+"#g="+code;
+  $("#gShareWrap").innerHTML=shareCardHTML("gShare","단톡방에 링크를 올리면 모두 자기 역할을 볼 수 있어요.");
+  const storyEl=()=>{   // 인스타 스토리용 세로 카드
+    const box=document.createElement("div"); box.className="story-card g-story";
+    const nm=i=>esc(ps[i].name), hi=G.pairs[0], lo=G.pairs[G.pairs.length-1], [gic,gname]=GROUP_TYPE[G.top];
+    box.innerHTML=`<div class="sc-head"><span class="sc-brand">내팔<b>내본</b></span><span class="sc-tag">👥 단톡방 궁합</span></div>
+      <div class="sc-body"><p class="sc-who">${title?esc(title)+" · ":""}${ps.length}명의 케미 지도</p>
+        <div class="sc-score"><b>${G.avg}</b><span>점</span></div><h2>${gic} ${gname}</h2>
+        <div class="g-duo"><div class="g-good">💞 찰떡 콤비<br><b>${nm(hi.i)} × ${nm(hi.j)}</b></div><div class="g-bad">⚡ 티격태격 콤비<br><b>${nm(lo.i)} × ${nm(lo.j)}</b></div></div>
+        <ul class="sc-facts">${ps.slice(0,6).map((p,i)=>`<li><span>${ROLE[G.ch[i].dayP.s][0]} ${nm(i)}</span><b>${ROLE[G.ch[i].dayP.s][1]}</b></li>`).join("")}</ul></div>
+      <div class="sc-foot"><span class="sc-ask">태그하고 올리면 스토리에서 소개해 드려요</span><span class="sc-ig">@naepalnaebon_official</span><span class="sc-url">우리 모임도 보기 · naepalnaebon.vercel.app</span></div>`;
+    document.body.appendChild(box); return box;
+  };
+  wireShareCard($("#gShare"),{url,storyEl,title:`${title||"우리 모임"} 케미 지도 ${G.avg}점`,kakaoDesc:`${GROUP_TYPE[G.top][1]} · 찰떡 콤비 ${ps[G.pairs[0].i].name}×${ps[G.pairs[0].j].name}`,imageEl:$("#gCap"),fileName:"group_chemi",onShare:m=>track("share",{page:"group·"+m})});
+  busy=false; $("#gGo").disabled=false;
+  scrollToResult(res);
+}
+$("#gGo").onclick=()=>run();
+initTheme();
+trackVisit("group");
+
+// 받은 링크(#g=…)면 채우고 바로 보여 주기, 아니면 첫 칸에 지난번 내 정보
+const m=location.hash.match(/^#g=([\w-]+)/);
+let start=[{},{},{}];
+if(m){ try{ const [t,list]=JSON.parse(unb64(m[1])); if(Array.isArray(list)&&list.length>=MIN){ $("#gTitle").value=String(t||"").slice(0,20); start=list.slice(0,MAX).map(([n,g,c,y,mo,d])=>({n:String(n||"").slice(0,10),g,c,y,m:mo,d})); } }catch(e){} }
+else { const me=lastMe(); if(me) start[0]={n:me.n,g:me.g,c:me.c,y:me.y,m:me.m,d:me.d}; }
+draw(start);
+if(m&&start.length>=MIN) run(true);

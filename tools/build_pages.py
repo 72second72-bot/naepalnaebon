@@ -154,7 +154,7 @@ def cta(src,up="../"):
   <a class="seo-btn line" href="{up}gunghap.html?utm_source={src}">궁합 보기</a>
 </div>'''
 
-URLS=[("",1.0),("newyear.html",0.9),("gunghap.html",0.9),("tarot.html",0.8),("guide.html",0.3),("privacy.html",0.2)]
+URLS=[("",1.0),("newyear.html",0.9),("group.html",0.9),("gunghap.html",0.9),("tarot.html",0.8),("guide.html",0.3),("privacy.html",0.2)]
 
 # ---------- 띠별 신년운세: tools/build_year.py (연도별, 매년 10월 자동 생성) ----------
 def ddi_site():

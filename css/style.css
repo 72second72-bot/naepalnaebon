@@ -1148,3 +1148,43 @@ table.ddi-big td a{display:block;color:inherit;text-decoration:none}
 .bl-more{padding-left:1.1em}.bl-more li{margin:4px 0}
 .bl-nav{display:flex;justify-content:space-between;gap:10px;margin:18px 0}
 @media (max-width:600px){.bl-grid{grid-template-columns:1fr 1fr;gap:10px}.bl-card b{font-size:14px}}
+/* ===== 우리 모임 케미 지도 (group.html, 2026-11-06) ===== */
+.gdeco .vn{width:96px;height:96px}
+.gdeco .vn.a{left:14px;top:20px}.gdeco .vn.b{right:14px;top:20px}
+.gdeco .vn.c{left:62px;top:70px;background:radial-gradient(circle at 35% 30%,#F3C46B,#C08A1E);opacity:.85;mix-blend-mode:multiply}
+.gdeco .vn-h{top:62px}
+.g-tip{margin:-4px 0 10px}
+.g-rows{display:grid;gap:8px;margin:0 0 10px}
+.g-row{display:grid;grid-template-columns:22px 1.4fr 1.1fr .6fr .6fr .9fr .7fr 28px;gap:6px;align-items:center}
+.g-row input,.g-row select{min-width:0;padding:10px 8px;font-size:15px}
+.g-no{font-weight:800;color:var(--accent);text-align:center}
+.g-x{border:0;background:none;color:var(--sub);font-size:18px;cursor:pointer;border-radius:50%;width:28px;height:28px}
+.g-x:hover{background:var(--surface);color:var(--accent)}
+.g-add{margin:0 0 6px}
+@media (max-width:600px){
+ .g-row{grid-template-columns:20px 1.3fr 1fr 1fr 28px;grid-template-areas:"no n n n x" "no y m d ." "no c g . .";row-gap:6px;padding:10px 0 4px;border-top:1px solid var(--line)}
+ .g-no{grid-area:no;align-self:start;padding-top:10px}.g-n{grid-area:n}.g-x{grid-area:x}.g-y{grid-area:y}.g-m{grid-area:m}.g-d{grid-area:d}.g-c{grid-area:c}.g-g{grid-area:g}}
+.g-hero .g-score{display:flex;align-items:baseline;gap:4px;margin:4px 0}
+.g-score b{font-size:64px;line-height:1;font-weight:900;color:var(--accent)}.g-score span{font-size:22px;font-weight:800;color:var(--sub)}
+.g-type{font-size:18px;margin:4px 0}
+.g-duo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.g-duo>div{border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.5}
+.g-good{background:#FDEFF1}.g-bad{background:#EEF0FA}
+:root[data-theme="dark"] .g-good,:root[data-theme="dark"] .g-bad{background:var(--surface)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .g-good,:root:not([data-theme="light"]) .g-bad{background:var(--surface)}}
+.g-duo b{font-size:16px}.g-duo span{font-weight:800;color:var(--accent)}
+.g-table-wrap{overflow-x:auto;margin:6px 0 16px}
+.g-table{border-collapse:separate;border-spacing:3px;font-size:13.5px;min-width:100%}
+.g-table caption{text-align:left;font-weight:800;margin-bottom:4px}
+.g-table th{font-weight:700;padding:4px 6px;white-space:nowrap;max-width:5.5em;overflow:hidden;text-overflow:ellipsis}
+.g-table td{text-align:center;font-weight:800;border-radius:8px;padding:8px 4px;min-width:2.6em}
+.g-me{color:var(--sub);background:var(--surface)}
+.g-b5{background:#C2185B;color:#fff}.g-b4{background:#E5484D;color:#fff}.g-b3{background:#F8BDC5;color:#5a1a2a}.g-b2{background:#FDE6E8;color:#5a1a2a}.g-b1{background:#E6E9F2;color:#2F4A8A}
+.g-roles{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.g-roles li{display:flex;gap:12px;align-items:flex-start;background:var(--bg);border:1.5px solid var(--line);border-radius:16px;padding:12px 14px}
+.g-ric{font-size:28px;line-height:1}
+.g-roles p{margin:2px 0 0;font-size:14.5px}
+.g-story .sc-score{margin:4px 0 6px}.g-story h2{font-size:24px}
+.g-story .g-duo{margin:6px 0 12px}.g-story .g-duo>div{font-size:14px}
+.g-story .sc-facts{grid-template-columns:1fr 1fr}.g-story .sc-facts li{padding:8px 10px}
+.g-story .sc-body{justify-content:center}
