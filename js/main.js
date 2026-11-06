@@ -15,6 +15,7 @@ import {track, trackVisit, personInfo} from "./stats.js";
 import {PLACES} from "./person.js";
 import {saveSaju, renderHistory, lastMe} from "./history.js";
 import {yearHTML, wireYear, targetYear} from "./year.js";
+import {charHTML, wireChar} from "./character.js";
 
 const form=$("#person");
 
@@ -37,7 +38,7 @@ async function run(fromLink){
 }
 
 // 결과 화면 꾸미기: 공유 카드(위·아래)와 항목 바로가기 탭
-const NAV_LABEL={[`🎍 ${targetYear()} 나의 신년운세`]:String(targetYear()),"오늘의 내 운세":"오늘","평생 지니고 갈 운의 열쇠":"운의 열쇠","타고난 성향":"성향","연애 성향":"연애","일평생 대운 흐름":"대운","한눈에 보는 월별 운":"월별 표","월별 흐름":"월별 흐름","종합 정리":"정리","상세 풀이":"상세 풀이","나의 능력치":"능력치","💞 나와 찰떡인 사람":"찰떡"};
+const NAV_LABEL={[`🎍 ${targetYear()} 나의 신년운세`]:String(targetYear()),"🎭 나의 사주 캐릭터":"캐릭터","오늘의 내 운세":"오늘","평생 지니고 갈 운의 열쇠":"운의 열쇠","타고난 성향":"성향","연애 성향":"연애","일평생 대운 흐름":"대운","한눈에 보는 월별 운":"월별 표","월별 흐름":"월별 흐름","종합 정리":"정리","상세 풀이":"상세 풀이","나의 능력치":"능력치","💞 나와 찰떡인 사람":"찰떡"};
 function decorate(f){
   const res=$("#result"), hero=res.querySelector(".r-hero"); if(!hero) return;
   // 공유: '이름·생년월일 가리고 공유하기'가 기본 (2026-10-20). 링크는 결과를 다시 계산해야 해서 생년월일은 담기고 이름만 빠짐
@@ -46,7 +47,8 @@ function decorate(f){
   const title=()=>`${f.name&&!priv.hide?f.name+"님의 ":""}사주 풀이`;
   const note=priv.note();
   hero.querySelector(".wrap").insertAdjacentHTML("beforeend",shareCardHTML("shareTop",note,{priv:true}));
-  { const ch=computeChart(chartInput(f)), an=analyze(ch); hero.insertAdjacentHTML("afterend",yearHTML(f,ch,an,f.name?esc(f.name)+"님":"당신")); wireYear(res); hero.insertAdjacentHTML("afterend",myDayHTML(ch,an,f.gender,f.name?esc(f.name)+"님":"당신")); hero.insertAdjacentHTML("afterend",summaryHTML(f,ch,an,res)); wireSummary(res); }
+  { const ch=computeChart(chartInput(f)), an=analyze(ch); hero.insertAdjacentHTML("afterend",yearHTML(f,ch,an,f.name?esc(f.name)+"님":"당신")); wireYear(res); hero.insertAdjacentHTML("afterend",myDayHTML(ch,an,f.gender,f.name?esc(f.name)+"님":"당신")); hero.insertAdjacentHTML("afterend",summaryHTML(f,ch,an,res)); wireSummary(res);
+    res.querySelector("section.summary")?.insertAdjacentHTML("afterend",charHTML(ch,an,"나")); wireChar(res,url,title); }   // 사주 캐릭터 카드 (js/character.js)
   { const ch=computeChart(chartInput(f)); res.insertAdjacentHTML("beforeend",matchHTML(f,ch,analyze(ch))); }   // 나와 찰떡인 사람 (js/match.js)
   res.insertAdjacentHTML("beforeend",`<section class="share-end"><div class="wrap">${shareCardHTML("shareEnd",note,{priv:true})}</div></section>`);
   const storyEl=()=>{
