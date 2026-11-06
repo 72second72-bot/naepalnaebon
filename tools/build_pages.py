@@ -169,7 +169,7 @@ def build_sitemap():
     items="".join(f"<url><loc>{SITE}/{u}</loc><lastmod>{today}</lastmod><priority>{p}</priority></url>" for u,p in URLS)
     # 오늘의 운세(today/) 주소는 build_today.py가 매일 넣으므로 그대로 남김
     if os.path.exists("sitemap.xml"):
-        items+="".join(re.findall(r"<url><loc>[^<]*/today/[^<]*</loc>.*?</url>",io.open("sitemap.xml",encoding="utf-8").read()))
+        items+="".join(re.findall(r"<url><loc>[^<]*/(?:today|blog)/[^<]*</loc>.*?</url>",io.open("sitemap.xml",encoding="utf-8").read()))   # 읽을거리(blog/)는 build_blog.py가 넣음
     io.open("sitemap.xml","w",encoding="utf-8",newline="\n").write(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{items}</urlset>\n')
     tidy_sitemap()
     print("sitemap 주소", len(URLS))
