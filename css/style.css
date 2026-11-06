@@ -1132,3 +1132,19 @@ table.ddi-big td a{display:block;color:inherit;text-decoration:none}
 .ny-btns{display:flex;flex-wrap:wrap;gap:8px}
 .hero .ny-go{display:inline-block;margin-top:14px}
 @media (max-width:600px){.hero-row .promo[href="newyear.html"]{display:flex}}
+/* ===== 읽을거리(블로그) blog/ (2026-11-06, tools/build_blog.py) ===== */
+.bl-chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 16px}
+.bl-chip{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:6px 12px;font-weight:700;font-size:13.5px;cursor:pointer}
+.bl-chip.on{background:linear-gradient(135deg,#E5484D,#C2185B);color:#fff;border-color:transparent}
+.bl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
+.bl-card{display:flex;flex-direction:column;gap:4px;text-decoration:none;color:var(--ink)}
+.bl-card img{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.08);background:var(--surface)}
+.bl-card b{font-size:15px;line-height:1.4}.bl-card:hover b{color:var(--accent)}
+.bl-k{font-size:12px;font-weight:800;color:var(--accent)}
+.bl-figs{display:grid;gap:12px;margin:14px 0 18px;max-width:560px}
+.bl-fig{margin:0}.bl-fig img{width:100%;height:auto;border-radius:16px;box-shadow:0 4px 14px rgba(0,0,0,.08)}
+.bl-text p{margin:0 0 12px}.bl-list{margin:0 0 14px;padding-left:0;list-style:none}.bl-list li{margin:3px 0}
+.bl-tags{color:var(--sub);font-size:13.5px}
+.bl-more{padding-left:1.1em}.bl-more li{margin:4px 0}
+.bl-nav{display:flex;justify-content:space-between;gap:10px;margin:18px 0}
+@media (max-width:600px){.bl-grid{grid-template-columns:1fr 1fr;gap:10px}.bl-card b{font-size:14px}}

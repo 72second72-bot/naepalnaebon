@@ -37,8 +37,18 @@ def run(today=None):
         if (today-d).days>KEEP_DAYS or d>today: continue
         mt=meta("today/"+f)
         if mt: items.append((d,f"today/{f}",*mt))
+    # 읽을거리(블로그) 글 (tools/build_blog.py)
+    bdir=os.path.join(ROOT,"blog")
+    if os.path.isdir(bdir):
+        for f in os.listdir(bdir):
+            m=re.match(r"(\d{4}-\d{2}-\d{2})-\w+\.html$",f)
+            if not m: continue
+            d=date.fromisoformat(m.group(1))
+            if (today-d).days>KEEP_DAYS or d>today: continue
+            mt=meta("blog/"+f)
+            if mt: items.append((d,f"blog/{f}",*mt))
     lm=lastmods(); y=today.year+1 if today.month>=10 else today.year
-    hubs=[f"{y}/","ilju/","gunghap-ddi/","terms/","gunghap.html",""]
+    hubs=[f"{y}/","newyear.html","blog/","ilju/","gunghap-ddi/","terms/","gunghap.html",""]
     for p in hubs:
         mt=meta(p)
         if not mt: continue

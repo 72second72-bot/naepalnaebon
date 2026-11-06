@@ -48,7 +48,8 @@ jobs:
         run: |
           git config user.name "황민수"
           git config user.email "72second72@gmail.com"
-          git add share/weekly
+          python tools/build_blog.py || echo "읽을거리 갱신 건너뜀"
+          git add share/weekly blog sitemap.xml rss.xml
           git diff --cached --quiet || git commit -m "인스타 생활 사주 꿀팁 ${{ steps.build.outputs.stamp }}"
           git pull --rebase && git push
       - name: 인스타 게시
