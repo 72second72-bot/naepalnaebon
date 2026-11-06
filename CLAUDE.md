@@ -97,6 +97,7 @@ tools/og_make.py     링크 미리보기 이미지 생성 (Pretendard 글꼴 필
 tools/build_today.py 오늘의 띠별 운세: today/index.html + today/날짜.html + today/insta.jpg(1080×1350)·insta-story.jpg(1080×1920) + sitemap 갱신. 문장 tools/data/today_texts.json, 글꼴 tools/fonts, 띠 아이콘 tools/data/icons. 일진은 2000-01-01=戊午 기준 (엔진과 일치 확인)
 .github/workflows/today.yml     매일 한국 00:05 build_today 실행 → 커밋(작성자 황민수) → Vercel 배포
 .github/workflows/newyear.yml   매년 한국 10월 1일 tools/build_year.py 실행 → 다음 해 {연도}/ 띠별 운세 13쪽 + og-{연도}.png + 메뉴·배너 링크를 새해로 (tools/data/site.json에 연도 목록·현재 연도)
+tools/build_year.py build_extra  시즌 검색 페이지 (2026-11-06, 사용자 늘리기 C안): {연도}/samjae.html(삼재띠 총정리: 띠별 삼재 연도표·들눌날 보내는 법), {연도}/rank.html(대박 나는 띠 순위 1~12위: 그해 띠와의 관계 REL_SCORE + 그해 천간 오행 EL_SCORE − 삼재 0.2, 한 줄은 ddi{연도}.json one), {연도}/tojeong.html(토정비결이란·토정비결 vs 사주 신년운세 표, 괘 풀이는 없음). 모두 newyear.html로 연결, 연도 목록 페이지에 '함께 보면 좋은 글'. 매년 newyear.yml이 새해 판 자동 생성. build_pages.build_sitemap은 today/·blog/ 주소를 보존
 tools/build_year.py  연도별 띠별 신년운세 생성기 + 년생별 페이지({연도}/{출생년도}.html, 그해 기준 17~77세 61쪽: 천간 십신 10종×나이대 7구간 문장(tools/data/born_texts.json) + 납음 30종 + 삼재 + 띠 흐름). tools/data/ddi{연도}.json(직접 쓴 글)이 있으면 우선, 없으면 tools/data/newyear_texts.json 규칙(그해 띠와의 관계 7종 + 천간 오행 5종 + 띠 성향)으로 조합. 2027은 직접 쓴 글
 .github/workflows/instagram.yml 매일 한국 07:30 tools/post_instagram.py로 인스타 게시물+스토리 (Secrets IG_USER_ID·IG_ACCESS_TOKEN 없으면 건너뜀)
 tools/build_terms.py 사주 용어 사전 terms/ (67개 + 목록). 문장 tools/data/terms_A~D.json (A 기본 B 십신 C 합충·신살 D 구조 패턴). 결과 화면 용어 말풍선의 '자세히 보기'가 여기로 연결(js/glossary.js SLUG)

@@ -113,12 +113,84 @@ def build_year(Y,URLS):
 <p class="seo-lead">{I["lead"]} 내 띠를 눌러 총운·연애·재물·건강과 좋은 달을 확인해 보세요.</p>
 <div class="seo-cards">{"".join(cards)}</div>
 <section class="seo-sec"><h2>년생별 {Y}년 운세</h2><p class="small">태어난 해를 누르면 그해 천간까지 반영한 풀이를 볼 수 있어요.</p><p class="seo-links">{" ".join(f'<a href="{y}.html">{y}년생</a>' for y in born_years(Y))}</p></section>
+<section class="seo-sec"><h2>{Y}년 함께 보면 좋은 글</h2><p class="seo-links"><a href="samjae.html">🧿 {Y} 삼재띠 총정리</a> <a href="rank.html">🏆 {Y} 대박 나는 띠 순위</a> <a href="tojeong.html">📜 {Y} 토정비결</a> <a href="../newyear.html">🎍 내 사주로 보는 {Y} 신년운세</a></p></section>
 {B.cta(f"{Y}-index")}
 {other_html}'''
     B.write(f"{Y}/",B.page(f"{Y}/",f"{Y}년 띠별 신년운세 - {I['kr']} {I['nick']} | 내팔내본",f"{Y}년 {I['kr']} 쥐띠부터 돼지띠까지 12띠 신년운세. 총운, 연애, 재물, 건강, 좋은 달을 무료로 확인하세요.",body,og=og))
     URLS.append((f"{Y}/",0.9))
     build_born(Y,URLS,d)
+    build_extra(Y,URLS,d)
     print(f"{Y} 띠별 운세 13쪽 ({'직접 쓴 글' if B.load(f'ddi{Y}.json') else '자동 조합'})")
+
+# ---------- 시즌 검색 페이지 (2026-11-06): 삼재띠 총정리 · 대박 나는 띠 순위 · 토정비결 ----------
+SJ_NAME=["들삼재","눌삼재","날삼재"]
+def samjae_years(b,Y):
+    """띠 b의 Y년 기준 삼재 상태와 지금/다음 삼재 연도"""
+    for grp,yrs in SAMJAE:
+        if b in grp:
+            yb=(Y-4)%12
+            if yb in yrs: k=yrs.index(yb); return SJ_NAME[k],Y-k
+            y=Y+1
+            while (y-4)%12!=yrs[0]: y+=1
+            return None,y
+REL_SCORE={"yukhap":5,"samhap":4.6,"plain":3.6,"same":3.4,"hyung":3.0,"wonjin":2.9,"chung":2.7}
+EL_SCORE={"gen_me":0.5,"i_ctrl":0.35,"same":0.25,"i_gen":0.1,"ctrl_me":-0.2}
+def build_extra(Y,URLS,d):
+    I=year_info(Y); ys,yb=I["ys"],I["yb"]; T=I["T"]
+    # 1) 삼재띠 총정리
+    rows=[]; now=[]
+    for b in range(12):
+        st,y0=samjae_years(b,Y)
+        if st: now.append((b,st))
+        rows.append(f'<tr><th>{ICON[b]} {ANIMALS[b]}띠</th><td>{"<b class=acc>"+st+"</b>" if st else "아니에요"}</td><td>{y0}~{y0+2}년</td></tr>')
+    groups=", ".join(f"{ANIMALS[b]}띠" for b,_ in now)
+    sj_name=now[0][1] if now else ""
+    body=f'''<nav class="crumb"><a href="../">홈</a> › <a href="./">{Y} 띠별 운세</a> › 삼재띠</nav>
+<p class="seo-kicker">{Y}년 {I["kr"]}({I["hj"]}) · 삼재 총정리</p>
+<h1>{Y}년 삼재띠는?<br>{groups}</h1>
+<p class="seo-lead">{Y}년 삼재에 드는 띠는 <b>{groups}</b>예요{f"(<b>{sj_name}</b>)" if now else ""}. 아래 표에서 내 띠가 언제 삼재인지, 삼재를 어떻게 보내면 좋은지 확인해 보세요.</p>
+<section class="seo-sec"><h2>띠별 삼재 연도 한눈에 보기</h2><table class="seo-table"><tr><th>띠</th><th>{Y}년</th><th>{"이번" if now else "다음"} 삼재 기간</th></tr>{"".join(rows)}</table>
+<p class="small">삼재는 12년마다 3년씩 돌아와요. 같은 삼합 묶음(신자진·인오술·사유축·해묘미)의 세 띠가 함께 들어요. 첫해는 들삼재, 가운데 해는 눌삼재, 마지막 해는 날삼재라고 불러요.</p></section>
+<section class="seo-sec"><h2>들삼재·눌삼재·날삼재, 어떻게 보내면 좋을까</h2>
+<p><b>들삼재(첫해)</b>는 새로 크게 벌이는 일을 한 번 더 살피는 해예요. 계약·이사·큰 지출은 서두르지 말고 충분히 비교해 보세요.</p>
+<p><b>눌삼재(가운데 해)</b>는 무리하게 넓히기보다 지금 가진 것을 지키는 쪽이 안전해요. 건강검진처럼 미뤄 둔 점검을 챙기기 좋은 해예요.</p>
+<p><b>날삼재(마지막 해)</b>는 삼재가 나가는 해예요. 마무리를 잘하면 다음 해부터 한결 가벼워진다고 봐요.</p>
+<p>무엇보다 삼재는 <b>띠 한 글자로만 보는 참고 사항</b>이에요. 같은 띠라도 사주 전체 흐름(대운·세운)에 따라 삼재 해가 오히려 좋은 사람도 많아요. 걱정되면 내 사주로 직접 확인해 보세요.</p></section>
+<div class="seo-cta"><p><b>삼재보다 정확한 건 내 사주 흐름이에요.</b> 생년월일만 넣으면 {Y}년 달별 흐름과 삼재 여부까지 무료로 볼 수 있어요.</p><a class="seo-btn" href="../newyear.html?utm_source={Y}-samjae">🎍 내 사주로 {Y} 신년운세 보기</a><a class="seo-btn line" href="rank.html">🏆 {Y} 대박 띠 순위</a></div>'''
+    B.write(f"{Y}/samjae.html",B.page(f"{Y}/samjae.html",f"{Y}년 삼재띠 총정리 - {groups} | 내팔내본",f"{Y}년 {I['kr']} 삼재띠는 {groups}. 띠별 삼재 연도표, 들삼재·눌삼재·날삼재 뜻과 보내는 법을 정리했어요.",body))
+    URLS.append((f"{Y}/samjae.html",0.8))
+    # 2) 대박 나는 띠 순위 (그해 띠와의 관계 + 그해 천간 오행이 주는 기운 + 삼재)
+    sc=[]
+    for b in range(12):
+        r=relation(b,yb); e=el_rel(BR_EL[b],STEM_EL[ys]); st,_=samjae_years(b,Y)
+        sc.append((REL_SCORE[r]+EL_SCORE[e]-(0.2 if st else 0)+((b*7+Y)%5)*0.001,b,r))
+    sc.sort(reverse=True)
+    lis="".join(f'<li><span class="rk">{i+1}</span><a href="{SLUG[b]}.html"><b>{ICON[b]} {ANIMALS[b]}띠</b></a> <span class="small">{esc(T["rel"][r]["tag"])}</span><br>{esc(d[ANIMALS[b]]["one"])}</li>' for i,(s,b,r) in enumerate(sc))
+    top=", ".join(f"{ANIMALS[b]}띠" for _,b,_ in sc[:3])
+    body=f'''<nav class="crumb"><a href="../">홈</a> › <a href="./">{Y} 띠별 운세</a> › 띠 순위</nav>
+<p class="seo-kicker">{Y}년 {I["kr"]}({I["hj"]}) · {I["nick"]}</p>
+<h1>{Y}년 대박 나는 띠 순위<br>1위부터 12위까지</h1>
+<p class="seo-lead">{Y}년 운이 가장 활짝 열리는 띠는 <b>{top}</b>예요. 그해 띠({ANIMALS[yb]})와의 관계, 그해 천간 기운, 삼재까지 함께 따져 순위를 매겼어요.</p>
+<ol class="seo-rank">{lis}</ol>
+<p class="small">순위는 띠 한 글자로 본 재미용이에요. 아래쪽 띠도 '차근차근 쌓는 해'일 뿐, 사주 전체 흐름에 따라 얼마든지 좋은 해가 될 수 있어요.</p>
+<div class="seo-cta"><p><b>띠 순위보다 정확한 내 {Y}년이 궁금하다면</b> 생년월일로 달별 흐름까지 확인해 보세요.</p><a class="seo-btn" href="../newyear.html?utm_source={Y}-rank">🎍 내 사주로 {Y} 신년운세 보기</a><a class="seo-btn line" href="samjae.html">🧿 {Y} 삼재띠</a></div>'''
+    B.write(f"{Y}/rank.html",B.page(f"{Y}/rank.html",f"{Y}년 대박 나는 띠 순위 1~12위 - {top} | 내팔내본",f"{Y}년 {I['kr']} 운 좋은 띠 순위. 1위부터 12위까지 띠별 한 줄 운세와 그해 띠와의 관계를 정리했어요.",body))
+    URLS.append((f"{Y}/rank.html",0.8))
+    # 3) 토정비결 안내 (괘 풀이 대신: 토정비결이 무엇인지 + 내 사주 신년운세로 연결)
+    body=f'''<nav class="crumb"><a href="../">홈</a> › <a href="./">{Y} 띠별 운세</a> › 토정비결</nav>
+<p class="seo-kicker">{Y}년 {I["kr"]}({I["hj"]}) · 토정비결</p>
+<h1>{Y} 토정비결 무료로 보기 전에<br>꼭 알아 둘 것</h1>
+<p class="seo-lead">토정비결은 새해마다 한 해 운을 점쳐 보던 우리 전통 풀이예요. {Y}년 신수가 궁금하다면 토정비결과 사주 신년운세의 차이를 알고 보면 더 정확해요.</p>
+<section class="seo-sec"><h2>토정비결이란?</h2><p>조선 시대 토정 이지함이 지었다고 전해지는 한 해 운세 풀이예요. 태어난 해·달·날(음력)과 그해 나이로 세 개의 숫자(상괘·중괘·하괘)를 만들어, 144가지 괘 가운데 하나로 한 해와 열두 달의 흐름을 짧은 시구로 풀어요.</p>
+<p>정초에 가족끼리 둘러앉아 보던 풍습이라, 지금도 연말연시에 '토정비결 무료'를 많이 찾아요.</p></section>
+<section class="seo-sec"><h2>토정비결 vs 사주 신년운세</h2><table class="seo-table"><tr><th></th><th>토정비결</th><th>사주 신년운세</th></tr>
+<tr><th>쓰는 정보</th><td>음력 생년월일·나이</td><td>생년월일시(사주 여덟 글자)</td></tr>
+<tr><th>보는 방식</th><td>144괘 중 하나</td><td>그해 글자와 내 사주의 관계 + 대운</td></tr>
+<tr><th>결과</th><td>한 해 시구 + 달별 한 줄</td><td>종합·연애·일재물·건강 + 달별 흐름</td></tr></table>
+<p>토정비결은 같은 괘가 나오면 같은 풀이를 받지만, 사주 신년운세는 태어난 시간까지 반영해 사람마다 더 다르게 나와요. 둘 다 재미와 마음가짐을 위한 참고용으로 보면 좋아요.</p></section>
+<div class="seo-cta"><p><b>{Y}년 내 운을 달별로 보고 싶다면</b> 생년월일만 넣고 무료로 확인해 보세요. 삼재 여부와 대운 위치도 함께 알려 드려요.</p><a class="seo-btn" href="../newyear.html?utm_source={Y}-tojeong">🎍 내 사주로 {Y} 신년운세 보기</a><a class="seo-btn line" href="./">🐾 {Y} 띠별 운세</a></div>'''
+    B.write(f"{Y}/tojeong.html",B.page(f"{Y}/tojeong.html",f"{Y} 토정비결 무료 - 토정비결과 사주 신년운세 차이 | 내팔내본",f"{Y}년 {I['kr']} 토정비결이란? 토정비결 보는 법과 사주 신년운세와의 차이, 내 사주로 {Y}년 달별 운세를 무료로 보는 방법.",body))
+    URLS.append((f"{Y}/tojeong.html",0.8))
 
 # ---------- 년생별 신년운세 ({Y}/{출생년도}.html) ----------
 SAMJAE=[({8,0,4},(2,3,4)),({2,6,10},(8,9,10)),({5,9,1},(11,0,1)),({11,3,7},(5,6,7))]  # 띠 묶음 → 삼재 드는 해의 지지(들·눌·날)

@@ -1188,3 +1188,12 @@ table.ddi-big td a{display:block;color:inherit;text-decoration:none}
 .g-story .g-duo{margin:6px 0 12px}.g-story .g-duo>div{font-size:14px}
 .g-story .sc-facts{grid-template-columns:1fr 1fr}.g-story .sc-facts li{padding:8px 10px}
 .g-story .sc-body{justify-content:center}
+/* 시즌 검색 페이지 (삼재띠·띠 순위·토정비결) */
+.seo-table{width:100%;border-collapse:collapse;margin:8px 0 10px;font-size:15px}
+.seo-table th,.seo-table td{border-top:1px solid var(--line);padding:9px 8px;text-align:left}
+.seo-table tr:first-child th{color:var(--sub);font-size:13px}
+.seo-rank{list-style:none;padding:0;margin:12px 0;display:grid;gap:8px}
+.seo-rank li{background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:10px 14px 10px 52px;position:relative}
+.seo-rank .rk{position:absolute;left:12px;top:10px;width:28px;height:28px;border-radius:50%;background:var(--surface);display:grid;place-items:center;font-weight:900;color:var(--sub)}
+.seo-rank li:nth-child(-n+3) .rk{background:linear-gradient(135deg,#E5484D,#C2185B);color:#fff}
+.seo-rank a{color:var(--ink);text-decoration:none}
