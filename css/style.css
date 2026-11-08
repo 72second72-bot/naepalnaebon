@@ -1138,6 +1138,7 @@ table.ddi-big td a{display:block;color:inherit;text-decoration:none}
 .bl-chip.on{background:linear-gradient(135deg,#E5484D,#C2185B);color:#fff;border-color:transparent}
 .bl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
 .bl-card{display:flex;flex-direction:column;gap:4px;text-decoration:none;color:var(--ink)}
+.bl-card[hidden]{display:none}   /* 읽을거리 종류 칩으로 거를 때 숨김 (display:flex가 hidden을 덮어써서 필터가 안 먹던 문제, 2026-11-08) */
 .bl-card img{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.08);background:var(--surface)}
 .bl-card b{font-size:15px;line-height:1.4}.bl-card:hover b{color:var(--accent)}
 .bl-k{font-size:12px;font-weight:800;color:var(--accent)}
