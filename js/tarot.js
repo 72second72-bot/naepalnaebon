@@ -111,7 +111,7 @@ function readPerson(){
   if(/^\d{8}$/.test(y)){ m=+y.slice(4,6); d=+y.slice(6,8); y=y.slice(0,4); }
   y=+y;
   if(!name) return "이름을 입력해 주세요.";
-  if(!(y>=1900&&y<=2030&&m>=1&&m<=12&&d>=1&&d<=new Date(y,m,0).getDate())) return "생년월일을 확인해 주세요. (예: 1996 7 26)";
+  if(!(y>=1900&&y<=2030&&m>=1&&m<=12&&d>=1&&d<=new Date(y,m,0).getDate())) return "생년월일을 확인해 주세요. (예: 2005 3 14)";
   return {name,y,m,d};
 }
 { try{ const p=JSON.parse(ls.get("tarotMe")||"null"); if(p){ $("#tname").value=p.name; $("#ty").value=p.y; $("#tm").value=p.m; $("#td").value=p.d; } }catch(e){} }

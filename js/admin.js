@@ -211,7 +211,7 @@ function render(s){
     <h2 class="ad-h2">실행 기록</h2>
     <p class="small">선택한 기간의 사주·궁합 실행이에요. 이름 저장에 동의하지 않은 사람은 이름이 가려져 있어요. 지운 기록은 삭제함으로 가요.</p>
     <div class="ad-search">
-      <input type="search" id="q" placeholder="이름, 생년월일(1996-07-26), 출생지, 일주(甲子)로 검색" value="${esc(query)}">
+      <input type="search" id="q" placeholder="이름, 생년월일(2005-03-14), 출생지, 일주(甲子)로 검색" value="${esc(query)}">
       <select id="kindSel" aria-label="종류"><option value="runs">사주+궁합</option><option value="saju">사주</option><option value="gunghap">궁합</option></select>
       <button class="btn line" id="doSearch">검색</button>
     </div>
