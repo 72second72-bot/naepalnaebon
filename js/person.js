@@ -12,31 +12,30 @@ export function personFormHTML(px,{consent=false}={}){
   const opt=PLACES.map(([v,n])=>`<option value="${v}">${n}</option>`).join("");
   return `
   <div class="grid">
-    <div class="field"><label class="t" for="${px}name">이름</label><input type="text" id="${px}name" data-f="name" placeholder="예: 김하늘" maxlength="20" autocomplete="off"></div>
-    <div class="field"><span class="t">성별</span>
+    <div class="field f-pair"><label class="t" for="${px}name">이름</label><input type="text" id="${px}name" data-f="name" placeholder="예: 김하늘" maxlength="20" autocomplete="off"></div>
+    <div class="field f-pair"><span class="t">성별</span>
       <div class="seg" role="radiogroup" aria-label="성별">
         <label><input type="radio" name="${px}g" value="M"><span>남성</span></label>
         <label><input type="radio" name="${px}g" value="F"><span>여성</span></label>
       </div></div>
-    <div class="field full"><span class="t">생년월일</span>
-      <div class="row2" style="margin-bottom:8px">
-        <div class="seg" role="radiogroup" aria-label="양력 음력">
+    <div class="field full"><div class="t-row"><span class="t">생년월일</span>
+        <div class="seg seg-sm" role="radiogroup" aria-label="양력 음력">
           <label><input type="radio" name="${px}cal" value="solar" checked><span>양력</span></label>
           <label><input type="radio" name="${px}cal" value="lunar"><span>음력</span></label>
         </div>
-        <label class="check" data-f="leapWrap" hidden style="margin-top:0"><input type="checkbox" data-f="leap"> 윤달이에요</label>
-      </div>
-      <div class="row3">
-        <input type="number" data-f="y" placeholder="년 (20050314도 돼요)" inputmode="numeric" aria-label="태어난 해">
-        <input type="number" data-f="m" placeholder="월" inputmode="numeric" aria-label="태어난 월">
-        <input type="number" data-f="d" placeholder="일" inputmode="numeric" aria-label="태어난 일">
+        <label class="check mini" data-f="leapWrap" hidden><input type="checkbox" data-f="leap"> 윤달</label>
+        <span class="t-hint">20050314처럼 한 번에 써도 돼요</span></div>
+      <div class="row3 units">
+        <label class="unit"><input type="number" data-f="y" placeholder="2005" inputmode="numeric" aria-label="태어난 해"><em>년</em></label>
+        <label class="unit"><input type="number" data-f="m" placeholder="3" inputmode="numeric" aria-label="태어난 월"><em>월</em></label>
+        <label class="unit"><input type="number" data-f="d" placeholder="14" inputmode="numeric" aria-label="태어난 일"><em>일</em></label>
       </div></div>
-    <div class="field"><label class="t" for="${px}hh">태어난 시간</label>
-      <div class="row2"><select id="${px}hh" data-f="hh" aria-label="시"></select><select data-f="mi" aria-label="분"></select></div>
-      <label class="check"><input type="checkbox" data-f="unk"> 시간을 몰라요</label></div>
-    <div class="field"><label class="t" for="${px}place">태어난 곳</label>
+    <div class="field"><div class="t-row"><label class="t" for="${px}hh">태어난 시간</label>
+      <label class="check mini"><input type="checkbox" data-f="unk"> 시간을 몰라요</label></div>
+      <div class="row2"><select id="${px}hh" data-f="hh" aria-label="시"></select><select data-f="mi" aria-label="분"></select></div></div>
+    <div class="field"><div class="t-row"><label class="t" for="${px}place">태어난 곳</label></div>
       <select id="${px}place" data-f="place">${opt}</select></div>
-    ${consent&&statsOn()?`<div class="field full"><label class="check consent"><input type="checkbox" data-f="consent"> <span>(선택) 서비스 통계를 위해 입력한 이름을 그대로 저장하는 데 동의해요. 체크하지 않으면 이름은 홍*동처럼 가려서 저장돼요. 생년월일시·출생지는 통계용으로 저장돼요. <a href="privacy.html#consent" target="_blank">자세히</a></span></label></div>`:""}
+    ${consent&&statsOn()?`<div class="field full"><label class="check consent"><input type="checkbox" data-f="consent"> <span>(선택) 이름을 그대로 저장하는 데 동의해요. 안 하면 김*늘처럼 가려서 저장돼요. <a href="privacy.html#consent" target="_blank">자세히</a></span></label></div>`:""}
   </div>`;
 }
 
