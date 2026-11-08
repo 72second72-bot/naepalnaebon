@@ -292,6 +292,7 @@ def switch_links(Y):
         s=re.sub(r'<a class="promo" href="\d{4}/">.*?</a>',f'<a class="promo" href="{Y}/"><span aria-hidden="true">{ic}</span><span><b>{Y}년 띠별 신년운세</b> {I["kr"]}, 내 띠의 한 해 흐름 보기 →</span></a>',s)
         s=re.sub(r'<a href="\d{4}/">\d{4} 띠별 운세</a>',f'<a href="{Y}/">{Y} 띠별 운세</a>',s)
         io.open(p,"w",encoding="utf-8",newline="\n").write(s)
+    import nav; nav.run()   # 상단 메뉴(운세 작은 탭의 연도 링크)도 새해로
 
 if __name__=="__main__":
     now=(datetime.utcnow()+timedelta(hours=9))

@@ -1,0 +1,59 @@
+# -*- coding: utf-8 -*-
+"""
+상단 메뉴 (2026-11-08 운영자 B안: 큰 메뉴 5개 + 아래 줄 작은 탭)
+  python tools/nav.py   → 손으로 쓴 HTML(index·gunghap·tarot 등)의 메뉴를 다시 씀
+build_pages.page()도 같은 nav_html()을 써서 정적 페이지 메뉴가 똑같이 나온다. 메뉴를 바꾸려면 여기 MENU만 고친다.
+"""
+import io, os, re, json
+ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+def year():
+    try: return json.load(io.open(os.path.join(ROOT,"tools","data","site.json"),encoding="utf-8"))["ddi_current"]
+    except Exception: return 2027
+
+# (키, 아이콘, 큰 메뉴 이름, 큰 메뉴 주소, [(작은 탭 키, 이름, 주소, 새 기능?)])  주소의 {Y}는 신년운세 연도
+MENU=[("saju","🔮","사주","",[("home","사주 보기","",0),("newyear","나의 신년운세","newyear.html",0),("char","사주 캐릭터","character.html",1),("ilju","60일주 풀이","ilju/",0),("terms","용어 사전","terms/",0)]),
+      ("gh","💞","궁합","gunghap.html",[("gh","궁합 보기","gunghap.html",0),("group","단톡방 궁합","group.html",1),("ddi","띠 궁합표","gunghap-ddi/",0)]),
+      ("un","☀️","운세","today/",[("today","오늘의 운세","today/",0),("ddi","{Y} 띠별 운세","{Y}/",0),("rank","대박 나는 띠","{Y}/rank.html",0),("samjae","삼재띠","{Y}/samjae.html",0),("tojeong","토정비결","{Y}/tojeong.html",0)]),
+      ("tarot","🃏","타로","tarot.html",[]),
+      ("read","📚","읽을거리","blog/",[("blog","읽을거리","blog/",0),("guide","이용 안내","guide.html",0)])]
+
+def where(path):
+    """페이지 주소 → (큰 메뉴 키, 작은 탭 키)"""
+    p=(path or "").lstrip("./")
+    if p in ("","index.html"): return "saju","home"
+    first=p.split("/")[0]
+    simple={"newyear.html":("saju","newyear"),"character.html":("saju","char"),"ilju":("saju","ilju"),"terms":("saju","terms"),
+            "gunghap.html":("gh","gh"),"group.html":("gh","group"),"gunghap-ddi":("gh","ddi"),"today":("un","today"),
+            "tarot.html":("tarot",""),"blog":("read","blog"),"guide.html":("read","guide")}
+    if first in simple: return simple[first]
+    if first.isdigit():
+        rest=p[len(first)+1:]
+        return "un",{"rank.html":"rank","samjae.html":"samjae","tojeong.html":"tojeong"}.get(rest,"ddi")
+    return "",""
+
+def nav_html(path,up="",Y=None):
+    Y=Y or year(); top,sub=where(path); home=up or "./"
+    u=lambda h:(up+h.replace("{Y}",str(Y))) if h else home
+    big="".join(f'<a href="{u(h)}"{" aria-current=\"page\"" if k==top else ""}><span class="nav-ic" aria-hidden="true">{ic}</span>{t}</a>' for k,ic,t,h,_ in MENU)
+    out=f'<nav class="nav" aria-label="메뉴">{big}</nav>'
+    subs=next((s for k,_,_,_,s in MENU if k==top),[])
+    if subs:
+        out+='<nav class="subnav" aria-label="세부 메뉴">'+"".join(f'<a href="{u(h)}"{" class=\"on\" aria-current=\"page\"" if k==sub else ""}>{t.replace("{Y}",str(Y))}{"<i class=\"new\">N</i>" if n else ""}</a>' for k,t,h,n in subs)+'</nav>'
+    return out
+
+NAV_RE=re.compile(r'<nav class="nav" aria-label="메뉴">.*?</nav>(?:<nav class="subnav"[^>]*>.*?</nav>)?',re.S)
+PAGES=["index.html","gunghap.html","tarot.html","newyear.html","group.html","guide.html","privacy.html"]
+
+def run():
+    Y=year(); n=0
+    for f in PAGES:
+        p=os.path.join(ROOT,f)
+        if not os.path.exists(p): continue
+        s=io.open(p,encoding="utf-8").read()
+        t=NAV_RE.sub(lambda m:nav_html(f,"",Y),s,count=1)
+        if t!=s: io.open(p,"w",encoding="utf-8",newline="\n").write(t); n+=1
+    return n
+
+if __name__=="__main__":
+    print("메뉴 다시 씀:",run(),"쪽")
