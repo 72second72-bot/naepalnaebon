@@ -1,5 +1,5 @@
 // ===== 한 사람의 입력 폼: 사주 보기·궁합 보기에서 함께 쓴다 =====
-import {lunarToSolar, monthlyRange} from "./engine.js";
+import {lunarToSolar, monthlyRange, computeChart, STEMS, BRANCHES, STEM_KR, BR_KR, STEM_EL, EL_HANJA, ANIMALS} from "./engine.js";
 import {statsOn} from "./stats.js";
 
 export const PLACES=[["126.98","서울"],["126.70","인천"],["127.01","경기"],["127.73","강원 영서"],["128.90","강원 영동"],["127.38","대전·세종"],
@@ -29,7 +29,8 @@ export function personFormHTML(px,{consent=false}={}){
         <label class="unit"><input type="number" data-f="y" placeholder="2005" inputmode="numeric" aria-label="태어난 해"><em>년</em></label>
         <label class="unit"><input type="number" data-f="m" placeholder="3" inputmode="numeric" aria-label="태어난 월"><em>월</em></label>
         <label class="unit"><input type="number" data-f="d" placeholder="14" inputmode="numeric" aria-label="태어난 일"><em>일</em></label>
-      </div></div>
+      </div>
+      <p class="peek" data-f="peek" hidden aria-live="polite"></p></div>
     <div class="field"><div class="t-row"><label class="t" for="${px}hh">태어난 시간</label>
       <label class="check mini"><input type="checkbox" data-f="unk"> 시간을 몰라요</label></div>
       <div class="row2"><select id="${px}hh" data-f="hh" aria-label="시"></select><select data-f="mi" aria-label="분"></select></div></div>
@@ -53,6 +54,9 @@ export function initPerson(root,onEnter){
   });
   F(root,"unk").onchange=()=>{hs.disabled=ms.disabled=F(root,"unk").checked;};
   root.querySelectorAll('input[name$="cal"]').forEach(r=>r.onchange=()=>{F(root,"leapWrap").hidden=radio(root,"cal").value!=="lunar";});
+  ["y","m","d","leap"].forEach(k=>F(root,k).addEventListener("input",()=>updatePeek(root)));
+  root.querySelectorAll('input[name$="cal"]').forEach(r=>r.addEventListener("change",()=>updatePeek(root)));
+  floatGo();
   if(onEnter) root.querySelectorAll("input").forEach(i=>i.addEventListener("keydown",e=>{if(e.key==="Enter")onEnter();}));
 }
 
@@ -91,6 +95,45 @@ export function fillPerson(root,r){
   const unk=!r.t; F(root,"unk").checked=unk; F(root,"hh").disabled=F(root,"mi").disabled=unk;
   if(!unk){F(root,"hh").value=String(+r.t.slice(0,2)); F(root,"mi").value=String(+r.t.slice(2,4));}
   if(PLACES.some(([v])=>v===r.p)) F(root,"place").value=r.p;
+  updatePeek(root);
+}
+
+// 휴대폰: 생년월일을 넣기 시작했는데 '사주 보기'(#go) 버튼이 아직 화면 아래에 있으면 아래에 떠 있는 버튼을 보여 줌 (누르면 진짜 버튼을 누름)
+function floatGo(){
+  const go=document.getElementById("go");
+  if(!go||document.querySelector(".go-float")) return;
+  const b=document.createElement("button"); b.type="button"; b.className="go-float"; b.textContent=go.textContent.trim(); b.setAttribute("aria-hidden","true"); b.tabIndex=-1;
+  b.onclick=()=>{ go.scrollIntoView({block:"center",behavior:"smooth"}); go.click(); };
+  document.body.appendChild(b);
+  const upd=()=>{
+    const started=[...document.querySelectorAll('[data-f="y"]')].some(i=>i.value);
+    const r=go.getBoundingClientRect(), res=document.getElementById("result");
+    const show=started&&r.top>innerHeight-10&&go.offsetParent!==null&&!(res&&!res.hidden&&res.getBoundingClientRect().top<innerHeight);
+    b.classList.toggle("show",show);
+  };
+  addEventListener("scroll",upd,{passive:true}); addEventListener("resize",upd); document.addEventListener("input",upd); upd();
+}
+
+// 생년월일을 넣자마자 띠·태어난 날의 기운 미리 보기 (2026-11-08 운영자 승인: 입력이 재밌게 + 날짜 잘못 넣었는지 바로 확인)
+const ANI_SLUG=["rat","ox","tiger","rabbit","dragon","snake","horse","goat","monkey","rooster","dog","pig"];
+export function updatePeek(root){
+  const el=F(root,"peek"); if(!el) return;
+  const y=+F(root,"y").value, m=+F(root,"m").value, d=+F(root,"d").value;
+  const lunar=radio(root,"cal")?.value==="lunar", leap=F(root,"leap")?.checked;
+  let sol=null;
+  if(y>=1900&&y<=2100&&m>=1&&m<=12&&d>=1&&d<=31){
+    if(lunar) sol=lunarToSolar(y,m,d,leap);
+    else if(new Date(Date.UTC(y,m-1,d)).getUTCMonth()===m-1) sol={y,m,d};
+  }
+  if(!sol){ el.hidden=true; return; }
+  try{
+    const c=computeChart({y:sol.y,m:sol.m,d:sol.d,hh:12,mi:0,unknownTime:true,lon:127,gender:"M",useDst:null});
+    const yp=c.yearP, ds=c.dayP.s, ani=ANIMALS[yp.b], e=STEM_EL[ds];
+    const ipchun=c.sajuYear!==sol.y?` <small>(입춘 전이라 ${c.sajuYear}년 띠)</small>`:"";
+    const solTxt=lunar?` <small>· 양력 ${sol.y}.${sol.m}.${sol.d}</small>`:"";
+    el.innerHTML=`<img src="img/ddi/${ANI_SLUG[yp.b]}.png" alt="" width="34" height="34"><span><b>${STEM_KR[yp.s]}${BR_KR[yp.b]}생 ${ani}띠</b>${ipchun}${solTxt}<br>태어난 날의 기운 <b class="el-${e}">${STEM_KR[ds]}${e}(${STEMS[ds]}${EL_HANJA[e]})</b></span>`;
+    el.hidden=false;
+  }catch(err){ el.hidden=true; }
 }
 
 // ===== 공유 링크: 주소의 # 뒤에 담는다 (# 뒷부분은 서버로 전송되지 않음) =====
