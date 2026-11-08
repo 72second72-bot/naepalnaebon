@@ -14,7 +14,17 @@ function addInsta(top){
     links?links.insertAdjacentHTML("beforebegin",html):foot.insertAdjacentHTML("afterbegin",html);
   }
 }
+// 메뉴·링크에 손가락(마우스)을 올리면 다음 페이지를 미리 받아 둠 → 누르면 바로 뜸 (2026-11-08). 미리 받기만 하고 실행은 안 해서 통계에 안 셈
+function prefetchLinks(){
+  try{
+    if(!(HTMLScriptElement.supports&&HTMLScriptElement.supports("speculationrules"))||document.querySelector('script[type="speculationrules"]')) return;
+    const s=document.createElement("script"); s.type="speculationrules";
+    s.textContent=JSON.stringify({prefetch:[{where:{and:[{href_matches:"/*"},{not:{href_matches:"/manage.html"}}]},eagerness:"moderate"}]});
+    document.head.appendChild(s);
+  }catch(e){}
+}
 export function initSitebar(){
+  prefetchLinks();
   const top=document.querySelector(".topbar"); addInsta(top);
   const on=document.querySelector(".subnav a.on");   // 휴대폰: 지금 보는 작은 탭이 오른쪽에 가려져 있으면 보이게 밀기
   if(on&&on.offsetLeft+on.offsetWidth>on.parentNode.clientWidth) on.parentNode.scrollLeft=on.offsetLeft-12;

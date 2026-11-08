@@ -106,7 +106,7 @@ def hero_wrap(path,body):
     return HERO_RE.sub(lambda m:f'<div class="hero hero-seo">{deco}<div class="hero-tx">\n'+m.group(1)+go+'\n</div></div>',body,count=1)
 def page(path,title,desc,body,og="og.png",depth=1):
     body=hero_wrap(path,body)
-    up="../"*depth
+    up="../"*depth or "./"   # 맨 위 폴더 페이지(character.html)도 "./js/…"로 (빈 칸이면 모듈을 못 불러 인스타 버튼·통계가 빠졌음)
     return f'''<!DOCTYPE html>
 <html lang="ko">
 <head>
