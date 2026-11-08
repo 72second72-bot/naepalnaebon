@@ -1150,10 +1150,17 @@ table.ddi-big td a{display:block;color:inherit;text-decoration:none}
 .bl-nav{display:flex;justify-content:space-between;gap:10px;margin:18px 0}
 @media (max-width:600px){.bl-grid{grid-template-columns:1fr 1fr;gap:10px}.bl-card b{font-size:14px}}
 /* ===== 우리 모임 케미 지도 (group.html, 2026-11-06) ===== */
-.gdeco .vn{width:96px;height:96px}
-.gdeco .vn.a{left:14px;top:20px}.gdeco .vn.b{right:14px;top:20px}
-.gdeco .vn.c{left:62px;top:70px;background:radial-gradient(circle at 35% 30%,#F3C46B,#C08A1E);opacity:.85;mix-blend-mode:multiply}
-.gdeco .vn-h{top:62px}
+.gdeco{height:200px}
+/* 단톡방 궁합 장식 (2026-11-08 다시 그림): 세 원을 삼각형으로, 원마다 흰 사람 모양을 바깥쪽에, 가운데 하트 */
+.gdeco .vn{width:94px;height:94px;padding:0!important;display:grid!important;place-items:center;place-content:center!important;mix-blend-mode:normal!important;opacity:.9}
+.gdeco .vn.a{left:20px;top:6px;background:radial-gradient(circle at 35% 30%,#F47C8A,#D6304B)}
+.gdeco .vn.b{left:auto;right:20px;top:6px;background:radial-gradient(circle at 35% 30%,#7E8CC4,#2F4A8A)}
+.gdeco .vn.c{left:68px;top:74px;background:radial-gradient(circle at 35% 30%,#F5C66E,#D9962A)}
+.gdeco .vn i{width:34px;height:34px}
+.gdeco .vn.a i{transform:translate(-15px,-12px)}.gdeco .vn.b i{transform:translate(15px,-12px)}.gdeco .vn.c i{transform:translateY(17px)}
+.gdeco .vn-h{top:58px}
+.gdeco .vn-s.s1{left:6px;top:4px}.gdeco .vn-s.s2{right:6px;top:150px}
+
 .g-tip{margin:-4px 0 10px}
 .g-rows{display:grid;gap:8px;margin:0 0 10px}
 .g-row{display:grid;grid-template-columns:22px 1.4fr 1.1fr .6fr .6fr .9fr .7fr 28px;gap:6px;align-items:center}
@@ -1256,3 +1263,27 @@ table.ddi-big td a{display:block;color:inherit;text-decoration:none}
 .topbar{view-transition-name:topbar}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.22s}
 @media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
+
+/* 입력 폼 정리 (2026-11-08 운영자 '입력란이 어수선'): 양력·음력과 '시간을 몰라요'는 이름표 줄 오른쪽에 작게, 년·월·일 단위는 칸 안에, 동의 문구 짧게 */
+.t-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-height:34px;margin-bottom:8px}
+.t-row .t{margin:0}
+.t-row .t-hint{margin-left:auto;font-size:12.5px;color:var(--sub)}
+.seg.seg-sm{padding:2px;border-radius:9px;border-width:1px}
+.seg.seg-sm span{padding:4px 12px;font-size:13px;border-radius:7px}
+.check.mini{margin:0 0 0 auto;font-size:13px}
+.t-row .seg-sm+.check.mini{margin-left:0}
+.check.mini input{width:15px;height:15px}
+.row3.units{grid-template-columns:1.3fr 1fr 1fr}
+.unit{position:relative;display:block}
+.unit input{padding-right:34px}
+.unit em{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-style:normal;font-weight:700;font-size:15px;color:var(--sub);pointer-events:none}
+.unit input::placeholder{color:#C3C8D2}
+.check.consent{font-size:12.5px;margin-top:2px}
+.check.consent input{width:15px;height:15px}
+@media (max-width:600px){.t-row .t-hint{display:none}}
+.check[hidden]{display:none!important}   /* 윤달 칸은 음력일 때만 (inline-flex가 hidden을 덮어써 늘 보이던 문제) */
+.unit input::-webkit-outer-spin-button,.unit input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.unit input{-moz-appearance:textfield;appearance:textfield}
+/* 휴대폰: 이름·성별은 한 줄에 나란히 (나머지는 한 줄씩) */
+@media (max-width:600px){.grid:has(.f-pair){grid-template-columns:1fr 1fr;gap:16px 12px}.grid:has(.f-pair)>.field:not(.f-pair){grid-column:1/-1}
+  .f-pair .seg span{padding:8px 4px}}
