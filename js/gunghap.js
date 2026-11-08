@@ -91,7 +91,7 @@ export function compute(fa,fb,relKey="lover",dating=0){
   const months=periodMonths();
   const mk=REL[relKey].monthKey; // 연인은 연애운, 동료는 일·재물운, 친구·가족은 세 가지 평균
   const val=ev=>mk==="avg"?Math.round((ev.l+ev.w+ev.h)/3):ev[mk];
-  const mrows=months.map(mo=>{const a=val(evalMonth(ca,aa,mo,fa.gender)), b=val(evalMonth(cb,ab,mo,fb.gender)); return {mo,a,b,m:Math.min(a,b)};});
+  const mrows=months.map(mo=>{const a=val(evalMonth(ca,aa,mo,fa.gender)), b=val(evalMonth(cb,ab,mo,fb.gender)); return {mo,a,b,m:Math.round((a+b)/2)};});
   const both=mrows.filter(x=>x.a>=3&&x.b>=3).sort((x,y)=>(y.a+y.b)-(x.a+x.b)).slice(0,3).sort((x,y)=>x.mo.start-y.mo.start);
 
   const pStem=P===A?ca.dayP.s:cb.dayP.s, qStem=P===A?cb.dayP.s:ca.dayP.s;
@@ -228,7 +228,12 @@ export function renderResult(r){
   // 케미 그래프 점수
   const tk=[lvl(r.aa.groups.식상),lvl(r.ab.groups.식상)].sort().join(""), mk2=[lvl(r.aa.groups.재성),lvl(r.ab.groups.재성)].sort().join("");
   const ek=emoKey(emoType(r.aa),emoType(r.ab)), lk=strengthKey(r.aa.strength,r.ab.strength);
-  const axes=[{k:"성격",v:r.parts.성격},{k:"생활",v:r.parts.생활},{k:"대화",v:{HH:4,HL:5,LL:3}[tk]},{k:"돈",v:{HH:4,HL:4,LL:3}[mk2]},{k:"감정",v:{EE:3,EI:4,ES:5,II:3,IS:4,SS:4}[ek]},{k:"띠",v:r.parts.띠}];
+  // (2026-11-08 운영자 의견 '92점인데 케미 그래프가 약해 보임') 영역 점수(1~5)를 궁합 점수 높이에 맞춰 한꺼번에 올리거나 내려서 보여 줌
+  // 궁합 점수 40~98점 → 영역 평균 목표 1~5점, 모양(어느 쪽이 더 좋은지)은 그대로. 계산(약한 영역·다툼 포인트)은 원래 점수로 함
+  const raw=[r.parts.성격,r.parts.생활,{HH:4,HL:5,LL:3}[tk],{HH:4,HL:4,LL:3}[mk2],{EE:3,EI:4,ES:5,II:3,IS:4,SS:4}[ek],r.parts.띠];
+  const shift=Math.max(-1.5,Math.min(1.5,1+(r.base-40)/58*4-raw.reduce((x,y)=>x+y,0)/raw.length));
+  const adj=v=>Math.max(1,Math.min(5,Math.round(v+shift))), sh=k=>adj(r.parts[k]);
+  const axes=["성격","생활","대화","돈","감정","띠"].map((k,i)=>({k,v:adj(raw[i])}));
   const strong=axes.filter(a=>a.v>=4).map(a=>a.k), weak=axes.filter(a=>a.v<=2).map(a=>a.k);
   const chemText=`${strong.length?`<b>${strong.join("·")}</b> 쪽이 특히 잘 맞아요.`:"전체적으로 고르게 어울려요."} ${weak.length?`<b>${weak.join("·")}</b> 쪽은 서로 맞춰 가면 좋아요.`:""}`;
   // 부딪힐 때: 해당하는 것 중 앞에서 3개
@@ -257,7 +262,7 @@ export function renderResult(r){
   const cls=v=>`h${v}`;
   const head=`<tr><th></th>${months.map(x=>`<th>${String(x.mo.calYear).slice(2)}.${x.mo.calMonth}월</th>`).join("")}</tr>`;
   const row=(nm,key)=>`<tr><th class="row">${nm}</th>${months.map(x=>`<td class="${cls(x[key])}">${x[key]}</td>`).join("")}</tr>`;
-  const heat=`<div class="heat-scroll"><table class="heat" style="min-width:${80+months.length*46}px">${head}${row(A.replace(/님$/,""),"a")}${row(B.replace(/님$/,""),"b")}${row("함께","m")}</table></div>`;
+  const heat=`<div class="heat-scroll"><table class="heat" style="min-width:${80+months.length*46}px">${head}${row(A.replace(/님$/,""),"a")}${row(B.replace(/님$/,""),"b")}${row("함께(평균)","m")}</table></div>`;
   const bothText=r.both.length?`두 사람의 ${RL.monthName}이 함께 올라가는 달은 ${r.both.map(x=>ym(x.mo)).join(", ")}이에요. 여행이나 기념일, 중요한 대화를 이 무렵에 계획해 보세요.`
     :`앞으로의 달 중에는 두 사람의 ${RL.monthName}이 함께 크게 오르는 달이 뚜렷하지 않아요. 특별한 날을 기다리기보다 평소의 작은 표현을 꾸준히 이어 가는 게 좋아요.`;
   const ov=daeunOverlap(r);
@@ -279,7 +284,7 @@ export function renderResult(r){
       <p class="small">점수 분포는 이렇게 맞춰져 있어요. 내 점수가 속한 줄이 진하게 표시돼요.</p>
     </div>
     <div class="gh-subscores">
-      <span>성격 ${dots(r.parts.성격)}</span><span>생활 ${dots(r.parts.생활)}</span><span>띠 ${dots(r.parts.띠)}</span><span>서로 채움 ${dots(r.parts.보완)}</span>
+      <span>성격 ${dots(sh("성격"))}</span><span>생활 ${dots(sh("생활"))}</span><span>띠 ${dots(sh("띠"))}</span><span>서로 채움 ${dots(sh("보완"))}</span>
     </div>
     <div class="gh-two">
       <div><div class="cap">${pvN(A,"첫 번째 분")}</div>${pillarsMini(r.ca)}</div>
@@ -289,14 +294,14 @@ export function renderResult(r){
   </div></section>
   ${sec("gh-chem","두 사람 케미",`<div class="gh-chem">${radarSVG(axes)}<div><p>${chemText}</p><p class="small">성격·생활·대화·돈·감정·띠 여섯 가지를 1~5점으로 매겼어요. 바깥으로 넓게 퍼질수록 잘 맞아요.</p></div></div>`)}
   ${sec("gh-intro","두 사람 소개",`<div class="gh-people">${intro(r.fa,r.ca,A)}${intro(r.fb,r.cb,B)}</div>`)}
-  ${sec("gh-char","성격 궁합",blk("타고난 기운의 만남",P([r.stemText,pair]),r.parts.성격)+blk("서로에게 어떤 사람일까",P([viewAB,viewBA])))}
-  ${sec("gh-el","오행 비교",`<div class="gh-elgrid">${elementBars(r.aa,A)}${elementBars(r.ab,B)}${elementBars({count:sum},"두 사람 합계")}</div>`+blk("서로 채워 주는 기운",elText,r.parts.보완))}
-  ${sec("gh-life","생활 궁합",blk(RL.rhythm,P([r.dText]),r.parts.생활)+blk("대화 방식",P([talk]))+blk(RL.money,P([money]))+blk("누가 이끌까",P([lead]))+blk("감정 표현",P([emo]))+blk("다퉜을 때 푸는 법",P([FIX[r.dRel]])))}
+  ${sec("gh-char","성격 궁합",blk("타고난 기운의 만남",P([r.stemText,pair]),sh("성격"))+blk("서로에게 어떤 사람일까",P([viewAB,viewBA])))}
+  ${sec("gh-el","오행 비교",`<div class="gh-elgrid">${elementBars(r.aa,A)}${elementBars(r.ab,B)}${elementBars({count:sum},"두 사람 합계")}</div>`+blk("서로 채워 주는 기운",elText,sh("보완")))}
+  ${sec("gh-life","생활 궁합",blk(RL.rhythm,P([r.dText]),sh("생활"))+blk("대화 방식",P([talk]))+blk(RL.money,P([money]))+blk("누가 이끌까",P([lead]))+blk("감정 표현",P([emo]))+blk("다퉜을 때 푸는 법",P([FIX[r.dRel]])))}
   ${sec("gh-fight","부딪힐 때와 말 한마디",blk("싸움 포인트 TOP 3와 화해법",fightHTML)+blk("서로에게 하면 좋은 말",wordsHTML))}
   ${sec("gh-talk","💬 서로에게 물어볼 질문",`<p class="sec-desc">점수만 보고 끝내지 말고, 직접 물어보세요. 두 사람 사주를 보고 고른 질문 3개예요.</p>
     <ol class="gh-talk">${talk3.map((t,i)=>`<li><span class="gt-tag">${i+1} · ${t.tag}</span><p class="gt-q">“${t.q}”</p><p class="gt-why">${t.why}</p></li>`).join("")}</ol>
     <button type="button" class="btn gt-copy">💬 질문 복사해서 보내기</button><p class="gt-msg small" role="status"></p>`)}
-  ${sec("gh-ddi","첫인상과 띠",blk("띠 궁합",P([r.yText]),r.parts.띠)+ddiTableHTML(r.ca.yearP.b,r.cb.yearP.b))}
+  ${sec("gh-ddi","첫인상과 띠",blk("띠 궁합",P([r.yText]),sh("띠"))+ddiTableHTML(r.ca.yearP.b,r.cb.yearP.b))}
   ${sec("gh-date",RL.rec,blk(RL.days,goodDaysHTML(r))+blk("추천 장소와 활동",recHTML))}
   ${sec("gh-flow","앞으로의 흐름",`<p class="sec-desc">두 사람의 월별 ${RL.monthName}이에요. 숫자는 별점(1~5)이고 색이 진할수록 좋은 달이에요. ‘함께’는 두 사람 중 낮은 쪽 점수예요.</p>${heat}`+blk("함께하기 좋은 달",P([bothText]))+blk("큰 흐름이 겹치는 시기",P([ovText])))}
   ${sec("gh-advice","두 사람을 위한 조언",P([ADVICE[r.weakest],REL_ADVICE[r.relKey],GH_CLOSING]))}`;
