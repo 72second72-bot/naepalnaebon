@@ -12,7 +12,7 @@ export function personFormHTML(px,{consent=false}={}){
   const opt=PLACES.map(([v,n])=>`<option value="${v}">${n}</option>`).join("");
   return `
   <div class="grid">
-    <div class="field"><label class="t" for="${px}name">이름</label><input type="text" id="${px}name" data-f="name" placeholder="예: 홍길동" maxlength="20" autocomplete="off"></div>
+    <div class="field"><label class="t" for="${px}name">이름</label><input type="text" id="${px}name" data-f="name" placeholder="예: 김하늘" maxlength="20" autocomplete="off"></div>
     <div class="field"><span class="t">성별</span>
       <div class="seg" role="radiogroup" aria-label="성별">
         <label><input type="radio" name="${px}g" value="M"><span>남성</span></label>
@@ -27,7 +27,7 @@ export function personFormHTML(px,{consent=false}={}){
         <label class="check" data-f="leapWrap" hidden style="margin-top:0"><input type="checkbox" data-f="leap"> 윤달이에요</label>
       </div>
       <div class="row3">
-        <input type="number" data-f="y" placeholder="년 (19960726도 돼요)" inputmode="numeric" aria-label="태어난 해">
+        <input type="number" data-f="y" placeholder="년 (20050314도 돼요)" inputmode="numeric" aria-label="태어난 해">
         <input type="number" data-f="m" placeholder="월" inputmode="numeric" aria-label="태어난 월">
         <input type="number" data-f="d" placeholder="일" inputmode="numeric" aria-label="태어난 일">
       </div></div>

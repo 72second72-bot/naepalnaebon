@@ -46,7 +46,7 @@ function rowHTML(i,v={}){
   return `<div class="g-row" data-i="${i}">
     <span class="g-no">${i+1}</span>
     <input type="text" class="g-n" placeholder="이름·별명" maxlength="10" value="${esc(v.n||"")}" aria-label="${i+1}번째 사람 이름">
-    <input type="number" class="g-y" placeholder="년(1996)" inputmode="numeric" value="${v.y||""}" aria-label="태어난 해">
+    <input type="number" class="g-y" placeholder="년(2005)" inputmode="numeric" value="${v.y||""}" aria-label="태어난 해">
     <input type="number" class="g-m" placeholder="월" inputmode="numeric" value="${v.m||""}" aria-label="태어난 달">
     <input type="number" class="g-d" placeholder="일" inputmode="numeric" value="${v.d||""}" aria-label="태어난 날">
     <select class="g-c" aria-label="양력·음력"><option value="s"${v.c!=="l"?" selected":""}>양력</option><option value="l"${v.c==="l"?" selected":""}>음력</option></select>

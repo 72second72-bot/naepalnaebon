@@ -50,22 +50,23 @@ else document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light
         </div>
         <p class="small tr-q"><b id="tq">오늘 꼭 필요한 메시지</b> · 카드 <b id="tcount">1</b>장</p>
       </div>
-      <div class="field full"><label class="t" for="tname">이름</label><input type="text" id="tname" placeholder="예: 홍길동" maxlength="20" autocomplete="off"></div>
+      <div class="field full"><label class="t" for="tname">이름</label><input type="text" id="tname" placeholder="예: 김하늘" maxlength="20" autocomplete="off"></div>
       <div class="field full"><span class="t">생년월일 <em class="opt">(사주 한 줄도 같이 봐 드려요)</em></span>
         <div class="row3">
-          <input type="number" id="ty" placeholder="년 (19960726도 돼요)" inputmode="numeric" aria-label="태어난 해">
+          <input type="number" id="ty" placeholder="년 (20050314도 돼요)" inputmode="numeric" aria-label="태어난 해">
           <input type="number" id="tm" placeholder="월" inputmode="numeric" aria-label="태어난 월">
           <input type="number" id="td" placeholder="일" inputmode="numeric" aria-label="태어난 일">
         </div></div>
       <div class="actions"><button class="btn" id="tgo">카드 섞기</button><p class="err" id="terr" role="alert"></p></div>
-      <p class="privacy">같은 이름·생년월일이면 어느 기기에서 뽑아도 같은 카드가 나와요(오늘의 카드는 하루, 이번 주 카드는 한 주 동안). 이름은 가려서(홍*동) 기록해요. <a href="privacy.html">개인정보처리방침</a></p>
+      <p class="privacy">같은 이름·생년월일이면 어느 기기에서 뽑아도 같은 카드가 나와요(오늘의 카드는 하루, 이번 주 카드는 한 주 동안). 이름은 가려서(김*늘) 기록해요. <a href="privacy.html">개인정보처리방침</a></p>
     </div>
+    <section class="more-fun" aria-label="더 둘러보기"><h2>✨ 이것도 해 보세요</h2><div class="mr-grid"><a href="character.html"><span class="mr-ic" aria-hidden="true">🎭</span><b>사주 캐릭터</b><small>30가지 중 나는?</small></a><a href="gunghap.html"><span class="mr-ic" aria-hidden="true">💞</span><b>궁합 보기</b><small>그 사람과 나, 몇 점?</small></a><a href="group.html"><span class="mr-ic" aria-hidden="true">👥</span><b>단톡방 궁합</b><small>3~8명 모임 케미 지도</small></a><a href="newyear.html"><span class="mr-ic" aria-hidden="true">🎍</span><b>나의 신년운세</b><small>2027 내 사주로</small></a><a href="2027/rank.html"><span class="mr-ic" aria-hidden="true">🏆</span><b>대박 나는 띠</b><small>2027 12띠 순위</small></a><a href="blog/"><span class="mr-ic" aria-hidden="true">📰</span><b>읽을거리</b><small>카드뉴스·사주 꿀팁</small></a></div></section>
   </div>
 </header>
 <main id="tarot" class="tarot" hidden></main>
 <footer class="again"><div class="wrap">
   타로는 재미와 마음 정리를 위한 참고용이에요.
-  <p class="foot-links"><a href="./">사주 보기</a> · <a href="gunghap.html">궁합 보기</a> · <a href="today/">오늘의 운세</a> · <a href="group.html">단톡방 궁합</a> · <a href="blog/">읽을거리</a> · <a href="guide.html">이용 안내</a> · <a href="privacy.html"><b>개인정보처리방침</b></a></p>
+  <p class="foot-links"><a href="./">사주 보기</a> · <a href="gunghap.html">궁합 보기</a> · <a href="today/">오늘의 운세</a> · <a href="group.html">단톡방 궁합</a> · <a href="character.html">사주 캐릭터</a> · <a href="blog/">읽을거리</a> · <a href="guide.html">이용 안내</a> · <a href="privacy.html"><b>개인정보처리방침</b></a></p>
   <div class="foot-theme"><span class="small">화면</span><div class="seg theme-seg" role="radiogroup" aria-label="화면 테마"><label><input type="radio" name="theme" value="light"><span>밝게</span></label><label><input type="radio" name="theme" value="dark"><span>어둡게</span></label><label><input type="radio" name="theme" value="system"><span>시스템</span></label></div></div>
 </div></footer>
 <script type="module" src="js/tarot.js"></script>
