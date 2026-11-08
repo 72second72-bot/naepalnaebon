@@ -16,6 +16,8 @@ function addInsta(top){
 }
 export function initSitebar(){
   const top=document.querySelector(".topbar"); addInsta(top);
+  const on=document.querySelector(".subnav a.on");   // 휴대폰: 지금 보는 작은 탭이 오른쪽에 가려져 있으면 보이게 밀기
+  if(on&&on.offsetLeft+on.offsetWidth>on.parentNode.clientWidth) on.parentNode.scrollLeft=on.offsetLeft-12;
   if(!top||document.querySelector(".sitebar")) return;
   const nav=top.querySelector(".nav");
   const bar=document.createElement("div");

@@ -5,7 +5,9 @@
 만드는 것: {연도}/ 띠별 신년운세(연도마다 13쪽, tools/build_year.py), ilju/ 60일주(61쪽), gunghap-ddi/ 띠 궁합(79쪽), sitemap.xml
 문장 원본: tools/data/*.json (사람이 고칠 수 있게 따로 둠)
 """
-import io, os, json, re, html, hashlib
+import io, os, json, re, html, hashlib, sys
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+import nav as NAV
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
 SITE="https://naepalnaebon.vercel.app"
@@ -132,7 +134,7 @@ def page(path,title,desc,body,og="og.png",depth=1):
 <script>(function(){{var t;try{{t=localStorage.getItem("theme");}}catch(e){{}}if(t==="system")document.documentElement.removeAttribute("data-theme");else document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light");}})();</script>
 </head>
 <body>
-<div class="wrap" style="padding-top:20px"><div class="topbar"><a class="brand" href="{up}">내팔<b>내본</b></a><nav class="nav" aria-label="메뉴"><a href="{up}"><span class="nav-ic" aria-hidden="true">🔮</span>사주 보기</a><a href="{up}gunghap.html"><span class="nav-ic" aria-hidden="true">💞</span>궁합 보기</a><a href="{up}{DDI_Y}/"{' aria-current="page"' if path[:4].isdigit() else ""}><span class="nav-ic" aria-hidden="true">{DDI_IC}</span>신년 운세</a><a href="{up}today/"{' aria-current="page"' if path.startswith("today") else ""}><span class="nav-ic" aria-hidden="true">☀️</span>오늘의 운세</a><a href="{up}tarot.html"><span class="nav-ic" aria-hidden="true">🃏</span>타로</a></nav></div></div>
+<div class="wrap" style="padding-top:20px"><div class="topbar"><a class="brand" href="{up}">내팔<b>내본</b></a>{NAV.nav_html(path,up,DDI_Y)}</div></div>
 <main class="seo"><div class="wrap">
 {body}
 <p class="foot-links"><a href="{up}">사주 보기</a> · <a href="{up}gunghap.html">궁합 보기</a> · <a href="{up}{DDI_Y}/">{DDI_Y} 띠별 운세</a> · <a href="{up}ilju/">60일주 풀이</a> · <a href="{up}gunghap-ddi/">띠 궁합</a> · <a href="{up}group.html">단톡방 궁합</a> · <a href="{up}character.html">사주 캐릭터</a> · <a href="{up}blog/">읽을거리</a> · <a href="{up}terms/">사주 용어 사전</a> · <a href="{up}guide.html">이용 안내</a> · <a href="{up}privacy.html">개인정보처리방침</a></p>
