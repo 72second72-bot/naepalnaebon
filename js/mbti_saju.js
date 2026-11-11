@@ -2,7 +2,7 @@
 // 내팔내본(js/mbti_saju.js)과 MBTI 석사과정(js/mbti_saju.js)이 똑같은 파일을 쓴다. 한쪽을 고치면 다른 쪽에도 그대로 복사할 것.
 // 태어난 날의 천간(일간) 10 × MBTI 16 = 160 조합. 생년월일만 있으면 계산(시간·출생지 필요 없음, 자시 경계는 무시).
 // 일간마다 MBTI 네 축 성향(lean: +면 E·N·T·J 쪽, −면 I·S·F·P 쪽, 0은 중립)을 정해 두고 실제 MBTI와 비교해
-// 운명 싱크로율(38~96%) · 같은 말을 하는 축 · 숨은 모습(다른 축) · 오행×기질 풀이(20편)를 만든다.
+// 운명 싱크로율(50~96%) · 같은 말을 하는 축 · 숨은 모습(다른 축) · 오행×기질 풀이(20편)를 만든다.
 
 export const STEMS = [
   {h:"甲",kr:"갑목",el:"목",img:"큰 나무",mod:"곧게 뻗는",one:"한번 정하면 끝까지 밀고 가는 타고난 리더",lean:{E:1,N:1,T:1,J:2}},
@@ -98,7 +98,7 @@ export function mix(si, type) {
     if (st === "diff") hidden.push(HIDDEN[want + got]);
     if (st === "same") same.push(SAME[got]);
   });
-  const pct = Math.round(38 + (sc + mx) / (2 * mx) * 58);
+  const pct = Math.round(50 + (sc + mx) / (2 * mx) * 46);   // 50~96% (2026-11-11 운영자: 최저 50%)
   const [, lt, lx] = LEVEL.find(([v]) => pct >= v);
   return {stem:s, si, type, temp:tp, tempName:TEMP_NAME[tp], name:`${s.mod} ${NOUN[type]}`, pct, level:lt, levelText:lx,
     axes, hidden, same, mixTitle:mt, mixText:mtx, tip:mtip,
