@@ -47,8 +47,19 @@ function decorate(f){
   const title=()=>`${f.name&&!priv.hide?f.name+"님의 ":""}사주 풀이`;
   const note=priv.note();
   hero.querySelector(".wrap").insertAdjacentHTML("beforeend",shareCardHTML("shareTop",note,{priv:true}));
-  { const ch=computeChart(chartInput(f)), an=analyze(ch); hero.insertAdjacentHTML("afterend",yearHTML(f,ch,an,f.name?esc(f.name)+"님":"당신")); wireYear(res); hero.insertAdjacentHTML("afterend",myDayHTML(ch,an,f.gender,f.name?esc(f.name)+"님":"당신")); hero.insertAdjacentHTML("afterend",summaryHTML(f,ch,an,res)); wireSummary(res);
-    res.querySelector("section.summary")?.insertAdjacentHTML("afterend",charHTML(ch,an,"나")); wireChar(res,url,title); }   // 사주 캐릭터 카드 (js/character.js)
+  // 순서 (2026-11-08 운영자 요청): 원국 → 30초 요약 → 사주 캐릭터 → 이번 달 운세 그래프 → 능력치 … 대운 → 2027 신년운세 → 월별 표·흐름 → 오늘의 내 운세 → 종합 정리 (큰 흐름에서 작은 흐름으로)
+  { const ch=computeChart(chartInput(f)), an=analyze(ch), who=f.name?esc(f.name)+"님":"당신";
+    const secBy=t=>[...res.querySelectorAll(":scope > section")].find(s=>s.querySelector("h2")?.textContent.trim()===t);
+    hero.insertAdjacentHTML("afterend",summaryHTML(f,ch,an,res)); wireSummary(res);
+    const sum=res.querySelector("section.summary");
+    sum?.insertAdjacentHTML("afterend",charHTML(ch,an,"나")); wireChar(res,url,title);   // 사주 캐릭터 카드 (js/character.js)
+    const g=hero.querySelector(".gauges-wrap"), chSec=res.querySelector("section.char");
+    if(g&&chSec){ const m=document.createElement("section"); m.className="month-now"; m.innerHTML='<div class="wrap"></div>'; m.firstChild.appendChild(g); chSec.after(m); }
+    const before=secBy("한눈에 보는 월별 운")||secBy("종합 정리");
+    if(before){ before.insertAdjacentHTML("beforebegin",yearHTML(f,ch,an,who)); } else hero.insertAdjacentHTML("afterend",yearHTML(f,ch,an,who));
+    wireYear(res);
+    const after=secBy("월별 흐름");
+    if(after) after.insertAdjacentHTML("afterend",myDayHTML(ch,an,f.gender,who)); else hero.insertAdjacentHTML("afterend",myDayHTML(ch,an,f.gender,who)); }
   { const ch=computeChart(chartInput(f)); res.insertAdjacentHTML("beforeend",matchHTML(f,ch,analyze(ch))); }   // 나와 찰떡인 사람 (js/match.js)
   res.insertAdjacentHTML("beforeend",`<section class="share-end"><div class="wrap">${shareCardHTML("shareEnd",note,{priv:true})}</div></section>`);
   const storyEl=()=>{
@@ -64,7 +75,7 @@ function decorate(f){
         <h2>${hero.querySelector("h2.big")?.innerHTML||""}</h2>
         <div class="chips">${hero.querySelector(".chips")?.innerHTML||""}</div>
         <div class="pillars">${hero.querySelector(".pillars")?.innerHTML||""}</div>
-        ${hero.querySelector(".gauges-wrap")?.outerHTML||""}
+        ${res.querySelector(".gauges-wrap")?.outerHTML||""}
         <div class="sc-mid"><div class="sc-radar"><p class="sc-cap">나의 능력치</p>${radar}</div>
           <ul class="sc-facts">${today?`<li><span>오늘의 내 운세</span>${today}</li>`:""}${good?`<li><span>힘이 되는 기운</span><b>${esc(good)}</b></li>`:""}${prime?`<li><span>인생 전성기</span><b>${esc(prime)}</b></li>`:""}</ul></div>
       </div>

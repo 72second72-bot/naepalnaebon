@@ -90,6 +90,7 @@ export function detailHTML(ch,an,gender,nm,evals,cur){
   const from=Math.max(cur,0);
   for(let i=from;i<Math.min(from+3,ch.daeun.length);i++){
     const d=ch.daeun[i];
+    if(d.age>=60) break;   // 60세 넘은 대운에는 '연애와 결혼 이야기'를 쓰지 않음 (2026-11-08)
     if([tenGod(ds,d.p.s),godOfBranch(ds,d.p.b)].some(x=>GOD_GROUP[x]===loverGroup)){
       timing= i===cur?`지금 지나고 있는 ${gzKr(d.p)} 대운(${d.age}~${d.age+9}세)에 인연의 별이 들어와 있어, 좋은 사람을 만나거나 관계가 깊어지기 좋은 시기예요.`
         :`앞으로는 ${d.age}세부터 시작하는 ${gzKr(d.p)} 대운에 인연의 별이 들어와 연애와 결혼 이야기가 활발해져요.`;
@@ -127,7 +128,8 @@ export function detailHTML(ch,an,gender,nm,evals,cur){
     const sg=tenGod(ds,yp.s);
     const els=[STEM_EL[yp.s],BR_EL[yp.b]];
     let t=YEAR_GOD[sg];
-    if(CHUNG(yp.b,dayB)) t+=" 한 해의 글자가 태어난 날과 부딪혀 이사, 이직, 관계 변화가 생기기 쉬워요. 미리 준비해 두면 좋은 변화로 바꿀 수 있어요.";
+    const yAge=Y-ch.inp.y;
+    if(CHUNG(yp.b,dayB)) t+=` 한 해의 글자가 태어난 날과 부딪혀 ${yAge<16?"이사, 전학, 친구 관계 변화가":yAge>=60?"이사, 생활 환경, 관계 변화가":"이사, 이직, 관계 변화가"} 생기기 쉬워요. 미리 준비해 두면 좋은 변화로 바꿀 수 있어요.`;
     else if(isHap(yp.b,dayB)) t+=" 한 해의 글자가 태어난 날과 합을 이뤄 가정과 생활이 안정되기 좋아요.";
     else if(isWonjin(yp.b,dayB)) t+=" 한 해의 글자가 태어난 날과 원진이라 가까운 사람과 사소한 오해가 생기기 쉬우니 말을 아껴 주세요.";
     const goodE=els.find(e=>le.good.includes(e)), badE=els.find(e=>le.bad.includes(e));

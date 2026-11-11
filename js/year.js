@@ -52,7 +52,7 @@ export function yearData(f,ch,an,Y=targetYear()){
   const di=ch.daeun.findIndex((d,i)=>age>=d.age&&(i===ch.daeun.length-1||age<ch.daeun[i+1].age));
   const dn=di>=0?ch.daeun[di]:null, change=ch.daeun.find(d=>d.age===age);
   let text=YEAR_GOD[sg];
-  if(CHUNG(yp.b,dayB)) text+=" 한 해의 글자가 태어난 날과 부딪혀 이사, 이직, 관계 변화가 생기기 쉬워요. 미리 준비하면 좋은 변화로 바꿀 수 있어요.";
+  if(CHUNG(yp.b,dayB)) text+=` 한 해의 글자가 태어난 날과 부딪혀 ${age<16?"이사, 전학, 친구 관계 변화가":age>=60?"이사, 생활 환경, 관계 변화가":"이사, 이직, 관계 변화가"} 생기기 쉬워요. 미리 준비하면 좋은 변화로 바꿀 수 있어요.`;
   else if(isHap(yp.b,dayB)) text+=" 한 해의 글자가 태어난 날과 합을 이뤄 가정과 생활이 안정되기 좋아요.";
   else if(isWonjin(yp.b,dayB)) text+=" 한 해의 글자가 태어난 날과 원진이라 가까운 사람과 사소한 오해가 생기기 쉬우니 말을 아껴 주세요.";
   const goodE=els.find(e=>le.good.includes(e)), badE=els.find(e=>le.bad.includes(e));
