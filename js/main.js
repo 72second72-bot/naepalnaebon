@@ -145,6 +145,34 @@ const CHAPTERS=[
 const S0=(res,c)=>res.querySelector(":scope > section."+c);
 // ===== 첫 화면 한 장 (2026-11-11 운영자 요청: 30초 요약·사주 캐릭터·원국이 겹쳐 길었음) =====
 // 원국 상자(.r-hero) 안에 캐릭터 머리 + 제목·키워드 + 상자 세 개(여덟 글자 / 이번 달 운세 / 돋보이는 능력·오늘 해 볼 일) + 바로 가기를 모으고, 요약·캐릭터 섹션은 없앰
+// 첫 카드 꾸미기 (2026-11-11 운영자 '여덟 글자·이번 달·나의 포인트가 밋밋'): 글자 카드에 오행 그림 배지, 이번 달은 아이콘+막대 카드, 포인트는 아이콘 카드
+const EL_IMG={목:"wood",화:"fire",토:"earth",금:"metal",수:"water"};
+const AB_IC={자립심:"💪",표현력:"🎤","재물 감각":"💰",책임감:"🛡️",배움:"📚",매력:"✨"};
+const MF={연애:["💞","love"],"일·재물":["💼","work"],건강:["🍀","health"]};
+const VERDICT=["","쉬어 가요","살살 가요","무난해요","좋아요","최고예요"];
+function dressTop(top){
+  top.querySelectorAll(".tc-pil .glyph").forEach(g=>{
+    const el=[...g.classList].find(c=>c.startsWith("el-"))?.slice(3); if(!el||!EL_IMG[el]) return;
+    g.insertAdjacentHTML("beforeend",`<img class="g-ic" src="img/el/${EL_IMG[el]}.png" alt="" width="20" height="20">`);
+    if(g.classList.contains("meglyph")) g.insertAdjacentHTML("beforeend",`<span class="g-me">나</span>`);
+  });
+  const gw=top.querySelector(".tc-month .gauges-wrap");
+  if(gw){
+    const cards=[...gw.querySelectorAll(".gauge")].map(x=>{
+      const t=x.querySelector(".gg-t")?.textContent.trim()||"", v=parseInt(x.querySelector(".gg-v")?.textContent)||3, [ic,c]=MF[t]||["⭐","love"];
+      return `<div class="mf-c mf-${c}${v>=4?" hi":v<=2?" lo":""}"><span class="mf-ic">${ic}</span><b class="mf-t">${t}</b><span class="mf-v">${v}<small>/5</small></span><span class="mf-bar">${[1,2,3,4,5].map(i=>`<i class="${i<=v?"on":""}"></i>`).join("")}</span><em>${VERDICT[v]||""}</em></div>`;
+    }).join("");
+    gw.insertAdjacentHTML("afterend",`<div class="mf">${cards}</div>`);
+  }
+  const sb=top.querySelector(".tc-sum");
+  if(sb){
+    const abs=[...sb.querySelectorAll(".sum-chip")].map(x=>x.textContent.trim());
+    const todo=[...sb.querySelectorAll("dt")].find(d=>d.textContent.includes("오늘"))?.nextElementSibling?.textContent.trim()||"";
+    sb.querySelector(".sum-dl")?.remove();
+    sb.insertAdjacentHTML("beforeend",`${abs.length?`<div class="pt-abs">${abs.map((a,i)=>`<div class="pt-ab"><span class="pt-ic">${AB_IC[a]||"⭐"}</span><span><small>돋보이는 능력 ${i+1}</small><b>${esc(a)}</b></span></div>`).join("")}</div>`:""}
+      ${todo?`<div class="pt-todo"><span class="pt-check">✓</span><span><small>오늘 해 볼 일</small><b>${esc(todo)}</b></span></div>`:""}`);
+  }
+}
 function buildTop(res){
   const hero=S0(res,"r-hero"), w=hero?.querySelector(".wrap"); if(!w) return;
   const sum=S0(res,"summary"), chs=S0(res,"char"), mn=S0(res,"month-now");
@@ -170,6 +198,7 @@ function buildTop(res){
   const g=res.querySelector(".gauges-wrap"); if(g){ const cap=q(g,".gg-title")?.textContent||"이번 달 운세"; q(g,".gg-title")?.remove(); const b=box("tc-month",cap); b.appendChild(g); }
   const dl=q(sum,".sum-dl"); if(dl){ const b=box("tc-sum","나의 포인트"); b.appendChild(dl); }
   top.appendChild(grid);
+  dressTop(top);
   // 캐릭터 자세히 (연애할 때·한마디·찰떡 캐릭터)
   if(chs){ const d=document.createElement("details"); d.className="more tc-more"; d.innerHTML=`<summary>🎭 캐릭터 자세히 · 찰떡 캐릭터 <i>더 보기</i></summary><div class="more-in"></div>`;
     [".ch-dl",".ch-pair",".ch-why"].forEach(sel=>{ const e=q(chs,sel); if(e) d.lastChild.appendChild(e); }); top.appendChild(d); }
