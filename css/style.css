@@ -1546,3 +1546,38 @@ section.advice h2{font-size:21px}
 .g-top-card .g-roles li{background:var(--surface);border-radius:14px}
 @media (min-width:861px){.g-top-card .g-roles{display:grid;grid-template-columns:1fr 1fr;gap:10px}.g-top-card .tc-grid{grid-template-columns:1fr 1.2fr!important}.g-top-card .tc-box:last-child{grid-column:1/-1}}
 @media (min-width:861px){.g-combo{grid-template-columns:1fr!important;height:calc(100% - 30px)}.g-combo .mf-c{justify-content:center}}
+/* 궁합 PC: 여덟 글자 | 영역별 궁합 나란히, 영역 카드는 가로형으로 낮게 (2026-11-11 운영자 '흰 상자 여백') */
+@media (min-width:861px){
+  .gh-top-card:not(.g-top-card) .gh-grid{grid-template-columns:1.15fr 1fr!important;align-items:stretch}
+  .gh-areas .mf.mf4{grid-template-columns:1fr!important;gap:8px}
+  .gh-areas .mf-c{display:grid;grid-template-columns:40px 1fr auto;grid-template-areas:"ic t v" "ic bar em";align-items:center;column-gap:10px;row-gap:4px;text-align:left;padding:10px 14px}
+  .gh-areas .mf-ic{grid-area:ic;font-size:26px}.gh-areas .mf-t{grid-area:t;font-size:14px;color:var(--ink)}.gh-areas .mf-v{grid-area:v;justify-self:end}
+  .gh-areas .mf-bar{grid-area:bar}.gh-areas .mf-c em{grid-area:em;justify-self:end;margin:0}
+  .gh-pp{display:flex;flex-direction:column}.gh-pp .gh-two{flex:1;align-content:center}
+}
+@media (min-width:861px){
+  .gh-top-card:not(.g-top-card) .gh-pp .glyph.xs{max-width:62px;max-height:62px}
+  .gh-top-card:not(.g-top-card) .gh-pp .glyph.xs .h{font-size:30px}
+  .gh-top-card:not(.g-top-card) .gh-pp .gh-pillars>div{flex:0 1 62px;gap:6px}
+  .gh-top-card:not(.g-top-card) .gh-pp .gh-pillars{gap:6px}
+  .gh-top-card:not(.g-top-card) .gh-pp .gh-me{padding:10px 12px}
+  .gh-areas .mf-c{padding:8px 14px}
+}
+@media (min-width:861px){
+  .gh-areas .mf.mf4{grid-template-columns:1fr 1fr!important;gap:10px}
+  .gh-areas .mf-c{grid-template-columns:34px 1fr auto;column-gap:8px;padding:14px 12px;align-content:center}
+  .gh-areas .mf-ic{font-size:24px}
+  .gh-areas{display:flex;flex-direction:column}.gh-areas .mf.mf4{flex:1;grid-auto-rows:1fr}
+  .gh-pp .gh-two{align-content:start}.gh-pp{justify-content:space-between}
+}
+@media (min-width:861px){.gh-top-card:not(.g-top-card) .gh-grid{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)!important}.gh-pp .gh-two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}}
+@media (min-width:861px){
+  .gh-areas .mf.mf4{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+  .gh-areas .mf-c{display:flex!important;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px 8px!important;gap:2px}
+  .gh-areas .mf-c em{margin-top:2px!important}
+}
+@media (min-width:861px){
+  .gh-areas .mf-c{position:relative;padding:14px 8px 12px!important}
+  .gh-areas .mf-ic{position:absolute;left:12px;top:10px;font-size:20px!important}
+  .gh-pp{justify-content:flex-start}.gh-pp .tc-note{margin-top:auto!important;padding-top:10px}
+}
