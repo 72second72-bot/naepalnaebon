@@ -1470,3 +1470,4 @@ section.advice h2{font-size:21px}
 .pt-todo b{display:block;line-height:1.45}
 .pt-ab>span:last-child{line-height:1.3}
 @media (min-width:861px){.tc-pil .glyph{height:104px}.tc-pil .glyph .h{font-size:46px}.tc-pil .god-l{margin:8px auto 12px}}
+.tc-pil .god-l.me-l{background:linear-gradient(135deg,#E5484D,#C2185B);color:#fff;box-shadow:0 3px 8px rgba(194,24,91,.3)}
