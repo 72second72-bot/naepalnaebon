@@ -154,8 +154,10 @@ function dressTop(top){
   top.querySelectorAll(".tc-pil .glyph").forEach(g=>{
     const el=[...g.classList].find(c=>c.startsWith("el-"))?.slice(3); if(!el||!EL_IMG[el]) return;
     g.insertAdjacentHTML("beforeend",`<img class="g-ic" src="img/el/${EL_IMG[el]}.png" alt="" width="20" height="20">`);
-    if(g.classList.contains("meglyph")) g.insertAdjacentHTML("beforeend",`<span class="g-me">나</span>`);
   });
+  // '나' 표시는 한 곳만 (2026-11-11 운영자 '애매'): 위 '일주 (나)'→'일주', 아래 '일간 (나)'→ 빨간 '나 · 일간' 알약
+  top.querySelectorAll(".tc-pil .pillar .cap").forEach(c=>{ c.textContent=c.textContent.replace(/\s*\(나\)/,""); });
+  top.querySelectorAll(".tc-pil .pillar.me .god-l").forEach((l,i)=>{ if(i===0){ l.textContent="나 · 일간"; l.classList.add("me-l"); } });
   const gw=top.querySelector(".tc-month .gauges-wrap");
   if(gw){
     const cards=[...gw.querySelectorAll(".gauge")].map(x=>{
