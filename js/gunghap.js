@@ -191,6 +191,8 @@ function daeunOverlap(r){
 
 export function renderResult(r){
   const A=r.A, B=r.B, ds=r.ca.dayP.s, dsB=r.cb.dayP.s;
+  const hearts=r.total>=90?5:r.total>=80?4:r.total>=70?3:r.total>=60?2:1;   // 점수 하트 5개 (2026-11-11 운영자 C+A안)
+  const avgScore=SCORE_BANDS.reduce((t,[b,sh])=>t+(b+5)*sh,0)/SCORE_BANDS.reduce((t,[,sh])=>t+sh,0);   // 점수 분포로 잰 평균 (약 79점)
   const sec=(id,h,body)=>`<section class="gh-sec" id="${id}"><div class="wrap"><h2>${h}</h2>${body}</div></section>`;
   const blk=(h,body,score)=>`<div class="dt-block"><h3>${h}${score?` <span class="gh-dots">${dots(score)}</span>`:""}</h3>${body}</div>`;
   const P=arr=>arr.filter(Boolean).map(t=>`<p>${t}</p>`).join("");
@@ -277,12 +279,13 @@ export function renderResult(r){
     <div class="tc-char"><span class="ch-tile gh-pair-tile"><span class="pt1">${STEM_ICON[sP]}</span><span class="pt2">${STEM_ICON[sQ]}</span></span><div class="tc-ch-tx"><p class="tc-k">💞 우리 커플 유형</p><p class="tc-name">${typeName}</p><p class="tc-one">${TYPE_TAG[r.rel]}</p></div></div>
     <p class="who">${RL.n} 궁합 · ${pvN(A,"첫 번째 분")} × ${pvN(B,"두 번째 분")}</p>
     <h2 class="big">두 사람은 ${r.grade}이에요</h2>
-    <div class="gh-scorebox">
-      <div class="gh-ring" style="--p:${Math.min(100,r.total)}"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" class="rg-bg"/><circle cx="60" cy="60" r="52" class="rg-fg" stroke-dasharray="${(2*Math.PI*52*Math.min(100,r.total)/100).toFixed(1)} 999"/></svg><div class="gh-score"><b>${r.total}</b><span>점</span></div></div>
-      <div class="gh-score-tx">
-        ${r.bonus?`<p class="gh-bonus"><span>사주 궁합 ${r.base}점</span> <b>+ 💕 ${r.db[1]} ${r.bonus}점</b><br><small>${r.db[2]}. (보너스는 재미로 더한 점수예요)</small></p>`:`<p class="gh-topline">궁합을 본 100쌍 중 <b>상위 ${r.top}%</b></p>`}
-        <button type="button" class="gh-pct-btn" aria-expanded="false" aria-controls="ghPct">📊 이 점수, 상위 몇 %일까?</button>
-      </div>
+    <div class="gh-scorebox gh-sv">
+      <div class="sv-num"><b>${r.total}</b><small>점</small><span class="sv-stamp">상위<b>${r.top}%</b></span></div>
+      <div class="sv-hearts" aria-label="하트 5개 중 ${hearts}개">${"❤️".repeat(hearts)}${"🤍".repeat(5-hearts)}</div>
+      <div class="sv-track"><span class="sv-avg" style="left:${((avgScore-50)/50*100).toFixed(1)}%"><em>평균 ${Math.round(avgScore)}</em></span><span class="sv-pin" style="left:${((Math.min(100,Math.max(50,r.total))-50)/50*100).toFixed(1)}%"></span></div>
+      <div class="sv-scale"><span>50</span><span>100</span></div>
+      ${r.bonus?`<p class="gh-bonus"><span>사주 궁합 ${r.base}점</span> <b>+ 💕 ${r.db[1]} ${r.bonus}점</b><br><small>${r.db[2]}. (보너스는 재미로 더한 점수예요)</small></p>`:""}
+      <button type="button" class="gh-pct-btn" aria-expanded="false" aria-controls="ghPct">📊 점수 분포 자세히 보기</button>
     </div>
     <div class="gh-pct" id="ghPct" hidden>
       <p>${r.bonus?`보너스 빼고 사주 궁합 ${r.base}점 기준으로 `:""}<b>상위 ${r.top}%</b>예요. 궁합을 본 100쌍 중 ${r.top===1?"가장 잘 맞는 1쌍":`약 ${r.top}번째 안에 드는`} 점수예요.</p>
