@@ -8,7 +8,7 @@ import {shareCardHTML, wireShareCard, scrollToResult} from "./share.js";
 import {buildNav} from "./resultnav.js";
 import {emphasize} from "./emph.js";
 import {J} from "./util.js";
-import {radarSVG} from "./charts.js";
+import {radarSVG, heartsHTML} from "./charts.js";
 import {REL, REL_ADVICE, STEM_ICON, STEM_IMG, TYPE_TAG, DATE_EL, FIGHT, WORDS} from "./gunghap_texts3.js";
 import {markTerms, glossarySection, initTermTips} from "./glossary.js";
 import {glyphBox, dots} from "./render.js";
@@ -281,7 +281,7 @@ export function renderResult(r){
     <h2 class="big">두 사람은 ${r.grade}이에요</h2>
     <div class="gh-scorebox gh-sv">
       <div class="sv-num"><b>${r.total}</b><small>점</small><span class="sv-stamp">상위<b>${r.top}%</b></span></div>
-      <div class="sv-hearts" aria-label="하트 5개 중 ${hearts}개">${"❤️".repeat(hearts)}${"🤍".repeat(5-hearts)}</div>
+      <div class="sv-hearts">${heartsHTML(hearts)}</div>
       <div class="sv-track"><span class="sv-avg" style="left:${((avgScore-50)/50*100).toFixed(1)}%"><em>평균 ${Math.round(avgScore)}</em></span><span class="sv-pin" style="left:${((Math.min(100,Math.max(50,r.total))-50)/50*100).toFixed(1)}%"></span></div>
       <div class="sv-scale"><span>50</span><span>100</span></div>
       ${r.bonus?`<p class="gh-bonus"><span>사주 궁합 ${r.base}점</span> <b>+ 💕 ${r.db[1]} ${r.bonus}점</b><br><small>${r.db[2]}. (보너스는 재미로 더한 점수예요)</small></p>`:""}

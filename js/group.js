@@ -10,6 +10,8 @@ import {shareCardHTML, wireShareCard, scrollToResult} from "./share.js";
 import {showLoading} from "./loading.js";
 import {track, trackVisit} from "./stats.js";
 import {lastMe} from "./history.js";
+import {heartsHTML} from "./charts.js";
+import {SCORE_BANDS} from "./gh_score.js";
 
 const MAX=8, MIN=3;
 // 일간(태어난 날의 천간)별 모임 속 역할
@@ -100,15 +102,29 @@ function resultHTML(G,title){
   const head=`<tr><th></th>${ps.map((p,i)=>`<th scope="col">${nm(i)}</th>`).join("")}</tr>`;
   const rows=ps.map((p,i)=>`<tr><th scope="row">${nm(i)}</th>${ps.map((q,j)=>i===j?`<td class="g-me">—</td>`:`<td class="g-b${band(S[i][j])}">${S[i][j]}</td>`).join("")}</tr>`).join("");
   const roles=ps.map((p,i)=>{ const s=ch[i].dayP.s, [ic,rn,rd]=ROLE[s]; return `<li><span class="g-ric">${ic}</span><div><b>${nm(i)} · ${rn}</b><p>${rd}</p><p class="small">찰떡 짝꿍: <b>${nm(best[i])}</b> (${S[i][best[i]]}점) · ${esc(gzKr(ch[i].dayP))}일주 · ${ANIMALS[ch[i].yearP.b]}띠</p></div></li>`; }).join("");
-  return `<section class="r-hero g-hero"><div class="wrap" id="gCap">
+  // 첫 화면 카드 (2026-11-11 운영자 '단톡방 궁합도 궁합 첫 화면처럼'): 모임 유형 → 큰 점수·하트·평균 막대 → 콤비 카드·점수표 → 역할
+  const GRADE=["","노력형 모임","맞춰 가는 모임","잘 맞는 모임","아주 잘 맞는 모임","환상의 케미 모임"];
+  const avgAll=SCORE_BANDS.reduce((t,[b,sh])=>t+(b+5)*sh,0)/SCORE_BANDS.reduce((t,[,sh])=>t+sh,0), pos=v=>((Math.min(100,Math.max(50,v))-50)/50*100).toFixed(1);
+  return `<section class="r-hero g-hero"><div class="wrap" id="gCap"><div class="top-card gh-top-card g-top-card">
+      <div class="tc-char"><span class="ch-tile g-tile">${gic}</span><div class="tc-ch-tx"><p class="tc-k">👥 우리 모임 유형</p><p class="tc-name">${gname}</p><p class="tc-one">${gdesc}</p></div></div>
       <p class="who">${title?esc(title)+" · ":""}${n}명의 케미 지도</p>
-      <div class="g-score"><b>${avg}</b><span>점</span></div>
-      <p class="g-type">${gic} <b>${gname}</b></p>
-      <p>${gdesc}</p>
-      <div class="g-duo"><div class="g-good">💞 찰떡 콤비<br><b>${nm(hi.i)} × ${nm(hi.j)}</b> <span>${hi.s}점</span></div><div class="g-bad">⚡ 티격태격 콤비<br><b>${nm(lo.i)} × ${nm(lo.j)}</b> <span>${lo.s}점</span></div></div>
-      <div class="g-table-wrap"><table class="g-table"><caption>두 사람씩 궁합 점수</caption>${head}${rows}</table></div>
-      <ol class="g-roles">${roles}</ol>
-    </div></section>
+      <h2 class="big">우리 모임은 ${GRADE[band(avg)]}이에요</h2>
+      <div class="gh-scorebox gh-sv">
+        <div class="sv-num"><b>${avg}</b><small>점</small><span class="sv-stamp">${n}명<b>평균</b></span></div>
+        <div class="sv-hearts">${heartsHTML(band(avg))}</div>
+        <div class="sv-track"><span class="sv-avg" style="left:${pos(avgAll)}%"><em>보통 ${Math.round(avgAll)}</em></span><span class="sv-pin" style="left:${pos(avg)}%"></span></div>
+        <div class="sv-scale"><span>50</span><span>100</span></div>
+      </div>
+      <div class="tc-grid gh-grid">
+        <div class="tc-box"><p class="tc-cap">모임 속 콤비</p>
+          <div class="mf g-combo">
+            <div class="mf-c mf-love hi"><span class="mf-ic">💞</span><b class="mf-t">찰떡 콤비</b><span class="g-pair">${nm(hi.i)} × ${nm(hi.j)}</span><span class="mf-v">${hi.s}<small>점</small></span></div>
+            <div class="mf-c mf-work"><span class="mf-ic">⚡</span><b class="mf-t">티격태격 콤비</b><span class="g-pair">${nm(lo.i)} × ${nm(lo.j)}</span><span class="mf-v">${lo.s}<small>점</small></span></div>
+          </div></div>
+        <div class="tc-box"><p class="tc-cap">두 사람씩 궁합 점수</p><div class="g-table-wrap"><table class="g-table">${head}${rows}</table></div></div>
+        <div class="tc-box"><p class="tc-cap">모임 속 역할</p><ol class="g-roles">${roles}</ol></div>
+      </div>
+    </div></div></section>
     <section><div class="wrap">
       <h2>이 모임에 채우면 좋은 것</h2>
       <p>${weak.map(e=>`<b>${e}(${EL_HANJA[e]})</b> 기운이 ${total[e]===0?"한 사람도 없어요":"가장 적어요"}. ${MISSING[e]}`).join("<br>")}</p>

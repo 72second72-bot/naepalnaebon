@@ -43,3 +43,10 @@ export function gaugeSVG(v,title){
     <path d="M${C-r},52 A${r},${r} 0 0 1 ${C+r},52" class="gg-fg${v>=4?" hi":""}" stroke-dasharray="${len*f} ${len}"/>
     <text x="50" y="48" text-anchor="middle" class="gg-v">${v}<tspan class="gg-of" dx="1">/5</tspan></text></svg><div class="gg-t">${title}</div></div>`;
 }
+
+// 하트 5개 (2026-11-11 운영자 '이모지 하트 색이 안 맞음'): 점수 숫자와 같은 빨강 그라데이션, 빈 하트는 연분홍
+let _hid=0;
+export function heartsHTML(n,label){
+  const id="hg"+(++_hid), P="M12 21C5.2 15.6 1 12.2 1 7.4A5.6 5.6 0 0 1 12 4.3a5.6 5.6 0 0 1 11 3.1C23 12.2 18.8 15.6 12 21Z";
+  return `<span class="hearts" aria-label="${label||`하트 5개 중 ${n}개`}"><svg width="0" height="0" style="position:absolute"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F0566A"/><stop offset="1" stop-color="#C2185B"/></linearGradient></defs></svg>${[1,2,3,4,5].map(i=>`<svg class="ht${i<=n?" on":""}" viewBox="0 0 24 22" aria-hidden="true"><path d="${P}" fill="${i<=n?`url(#${id})`:"#F6D3DA"}"/></svg>`).join("")}</span>`;
+}
