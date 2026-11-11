@@ -1,6 +1,6 @@
 import {J, clamp} from "./util.js";
 import {STEM_KR, STEM_EL, BR_EL, ELS, elIdx, mod, tenGod, godOfBranch, GOD_GROUP, CHUNG, isHap, isWonjin, isHyung, banhap, STEM_HAP, dohwa, yeokma, natalBranches, BR_KR} from "./engine.js";
-import {ORGAN, GOD, LOVER, POS_KR} from "./texts.js";
+import {ORGAN, GOD, LOVER, POS_KR, AGE_KID, AGE_SENIOR, WORK_KID, WORK_SENIOR, LOVER_SENIOR, LOVE_SENIOR, LOVE_KID} from "./texts.js";
 
 // ===== 점수·문장 계산 =====
 export function lifeElements(ch,an){
@@ -25,10 +25,12 @@ export function evalDaeun(ch,an,le,d,gender){
   const bh=natalBranches(ch).map(n=>banhap(p.b,n.b)).find(Boolean);
   if(bh&&le.good.includes(bh)) sc+=0.5;
   const sg=tenGod(ds,p.s), bg=godOfBranch(ds,p.b);
-  const lover=LOVER[gender][sg]||LOVER[gender][bg];
-  let t=`${STEM_KR[p.s]}(${sg})${J(STEM_KR[p.s],"과","와")} ${BR_KR[p.b]}(${bg})의 10년으로, ${GOD[sg].gist} 시기예요. ${GOD[bg].work}`;
-  if(lover) t+=" "+lover.replace("달이에요","시기예요").replace("달,","시기,");
-  if(CHUNG(p.b,ch.dayP.b)) t+=" 태어난 날과 충돌해 이사, 이직, 관계 변화처럼 삶의 바탕이 크게 움직이는 시기예요.";
+  const age=d.age??30, kid=age<AGE_KID, senior=age>=AGE_SENIOR;   // 나이에 맞는 문장 (texts.js 끝)
+  const lover=kid?null:senior?(LOVER_SENIOR[sg]||LOVER_SENIOR[bg]):(LOVER[gender][sg]||LOVER[gender][bg]);
+  const work=kid?WORK_KID[bg]:senior?WORK_SENIOR[bg]:GOD[bg].work;
+  let t=`${STEM_KR[p.s]}(${sg})${J(STEM_KR[p.s],"과","와")} ${BR_KR[p.b]}(${bg})의 10년으로, ${GOD[sg].gist} 시기예요. ${work}`;
+  if(lover) t+=" "+lover.replace("달이에요","시기예요").replace("달,","시기,").replace("달.","시기.");
+  if(CHUNG(p.b,ch.dayP.b)) t+=kid?" 태어난 날과 충돌해 이사, 전학처럼 환경이 크게 바뀌기 쉬운 시기예요.":senior?" 태어난 날과 충돌해 이사나 생활 환경 변화처럼 삶의 바탕이 크게 움직이는 시기예요.":" 태어난 날과 충돌해 이사, 이직, 관계 변화처럼 삶의 바탕이 크게 움직이는 시기예요.";
   else if(isHap(p.b,ch.dayP.b)) t+=" 태어난 날과 합을 이뤄 가정과 생활이 안정되기 좋아요.";
   if(le.bad.includes(be)) t+=` 넘치는 ${be} 기운이 들어오니 ${ORGAN[be]} 건강을 꾸준히 챙기세요.`;
   else if(le.good.includes(be)) t+=` 나에게 필요한 ${be} 기운이 들어와 몸과 마음이 단단해져요.`;
@@ -86,8 +88,11 @@ export function evalMonth(ch,an,mo,gender){
   else if(ms){health+=0.5; hText=`사주에 부족한 ${ms} 기운이 채워져 몸이 한결 가벼워요. 그래도 ${ORGAN[BR_EL[p.b]]} 관리는 챙기세요.`;}
   else hText=`${ORGAN[BR_EL[p.b]]} 쪽 컨디션을 챙기면 좋은 달이에요.`;
   // 문장
-  const loverText = LOVER[gender][sg] || LOVER[gender][bg] || GOD[bg].love;
-  const workText = sgG===bgG ? GOD[sg].work : GOD[sg].work+" "+GOD[bg].work;
+  const age=(mo.calYear??new Date().getFullYear())-(ch.inp?.y??1990), kid=age<AGE_KID, senior=age>=AGE_SENIOR;   // 그달의 나이에 맞는 문장
+  const W=kid?WORK_KID:senior?WORK_SENIOR:null, wk=g=>W?W[g]:GOD[g].work;
+  const loverText = kid ? LOVE_KID : senior ? (LOVER_SENIOR[sg]||LOVER_SENIOR[bg]||LOVE_SENIOR) : (LOVER[gender][sg] || LOVER[gender][bg] || GOD[bg].love);
+  const workText = sgG===bgG ? wk(sg) : wk(sg)+" "+wk(bg);
+  if(kid||senior) notes.forEach(n=>{ n.t=n.t.replace("이성에게 매력이 돋보이는","사람들 사이에서 매력이 돋보이는").replace("업무 환경이 바뀌거나 이동이 생길 수 있어요",kid?"학교·생활 환경이 바뀌거나 이동이 생길 수 있어요":"생활 환경이 바뀌거나 이동이 생길 수 있어요").replace("출장, 이사, 새 업무가",kid?"여행, 이사, 새 활동이":"여행, 이사, 새 활동이"); });
   const intro=`${STEM_KR[p.s]}(${sg})${J(STEM_KR[p.s],"과","와")} ${BR_KR[p.b]}(${bg})${J(BR_KR[p.b],"이","가")} 들어와 ${GOD[sg].gist} 달이에요.`;
   return {
     sg,bg,
