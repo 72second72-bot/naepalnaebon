@@ -38,7 +38,6 @@ async function run(fromLink){
 }
 
 // 결과 화면 꾸미기: 공유 카드(위·아래)와 항목 바로가기 탭
-const NAV_LABEL={[`🎍 ${targetYear()} 나의 신년운세`]:String(targetYear()),"🎭 나의 사주 캐릭터":"캐릭터","오늘의 내 운세":"오늘","평생 지니고 갈 운의 열쇠":"운의 열쇠","타고난 성향":"성향","연애 성향":"연애","일평생 대운 흐름":"대운","한눈에 보는 월별 운":"월별 표","월별 흐름":"월별 흐름","종합 정리":"정리","상세 풀이":"상세 풀이","나의 능력치":"능력치","💞 나와 찰떡인 사람":"찰떡"};
 function decorate(f){
   const res=$("#result"), hero=res.querySelector(".r-hero"); if(!hero) return;
   // 공유: '이름·생년월일 가리고 공유하기'가 기본 (2026-10-20). 링크는 결과를 다시 계산해야 해서 생년월일은 담기고 이름만 빠짐
@@ -89,14 +88,9 @@ function decorate(f){
   const terms=markTerms(res);
   if(terms.length) res.querySelector(".share-end").insertAdjacentHTML("beforebegin",glossarySection(terms));
   initTermTips();
-  const items=[{el:hero,label:"사주 원국"}];
-  res.querySelectorAll(":scope > section").forEach(sec=>{
-    const h=sec.querySelector("h2")?.textContent.trim(); if(h&&NAV_LABEL[h]) items.push({el:sec,label:NAV_LABEL[h]});
-  });
-  const gl=document.getElementById("glossary"); if(gl) items.push({el:gl,label:"용어"});
-  buildNav(res,items);
   addAskAI(res,f);
   addInvite(res,f);
+  buildNav(res,organize(res));
   scrollToResult(res);
 }
 
@@ -119,7 +113,7 @@ function summaryHTML(f,ch,an,res){
   const bs=[...(res.querySelectorAll("section.ability .ab-grid p:first-child b")||[])].map(b=>b.textContent).slice(0,2);
   const md=myDay(ch,an,f.gender), sens=(md.text||"").split(/(?<=[.!?])\s+/);
   const todo=sens.find(x=>/세요[.!]?$/.test(x))||sens[0]||"";
-  const GO=[["🎍",`${targetYear()} 신년운세`,`🎍 ${targetYear()} 나의 신년운세`],["💞","연애","연애 성향"],["💼","일·돈","평생 지니고 갈 운의 열쇠"],["🧭","성향","타고난 성향"],["📈","앞으로 흐름","월별 흐름"],["💑","찰떡 상대","💞 나와 찰떡인 사람"]];
+  const GO=[["🎍",`${targetYear()} 신년운세`,`🎍 ${targetYear()} 나의 신년운세`],["💞","연애","연애 성향"],["💼","일·돈","평생 지니고 갈 운의 열쇠"],["🧭","성향","타고난 성향"],["📈","앞으로 흐름","일평생 대운 흐름"],["💑","찰떡 상대","💞 나와 찰떡인 사람"]];
   return `<section class="summary"><div class="wrap"><div class="sum-card">
     <p class="sum-k">⏱ 30초 요약</p>
     <p class="sum-line">${esc(line)}</p>
@@ -133,9 +127,94 @@ function summaryHTML(f,ch,an,res){
 }
 function wireSummary(res){
   res.querySelectorAll(".sum-go button").forEach(b=>b.onclick=()=>{
-    const sec=[...res.querySelectorAll(":scope > section")].find(x=>x.querySelector("h2")?.textContent.trim()===b.dataset.h);
+    const sec=[...res.querySelectorAll("section")].find(x=>x.querySelector("h2")?.textContent.trim()===b.dataset.h);
     if(sec) window.scrollTo({top:sec.getBoundingClientRect().top+window.scrollY-60,behavior:"smooth"});
   });
+}
+
+// ===== 결과를 다섯 장으로 정리 (2026-11-11 운영자 승인: 같은 이야기가 여러 번 나와 길었음) =====
+// ① 한눈에 ② 나는 어떤 사람 ③ 연애와 사람 ④ 일·돈·건강 ⑤ 운의 흐름 + 마무리. 상세 풀이 문단은 각 장의 '더 읽기'로 나눠 넣고, 종합 정리는 30초 요약과 겹쳐 뺌
+const CHAPTERS=[
+  {id:"ch-top",nav:"한눈에"},
+  {id:"ch-me",nav:"나",no:1,t:"나는 어떤 사람",d:"능력치 · 타고난 성향 · 사주 짜임새"},
+  {id:"ch-love",nav:"연애",no:2,t:"연애와 사람",d:"연애 성향 · 나와 찰떡인 사람"},
+  {id:"ch-work",nav:"일·돈·건강",no:3,t:"일 · 돈 · 건강",d:"운의 열쇠 · 일과 재물 · 건강 관리"},
+  {id:"ch-flow",nav:"흐름",no:4,t:"운의 흐름",d:"10년 대운 → 신년운세 → 월별 → 오늘"},
+  {id:"ch-end",nav:"조언"}
+];
+const S0=(res,c)=>res.querySelector(":scope > section."+c);
+function organize(res){
+  const all=[...res.querySelectorAll(":scope > section")];
+  const byH=t=>all.find(x=>x.querySelector("h2")?.textContent.trim()===t);
+  const byC=c=>all.find(x=>x.classList.contains(c));
+  const det=byC("detail"), blocks=det?[...det.querySelectorAll(".dt-block")]:[];
+  const blk=k=>blocks.find(b=>b.querySelector("h3")?.textContent.includes(k));
+  // '더 읽기': 상세 풀이 문단을 접어서 해당 섹션 끝에 붙임
+  const more=(sec,label,keys)=>{
+    const bs=keys.map(blk).filter(Boolean); if(!sec||!bs.length) return;
+    const d=document.createElement("details"); d.className="more";
+    d.innerHTML=`<summary>📖 ${label} <i>더 읽기</i></summary><div class="more-in"></div>`;
+    bs.forEach(b=>d.lastChild.appendChild(b)); sec.querySelector(".wrap").appendChild(d);
+  };
+  const life=byC("life"), trait=byH("타고난 성향"), love=byH("연애 성향"), daeun=byH("일평생 대운 흐름");
+  const heat=byH("한눈에 보는 월별 운"), flow=byH("월별 흐름");
+  more(trait,"성격과 강점 · 사주 짜임새",["성격과 강점","짜임새"]);
+  more(love,"연애와 인연",["연애와 인연"]);
+  more(life,"일과 재물 · 건강 관리",["일과 재물","건강 관리"]);
+  more(daeun,"어린 시절과 말년 · 올해와 지금의 대운",["어린 시절","올해와 내년"]);
+  // 월별: 표 아래에 달마다 풀이를 접어서 (첫 화면엔 표 하나)
+  if(heat&&flow){
+    const d=document.createElement("details"); d.className="more"; d.id="monthMore";
+    d.innerHTML=`<summary>📅 달마다 자세히 보기 <i>펼치기</i></summary><div class="more-in"></div>`;
+    [...flow.querySelector(".wrap").children].filter(x=>x.tagName!=="H2").forEach(x=>d.lastChild.appendChild(x));
+    heat.querySelector(".wrap").appendChild(d); flow.remove();
+  }
+  // 대운: 지금 대운 앞뒤만 보이고 나머지는 '전체 보기'로
+  const dl=daeun?.querySelector("ol.dlist");
+  if(dl){
+    const li=[...dl.children], ci=Math.max(0,li.findIndex(x=>x.classList.contains("cur"))), lo=Math.max(0,ci-1), hi=Math.min(li.length-1,ci+2);
+    const hid=li.filter((x,i)=>i<lo||i>hi);
+    if(hid.length>1){ hid.forEach(x=>x.hidden=true);
+      dl.insertAdjacentHTML("afterend",`<button type="button" class="more-btn">📜 일평생 대운 ${li.length}개 모두 보기</button>`);
+      const b=dl.nextElementSibling; b.onclick=()=>{ hid.forEach(x=>x.hidden=false); b.remove(); }; }
+  }
+  // 찰떡인 사람: TOP 5만 보이고 띠·특징·힌트는 접기
+  const mw=S0(res,"match")?.querySelector(".wrap"), h3s=mw?[...mw.querySelectorAll(":scope > h3")]:[];
+  if(h3s.length>1){
+    const d=document.createElement("details"); d.className="more";
+    d.innerHTML=`<summary>💞 잘 맞는 띠 · 찰떡인 사람 특징 · 인연 힌트 <i>더 보기</i></summary><div class="more-in"></div>`;
+    let n=h3s[1]; const move=[]; while(n){ move.push(n); n=n.nextElementSibling; }
+    mw.appendChild(d); move.forEach(x=>d.lastChild.appendChild(x));
+  }
+  // 조언은 마무리 장의 작은 섹션으로
+  const adv=blk("조언"); let advSec=null;
+  if(adv){ advSec=document.createElement("section"); advSec.className="advice"; advSec.innerHTML=`<div class="wrap"><h2>💌 ${adv.querySelector("h3").textContent.replace(/드리는 조언/,"드리는 한마디")}</h2></div>`; adv.querySelector("h3").remove(); advSec.firstChild.appendChild(adv); }
+  det?.remove(); byH("종합 정리")?.remove();
+  // 용어 사전은 접어 둠 (본문 밑줄 말풍선은 그대로)
+  const gl=byC("glossary");
+  if(gl){ const w=gl.querySelector(".wrap"), d=document.createElement("details"); d.className="more gl-more"; d.innerHTML=`<summary>📚 풀이에 나온 용어 <i>펼치기</i></summary>`; [...w.children].filter(x=>x.tagName!=="H2").forEach(x=>d.appendChild(x)); w.appendChild(d); }
+  const S=c=>res.querySelector(":scope > section."+c);
+  const groups={
+    "ch-top":[S("r-hero"),S("summary"),S("char"),S("month-now")],
+    "ch-me":[S("ability"),trait],
+    "ch-love":[love,S("match"),S("invite")],
+    "ch-work":[life],
+    "ch-flow":[daeun,S("ny"),heat,S("myday")],
+    "ch-end":[advSec,S("ask-ai"),gl,S("share-end")]
+  };
+  const used=new Set(Object.values(groups).flat().filter(Boolean));
+  const rest=[...res.querySelectorAll(":scope > section")].filter(x=>!used.has(x));   // 혹시 빠진 섹션은 마무리 앞에
+  groups["ch-end"].unshift(...rest);
+  addEventListener("beforeprint",()=>res.querySelectorAll("details.more").forEach(d=>d.open=true));   // PDF로 저장할 땐 다 펼침
+  const items=[];
+  CHAPTERS.forEach(c=>{
+    const secs=groups[c.id].filter(Boolean); if(!secs.length) return;
+    const box=document.createElement("div"); box.className="chap "+c.id; box.id=c.id;
+    if(c.t) box.innerHTML=`<header class="chap-head"><div class="wrap"><span class="chap-no">${c.no}</span><div><h2 class="chap-t">${c.t}</h2><p>${c.d}</p></div></div></header>`;
+    res.appendChild(box); secs.forEach(x=>box.appendChild(x));
+    items.push({el:box,label:c.nav});
+  });
+  return items;
 }
 
 // AI에게 더 물어보기: 정확히 계산된 사주를 질문 문장과 함께 복사 (챗GPT 등에 붙여 넣기)
