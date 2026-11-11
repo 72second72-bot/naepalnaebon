@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MBTI × 사주 - 타고난 나와 지금의 나 비교 무료 | 내팔내본</title>
+<meta name="description" content="생년월일과 MBTI만 넣으면 사주(태어난 날의 기운)와 MBTI를 겹쳐 봐요. 운명 싱크로율, 160가지 조합 이름, 숨은 모습까지 무료로!">
+<link rel="canonical" href="https://naepalnaebon.vercel.app/mbti.html">
+<link rel="icon" href="favicon.ico?v=3" sizes="48x48"><link rel="icon" href="favicon.svg?v=3" type="image/svg+xml"><link rel="icon" href="icon-192.png?v=3" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=3"><link rel="alternate" type="application/rss+xml" title="내팔내본" href="rss.xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="내팔내본">
+<meta property="og:title" content="MBTI × 사주 | 내팔내본">
+<meta property="og:description" content="내 MBTI와 사주는 같은 말을 할까? 운명 싱크로율을 확인해 보세요!">
+<meta property="og:url" content="https://naepalnaebon.vercel.app/mbti.html">
+<meta property="og:image" content="https://naepalnaebon.vercel.app/og-gunghap.png?v=2">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#D6304B">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&family=Noto+Serif+KR:wght@600;900&display=swap">
+<link rel="stylesheet" href="css/style.css">
+
+<script>
+// 테마: 기본 밝게. 저장값 light/dark/system (system이면 속성을 빼서 기기 설정을 따름)
+(function(){var t;try{t=localStorage.getItem("theme");}catch(e){}
+if(t==="system")document.documentElement.removeAttribute("data-theme");
+else document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light");})();
+</script>
+</head>
+<body>
+<header class="intro">
+  <div class="wrap">
+    <div class="topbar"><a class="brand" href="./">내팔<b>내본</b></a>
+      <nav class="nav" aria-label="메뉴"><a href="./" aria-current="page"><span class="nav-ic" aria-hidden="true">🔮</span>사주</a><a href="gunghap.html"><span class="nav-ic" aria-hidden="true">💞</span>궁합</a><a href="today/"><span class="nav-ic" aria-hidden="true">☀️</span>운세</a><a href="tarot.html"><span class="nav-ic" aria-hidden="true">🃏</span>타로</a><a href="blog/"><span class="nav-ic" aria-hidden="true">📚</span>읽을거리</a></nav><nav class="subnav" aria-label="세부 메뉴"><a href="./">사주 보기</a><a href="newyear.html">나의 신년운세</a><a href="character.html">사주 캐릭터<i class="new">N</i></a><a href="mbti.html" class="on" aria-current="page">MBTI × 사주<i class="new">N</i></a><a href="ilju/">60일주 풀이</a><a href="terms/">용어 사전</a></nav>
+    </div>
+    <div class="hero">
+    <div class="hero-deco mxdeco" aria-hidden="true"><span class="mxd-a">甲</span><span class="mxd-x">×</span><span class="mxd-b">INTJ</span><em>나는 어떤 조합?</em></div>
+    <div class="hero-tx">
+    <p class="brand-kicker">MBTI × 사주 · 160가지 조합</p>
+    <h1>타고난 나 ×<br>지금의 나</h1>
+    <p class="lead">사주는 태어날 때 받은 기운, MBTI는 지금 내가 쓰는 방식이에요. 둘을 겹쳐 보면 운명 싱크로율과 숨은 모습이 보여요.</p>
+    </div></div>
+    <div class="card" id="inputs">
+      <div class="mx-f2"><div class="field"><label class="t" for="mxName">이름 <em class="opt">(선택)</em></label><input type="text" id="mxName" placeholder="예: 김하늘" maxlength="10"></div>
+      <div class="field"><span class="t">성별</span><div class="seg"><label><input type="radio" name="mxGen" value="F" checked><span>여</span></label><label><input type="radio" name="mxGen" value="M"><span>남</span></label></div></div></div>
+      <div class="field full"><div class="t-row"><label class="t" for="mxBirth">생년월일</label><div class="seg seg-sm"><label><input type="radio" name="mxCal" value="s" checked><span>양력</span></label><label><input type="radio" name="mxCal" value="l"><span>음력</span></label></div></div>
+        <input type="text" id="mxBirth" inputmode="numeric" placeholder="20050314" maxlength="10" autocomplete="bday">
+        <label class="check mini" id="mxLeapW" hidden><input type="checkbox" id="mxLeap"> 윤달</label></div>
+      <div class="field full"><span class="t">MBTI</span><div class="mx-types" id="mxTypes"></div>
+        <p class="small">내 유형을 모르면 <a href="https://mbti-ms-course.vercel.app/test.html?quick=1" target="_blank" rel="noopener">MBTI 석사과정 빠른 검사(20문항)</a>부터 해 보세요.</p></div>
+      <div class="actions"><button class="btn" id="mxGo">조합 보기</button><p class="err" id="mxErr" role="alert"></p></div>
+      <p class="privacy">태어난 시간은 필요 없어요. 계산은 이 화면 안에서만 이뤄지고 생년월일은 서버에 저장하지 않아요(어떤 유형이 봤는지만 세요). <a href="privacy.html">개인정보처리방침</a></p>
+    </div>
+  </div>
+</header>
+<main id="result" hidden></main>
+<footer class="again"><div class="wrap">
+  <button class="btn" onclick="document.querySelector('#inputs').scrollIntoView({behavior:'smooth'})">다른 사람도 보기</button><br>
+  사주는 재미와 자기 성찰을 위한 참고용이에요. 중요한 결정이나 건강 문제는 꼭 전문가와 상의하세요.<br>
+  절기 시각은 천문 계산식으로 구해 실제와 몇 분 차이가 날 수 있어요. 절기 바뀌는 날 경계에 태어났다면 결과가 달라질 수 있어요.
+  <p class="foot-links"><a href="gunghap.html">궁합 보기</a> · <a href="2027/">2027 띠별 운세</a> · <a href="today/">오늘의 운세</a> · <a href="group.html">단톡방 궁합</a> · <a href="character.html">사주 캐릭터</a> · <a href="mbti.html">MBTI × 사주</a> · <a href="blog/">읽을거리</a> · <a href="ilju/">60일주 풀이</a> · <a href="terms/">사주 용어 사전</a> · <a href="guide.html">이용 안내</a> · <a href="privacy.html"><b>개인정보처리방침</b></a></p>
+  <div class="foot-theme"><span class="small">화면</span><div class="seg theme-seg" role="radiogroup" aria-label="화면 테마"><label><input type="radio" name="theme" value="light"><span>밝게</span></label><label><input type="radio" name="theme" value="dark"><span>어둡게</span></label><label><input type="radio" name="theme" value="system"><span>시스템</span></label></div></div>
+</div></footer>
+<script type="module" src="js/mbti.js"></script>
+</body>
+</html>

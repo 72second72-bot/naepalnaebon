@@ -137,7 +137,7 @@ def page(path,title,desc,body,og="og.png",depth=1):
 <div class="wrap" style="padding-top:20px"><div class="topbar"><a class="brand" href="{up}">내팔<b>내본</b></a>{NAV.nav_html(path,up,DDI_Y)}</div></div>
 <main class="seo"><div class="wrap">
 {body}
-<p class="foot-links"><a href="{up}">사주 보기</a> · <a href="{up}gunghap.html">궁합 보기</a> · <a href="{up}{DDI_Y}/">{DDI_Y} 띠별 운세</a> · <a href="{up}ilju/">60일주 풀이</a> · <a href="{up}gunghap-ddi/">띠 궁합</a> · <a href="{up}group.html">단톡방 궁합</a> · <a href="{up}character.html">사주 캐릭터</a> · <a href="{up}blog/">읽을거리</a> · <a href="{up}terms/">사주 용어 사전</a> · <a href="{up}guide.html">이용 안내</a> · <a href="{up}privacy.html">개인정보처리방침</a></p>
+<p class="foot-links"><a href="{up}">사주 보기</a> · <a href="{up}gunghap.html">궁합 보기</a> · <a href="{up}{DDI_Y}/">{DDI_Y} 띠별 운세</a> · <a href="{up}ilju/">60일주 풀이</a> · <a href="{up}gunghap-ddi/">띠 궁합</a> · <a href="{up}group.html">단톡방 궁합</a> · <a href="{up}character.html">사주 캐릭터</a> · <a href="{up}mbti.html">MBTI × 사주</a> · <a href="{up}blog/">읽을거리</a> · <a href="{up}terms/">사주 용어 사전</a> · <a href="{up}guide.html">이용 안내</a> · <a href="{up}privacy.html">개인정보처리방침</a></p>
 </div></main>
 <script type="module">import {{initTheme}} from "{up}js/theme.js"; import {{trackVisit}} from "{up}js/stats.js"; initTheme(); trackVisit("{esc(path.split('/')[0] or 'seo')}");</script>
 </body>
@@ -156,7 +156,7 @@ def cta(src,up="../"):
   <a class="seo-btn line" href="{up}gunghap.html?utm_source={src}">궁합 보기</a>
 </div>'''
 
-URLS=[("",1.0),("newyear.html",0.9),("group.html",0.9),("character.html",0.8),("gunghap.html",0.9),("tarot.html",0.8),("guide.html",0.3),("privacy.html",0.2)]
+URLS=[("",1.0),("newyear.html",0.9),("group.html",0.9),("character.html",0.8),("mbti.html",0.8),("gunghap.html",0.9),("tarot.html",0.8),("guide.html",0.3),("privacy.html",0.2)]
 
 # ---------- 띠별 신년운세: tools/build_year.py (연도별, 매년 10월 자동 생성) ----------
 def ddi_site():

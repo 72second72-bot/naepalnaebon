@@ -12,7 +12,7 @@ def year():
     except Exception: return 2027
 
 # (키, 아이콘, 큰 메뉴 이름, 큰 메뉴 주소, [(작은 탭 키, 이름, 주소, 새 기능?)])  주소의 {Y}는 신년운세 연도
-MENU=[("saju","🔮","사주","",[("home","사주 보기","",0),("newyear","나의 신년운세","newyear.html",0),("char","사주 캐릭터","character.html",1),("ilju","60일주 풀이","ilju/",0),("terms","용어 사전","terms/",0)]),
+MENU=[("saju","🔮","사주","",[("home","사주 보기","",0),("newyear","나의 신년운세","newyear.html",0),("char","사주 캐릭터","character.html",1),("mbti","MBTI × 사주","mbti.html",1),("ilju","60일주 풀이","ilju/",0),("terms","용어 사전","terms/",0)]),
       ("gh","💞","궁합","gunghap.html",[("gh","궁합 보기","gunghap.html",0),("group","단톡방 궁합","group.html",1),("ddi","띠 궁합표","gunghap-ddi/",0)]),
       ("un","☀️","운세","today/",[("today","오늘의 운세","today/",0),("ddi","{Y} 띠별 운세","{Y}/",0),("rank","대박 나는 띠","{Y}/rank.html",0),("samjae","삼재띠","{Y}/samjae.html",0),("tojeong","토정비결","{Y}/tojeong.html",0)]),
       ("tarot","🃏","타로","tarot.html",[]),
@@ -23,7 +23,7 @@ def where(path):
     p=(path or "").lstrip("./")
     if p in ("","index.html"): return "saju","home"
     first=p.split("/")[0]
-    simple={"newyear.html":("saju","newyear"),"character.html":("saju","char"),"ilju":("saju","ilju"),"terms":("saju","terms"),
+    simple={"newyear.html":("saju","newyear"),"character.html":("saju","char"),"mbti.html":("saju","mbti"),"ilju":("saju","ilju"),"terms":("saju","terms"),
             "gunghap.html":("gh","gh"),"group.html":("gh","group"),"gunghap-ddi":("gh","ddi"),"today":("un","today"),
             "tarot.html":("tarot",""),"blog":("read","blog"),"guide.html":("read","guide")}
     if first in simple: return simple[first]
@@ -43,7 +43,7 @@ def nav_html(path,up="",Y=None):
     return out
 
 NAV_RE=re.compile(r'<nav class="nav" aria-label="메뉴">.*?</nav>(?:<nav class="subnav"[^>]*>.*?</nav>)?',re.S)
-PAGES=["index.html","gunghap.html","tarot.html","newyear.html","group.html","guide.html","privacy.html"]
+PAGES=["index.html","gunghap.html","tarot.html","newyear.html","group.html","mbti.html","guide.html","privacy.html"]
 
 def run():
     Y=year(); n=0

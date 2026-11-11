@@ -1581,3 +1581,63 @@ section.advice h2{font-size:21px}
   .gh-areas .mf-ic{position:absolute;left:12px;top:10px;font-size:20px!important}
   .gh-pp{justify-content:flex-start}.gh-pp .tc-note{margin-top:auto!important;padding-top:10px}
 }
+/* ===== MBTI × 사주 (mbti.html, 2026-11-11) ===== */
+.mxdeco{width:230px;height:170px}
+.mxdeco>span{position:absolute;display:grid;place-items:center;font-weight:900;box-shadow:0 10px 24px rgba(194,24,91,.16)}
+.mxd-a{left:8px;top:22px;width:104px;height:104px;border-radius:28px;background:#fff;color:#2E8B57;font-family:"Noto Serif KR",serif;font-size:58px;transform:rotate(-8deg)}
+.mxd-b{right:6px;top:34px;width:112px;height:92px;border-radius:24px;background:linear-gradient(135deg,#E5484D,#C2185B);color:#fff;font-size:30px;letter-spacing:-.02em;transform:rotate(7deg)}
+.mxd-x{left:50%;top:62px;transform:translateX(-50%);width:38px;height:38px;border-radius:50%;background:#1C2438;color:#fff;font-size:22px;z-index:2}
+.mx-f2{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end}
+#mxBirth{letter-spacing:.06em;font-weight:700}
+.mx-types{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
+.mx-t{font:inherit;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:8px 2px 7px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px}
+.mx-t b{font-size:15px;font-weight:900;letter-spacing:.01em}.mx-t small{font-size:11px;color:var(--sub)}
+.mx-t.on{border-color:#D6304B;background:linear-gradient(135deg,#E5484D,#C2185B);color:#fff}.mx-t.on small{color:#FFE3E8}
+.mx-top{text-align:center;padding-top:30px}
+.mx-btns .btn{text-decoration:none}
+.mx-kick{margin:0 0 10px;font-weight:800;color:#C2185B;font-size:14px}
+.mx-pair{display:flex;align-items:center;justify-content:center;gap:12px}
+.mx-stem,.mx-type{width:104px;height:104px;border-radius:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(194,24,91,.12)}
+.mx-stem{background:#fff;position:relative;transform:rotate(-5deg)}
+.mx-stem img{position:absolute;top:-10px;right:-10px;width:34px;height:34px}
+.mx-stem b{font-family:"Noto Serif KR",serif;font-size:46px;line-height:1;color:#1C2438}.mx-stem small,.mx-type small{font-size:12px;font-weight:700;margin-top:4px}
+.mx-stem.el-wood b{color:#2E8B57}.mx-stem.el-fire b{color:#D6304B}.mx-stem.el-earth b{color:#B07A2A}.mx-stem.el-metal b{color:#6B7488}.mx-stem.el-water b{color:#2F4A8A}
+.mx-stem small{color:#5A6478}
+.mx-type{background:linear-gradient(135deg,#E5484D,#C2185B);color:#fff;transform:rotate(5deg)}.mx-type b{font-size:28px;font-weight:900}
+.mx-x{font-size:26px;font-weight:900;color:#1C2438}
+.mx-name{font-size:30px;margin:18px 0 6px;letter-spacing:-.03em;color:#1C2438}
+.mx-one{margin:0 auto 14px;max-width:440px;color:#3A4358;font-size:15px}
+.mx-sync{background:#fff;border-radius:20px;padding:14px 18px 12px;max-width:420px;margin:0 auto 16px;box-shadow:0 6px 16px rgba(194,24,91,.08)}
+.mx-sync>span{font-size:13px;font-weight:800;color:#5A6478}
+.mx-sync>b{display:block;font-size:52px;font-weight:900;line-height:1.05;background:linear-gradient(135deg,#E5484D,#C2185B);-webkit-background-clip:text;background-clip:text;color:transparent}
+.mx-sync>b small{font-size:24px}
+.mx-bar{height:10px;border-radius:99px;background:#FBE3E8;overflow:hidden;margin:6px 0 8px}.mx-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#E5484D,#C2185B)}
+.mx-sync p{margin:0;font-size:15px;color:#1C2438}
+.mx-grid{display:grid;gap:12px;text-align:left}
+@media (min-width:760px){.mx-grid{grid-template-columns:1fr 1fr}}
+.mx-box{background:#fff;border-radius:20px;padding:16px 18px;box-shadow:0 6px 16px rgba(194,24,91,.07);color:#1C2438}
+.mx-box h3{margin:0 0 10px;font-size:16px}.mx-box h3 small{font-weight:600;color:#5A6478;font-size:12px;margin-left:4px}
+.mx-box p{margin:6px 0;font-size:14.5px;line-height:1.65}
+.mx-axes{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.mx-ax{display:grid;grid-template-columns:1fr 40px 46px 40px;align-items:center;gap:6px;background:#FFF6F7;border-radius:12px;padding:7px 10px}
+.mx-axn{font-size:13.5px;font-weight:700;color:#3A4358}
+.mx-ax b{display:grid;place-items:center;height:32px;border-radius:10px;font-size:17px;font-weight:900;background:#fff;color:#1C2438}
+.mx-ax i{font-style:normal;font-size:11.5px;font-weight:800;text-align:center;border-radius:99px;padding:3px 0}
+.mx-ax.same i{background:#D6304B;color:#fff}.mx-ax.same b{background:#FDE3E8;color:#C2185B}
+.mx-ax.diff i{background:#1C2438;color:#fff}
+.mx-ax.free i{background:#E6E9F0;color:#5A6478}
+.mx-note{color:#5A6478!important}
+.mx-mt{font-weight:900;font-size:17px!important;color:#C2185B}
+.mx-same{list-style:none;padding:0;margin:8px 0 0;display:flex;flex-wrap:wrap;gap:6px}
+.mx-same li{font-size:12.5px;font-weight:700;background:#FDEFF1;color:#C2185B;border-radius:99px;padding:4px 10px}
+.mx-hid{background:var(--surface);border-left:4px solid #D6304B;border-radius:0 14px 14px 0;padding:12px 14px;margin:8px 0;line-height:1.7}
+.mx-tip{font-size:17px;font-weight:700;background:linear-gradient(transparent 58%,#FDE3E8 58%);display:inline;line-height:1.9}
+.mx-ch{display:flex;gap:14px;align-items:center;text-decoration:none;color:var(--ink);background:var(--surface);border-radius:18px;padding:14px 16px}
+.mx-chi{font-size:40px;width:64px;height:64px;border-radius:18px;background:#fff;display:grid;place-items:center;flex:none}
+.mx-ch b{display:block;font-size:17px}.mx-ch small{color:var(--sub)}
+.mx-btns{display:flex;flex-wrap:wrap;gap:8px}.mx-btns .btn{flex:1 1 220px;text-align:center}
+.mx-story .sc-body{justify-content:center;text-align:center;gap:6px}
+.mx-story .mx-name{font-size:32px}.mx-story .mx-sync{box-shadow:none;background:#FDEFF1}.mx-story .mx-tx{font-size:16px;line-height:1.6;color:#3A4358}
+@media (max-width:600px){.mx-name{font-size:25px}.mx-stem,.mx-type{width:88px;height:88px;border-radius:22px}.mx-stem b{font-size:38px}.mx-type b{font-size:23px}.mx-ax{grid-template-columns:1fr 34px 42px 34px;padding:6px 8px}}
+:root[data-theme="dark"] .mx-t{background:var(--surface)}
+.mx-f2 .seg span{white-space:nowrap;padding-left:16px;padding-right:16px}
