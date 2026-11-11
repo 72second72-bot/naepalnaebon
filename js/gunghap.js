@@ -18,6 +18,8 @@ import {initTheme} from "./theme.js";
 import {showLoading} from "./loading.js";
 import {track, trackVisit, personInfo} from "./stats.js";
 import {PLACES} from "./person.js";
+import {CHARS} from "./character_data.js";
+import {charKey} from "./character.js";
 import {stemRelation, branchRelation, elementCount, W_CDF, SCORE_BANDS, scoreFromPct} from "./gh_score.js";
 export {SCORE_BANDS};
 import {talkCards} from "./gunghap_talk.js";
@@ -271,27 +273,36 @@ export function renderResult(r){
 
   const res=$("#result");
   res.innerHTML=`
-  <section class="r-hero" id="gh-top"><div class="wrap">
-    <p class="who">${RL.n} 궁합 · ${pvN(A,"첫 번째 분")} · ${gzKr(r.ca.dayP)}(${gzName(r.ca.dayP)}) 일주 &nbsp;×&nbsp; ${pvN(B,"두 번째 분")} · ${gzKr(r.cb.dayP)}(${gzName(r.cb.dayP)}) 일주</p>
-    <h2 class="big">두 사람은<br>${r.grade}이에요</h2>
-    <div class="gh-type"><span class="gt-ic" aria-hidden="true">${STEM_ICON[sP]}${STEM_ICON[sQ]}</span><div><b>${typeName}</b><p>${TYPE_TAG[r.rel]}</p></div></div>
-    <div class="gh-score"><b>${r.total}</b><span>점</span></div>
-    ${r.bonus?`<p class="gh-bonus"><span>사주 궁합 ${r.base}점</span> <b>+ 💕 ${r.db[1]} ${r.bonus}점</b><br><small>${r.db[2]}. (보너스는 재미로 더한 점수예요)</small></p>`:""}
-    <button type="button" class="gh-pct-btn" aria-expanded="false" aria-controls="ghPct">📊 이 점수, 상위 몇 %일까?</button>
+  <section class="r-hero" id="gh-top"><div class="wrap"><div class="top-card gh-top-card">
+    <div class="tc-char"><span class="ch-tile gh-pair-tile"><span class="pt1">${STEM_ICON[sP]}</span><span class="pt2">${STEM_ICON[sQ]}</span></span><div class="tc-ch-tx"><p class="tc-k">💞 우리 커플 유형</p><p class="tc-name">${typeName}</p><p class="tc-one">${TYPE_TAG[r.rel]}</p></div></div>
+    <p class="who">${RL.n} 궁합 · ${pvN(A,"첫 번째 분")} × ${pvN(B,"두 번째 분")}</p>
+    <h2 class="big">두 사람은 ${r.grade}이에요</h2>
+    <div class="gh-scorebox">
+      <div class="gh-ring" style="--p:${Math.min(100,r.total)}"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" class="rg-bg"/><circle cx="60" cy="60" r="52" class="rg-fg" stroke-dasharray="${(2*Math.PI*52*Math.min(100,r.total)/100).toFixed(1)} 999"/></svg><div class="gh-score"><b>${r.total}</b><span>점</span></div></div>
+      <div class="gh-score-tx">
+        ${r.bonus?`<p class="gh-bonus"><span>사주 궁합 ${r.base}점</span> <b>+ 💕 ${r.db[1]} ${r.bonus}점</b><br><small>${r.db[2]}. (보너스는 재미로 더한 점수예요)</small></p>`:`<p class="gh-topline">궁합을 본 100쌍 중 <b>상위 ${r.top}%</b></p>`}
+        <button type="button" class="gh-pct-btn" aria-expanded="false" aria-controls="ghPct">📊 이 점수, 상위 몇 %일까?</button>
+      </div>
+    </div>
     <div class="gh-pct" id="ghPct" hidden>
       <p>${r.bonus?`보너스 빼고 사주 궁합 ${r.base}점 기준으로 `:""}<b>상위 ${r.top}%</b>예요. 궁합을 본 100쌍 중 ${r.top===1?"가장 잘 맞는 1쌍":`약 ${r.top}번째 안에 드는`} 점수예요.</p>
       <div class="gh-dist">${SCORE_BANDS.slice().reverse().map(([b,sh])=>`<div class="gd-row${Math.floor(Math.min(r.base,98)/10)*10===b?" me":""}"><span class="gd-l">${b}점대</span><span class="gd-bar"><i style="width:${sh/Math.max(...SCORE_BANDS.map(x=>x[1]))*100}%"></i></span><span class="gd-v">${Math.round(sh*100)}%</span></div>`).join("")}</div>
       <p class="small">점수 분포는 이렇게 맞춰져 있어요. 내 점수가 속한 줄이 진하게 표시돼요.</p>
     </div>
-    <div class="gh-subscores">
-      <span>성격 ${dots(sh("성격"))}</span><span>생활 ${dots(sh("생활"))}</span><span>띠 ${dots(sh("띠"))}</span><span>서로 채움 ${dots(sh("보완"))}</span>
+    <div class="tc-grid gh-grid">
+      <div class="tc-box tc-pil gh-pp"><p class="tc-cap">두 사람의 여덟 글자</p>
+        <div class="gh-two">
+          ${[[r.ca,r.aa,A,"첫 번째 분"],[r.cb,r.ab,B,"두 번째 분"]].map(([c,an,nm,alt])=>{ const ck=CHARS[charKey(c,an)]; const e=STEM_EL[c.dayP.s]; return `<div><div class="cap">${pvN(nm,alt)}</div>${pillarsMini(c)}<p class="gh-me"><span class="gh-me-el el-${e}">${STEMS[c.dayP.s]}</span><span><small>나 · 일간</small><b>${ck?ck.ic+" "+ck.name:""}</b></span></p></div>`; }).join("")}
+        </div>
+        <p class="note tc-note">테두리 친 글자가 각자의 ‘나’를 뜻하는 일간이에요. 아래는 각자의 사주 캐릭터예요.</p>
+      </div>
+      <div class="tc-box tc-month gh-areas"><p class="tc-cap">영역별 궁합</p>
+        <div class="mf mf4">${[["성격","🧠","성격","love"],["생활","🏠","생활","work"],["띠","🐾","띠","health"],["보완","🤝","서로 채움","fill"]].map(([k,ic,t,c])=>{ const v=sh(k); return `<div class="mf-c mf-${c}${v>=4?" hi":v<=2?" lo":""}"><span class="mf-ic">${ic}</span><b class="mf-t">${t}</b><span class="mf-v">${v}<small>/5</small></span><span class="mf-bar">${[1,2,3,4,5].map(i=>`<i class="${i<=v?"on":""}"></i>`).join("")}</span><em>${["","노력 필요","살살 맞춰요","무난해요","잘 맞아요","찰떡이에요"][v]||""}</em></div>`; }).join("")}</div>
+      </div>
     </div>
-    <div class="gh-two">
-      <div><div class="cap">${pvN(A,"첫 번째 분")}</div>${pillarsMini(r.ca)}</div>
-      <div><div class="cap">${pvN(B,"두 번째 분")}</div>${pillarsMini(r.cb)}</div>
-    </div>
-    <p class="note">테두리 친 글자가 각자의 ‘나’를 뜻하는 일간이에요. 점수는 성격, 생활, 띠, 서로 채워 주는 기운을 함께 따져 계산했어요.</p>
-  </div></section>
+    <p class="sum-go-t">궁금한 것부터 보기</p>
+    <div class="sum-go gh-go">${[["✨","케미","gh-chem"],["🧠","성격","gh-char"],["🏠","생활","gh-life"],["⚡","다툼","gh-fight"],[r.relKey==="lover"?"🎡":"🎁",r.relKey==="lover"?"데이트":"추천","gh-date"],["📈","앞으로 흐름","gh-flow"]].map(([ic,l,id])=>`<button type="button" data-id="${id}">${ic} ${l}</button>`).join("")}</div>
+  </div></div></section>
   ${sec("gh-chem","두 사람 케미",`<div class="gh-chem">${radarSVG(axes)}<div><p>${chemText}</p><p class="small">성격·생활·대화·돈·감정·띠 여섯 가지를 1~5점으로 매겼어요. 바깥으로 넓게 퍼질수록 잘 맞아요.</p></div></div>`)}
   ${sec("gh-intro","두 사람 소개",`<div class="gh-people">${intro(r.fa,r.ca,A)}${intro(r.fb,r.cb,B)}</div>`)}
   ${sec("gh-char","성격 궁합",blk("타고난 기운의 만남",P([r.stemText,pair]),sh("성격"))+blk("서로에게 어떤 사람일까",P([viewAB,viewBA])))}
@@ -311,6 +322,7 @@ export function renderResult(r){
       const t=head+"\n"+talk3.map((x,i)=>`${i+1}. ${x.q}`).join("\n");
       try{ await navigator.clipboard.writeText(t); tm.textContent="복사했어요! 카톡이나 DM에 붙여 넣어 보내 보세요."; }catch(e){ window.prompt("아래 질문을 복사해 보내세요.",t); }
       track("share",{page:"gunghap·talk"}); }; }
+  res.querySelectorAll(".gh-go button").forEach(bt=>bt.onclick=()=>{ const t=document.getElementById(bt.dataset.id); if(t) window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-60,behavior:"smooth"}); });
   const pb=res.querySelector(".gh-pct-btn"), pp=res.querySelector("#ghPct");
   pb.onclick=()=>{ pp.hidden=!pp.hidden; pb.setAttribute("aria-expanded",String(!pp.hidden)); };
 
