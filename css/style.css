@@ -1776,3 +1776,69 @@ table.heat th{font-size:12px}
 :root[data-theme="dark"] .radar,:root[data-theme="dark"] .gh-bars{background:var(--surface)}
 :root[data-theme="dark"] .rd-grid.odd{fill:rgba(255,255,255,.03)}:root[data-theme="dark"] .rd-l{fill:var(--ink)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .radar,:root:not([data-theme="light"]) .gh-bars{background:var(--surface)}:root:not([data-theme="light"]) .rd-l{fill:var(--ink)}:root:not([data-theme="light"]) .rd-grid.odd{fill:rgba(255,255,255,.03)}}
+
+/* 궁합 생활·성격 카드 + 접기 (2026-11-12 운영자 '생활 궁합부터 글이 너무 많음') */
+.lf-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-top:6px}
+.lf-c{background:#fff;border-radius:18px;box-shadow:0 4px 16px rgba(28,36,56,.07);padding:16px 16px 12px;display:flex;flex-direction:column;gap:8px}
+.lf-h{display:flex;align-items:center;gap:8px}.lf-h b{font-size:16px}.lf-h .gh-dots{margin-left:auto}
+.lf-ic{width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,#FFF0F2,#FDE1E6);display:grid;place-items:center;font-size:18px;flex:none}
+.lf-who{display:flex;flex-wrap:wrap;gap:6px}
+.lf-p,.lf-tag{display:inline-flex;align-items:center;background:#F7F3F4;border-radius:99px;padding:4px 10px;font-size:13px;color:var(--sub)}
+.lf-p b{color:#1C2438;margin-left:4px}.lf-tag{background:#FDEFF1;color:#C2185B;font-weight:800}
+.lf-sum{margin:0;font-weight:700;line-height:1.6}
+details.lf-more>summary{list-style:none;cursor:pointer;font-size:13px;font-weight:800;color:#D6304B;display:inline-block;padding:3px 10px;border-radius:99px;background:#FDEFF1}
+details.lf-more>summary::-webkit-details-marker{display:none}
+details.lf-more>summary::after{content:" ▾"}details.lf-more[open]>summary::after{content:" ▴"}
+details.lf-more p{margin:8px 0 0;font-size:15px;line-height:1.7}
+details.lf-more.big{margin-top:4px}
+.gh-person .lf-sum{font-weight:600}
+@media print{details.lf-more>:not(summary){display:block}}
+.gh-fight{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+.gh-fight li{background:#fff;box-shadow:0 4px 16px rgba(28,36,56,.07);border-radius:18px;padding:16px;position:relative}
+.gf-n{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#E5484D,#C2185B);color:#fff;font-weight:900;font-size:14px;margin-bottom:8px}
+.gf-fix{border-top:1px dashed #F1D3D8;padding-top:8px}
+.rc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+.rc-c{background:#fff;border-radius:18px;box-shadow:0 4px 16px rgba(28,36,56,.07);padding:14px 16px;display:grid;grid-template-columns:auto 1fr;gap:4px 8px;align-items:center}
+.rc-ic{font-size:22px}.rc-c b{font-size:15px}
+.rc-ch{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.rc-ch span{background:#FDEFF1;color:#8E1B3A;border-radius:99px;padding:4px 10px;font-size:13.5px;font-weight:600}
+/* 우리 모임 그래프 (2026-11-12) */
+.g-graphs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px;margin-bottom:22px}
+.g-chem-card{background:#fff;border-radius:18px;box-shadow:0 4px 16px rgba(28,36,56,.07);padding:16px}
+.g-chem-card .gh-bt small{font-weight:600;color:var(--sub);font-size:12px;margin-left:4px}
+.gk-row{display:grid;grid-template-columns:26px 4.5em 1fr 48px;gap:8px;align-items:center;margin-bottom:9px}
+.gk-n{text-align:center;font-weight:800;color:var(--sub);font-size:13px}
+.gk-nm{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gk-bar{height:14px;background:#F4EEEF;border-radius:99px;overflow:hidden}
+.gk-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#F59AA6,#E5484D)}
+.gk-row.top .gk-bar i{background:linear-gradient(90deg,#E5484D,#C2185B);box-shadow:0 0 8px rgba(214,48,75,.4)}
+.gk-v{text-align:right;font-size:14px}.gk-v small{font-size:11px;color:var(--sub);margin-left:1px}
+.gk-note{margin:6px 0 0}
+.g-need{display:flex;gap:12px;align-items:flex-start;background:linear-gradient(135deg,#FFF5F6,#FDE7EB);border-radius:18px;padding:14px 16px;margin-bottom:10px}
+.g-need img{flex:none}.g-need p{margin:0;line-height:1.7}
+.g-table td.g-best{box-shadow:0 0 0 2.5px #fff,0 0 0 4.5px #C2185B}
+.g-table td.g-worst{box-shadow:0 0 0 2.5px #fff,0 0 0 4.5px #F2A33A}
+.g-leg{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12px;color:var(--sub);margin:8px 0 0}
+.g-leg span{display:inline-flex;align-items:center;gap:4px}.g-leg i{width:12px;height:12px;border-radius:4px;display:inline-block}
+.g-leg .lg-r{margin-left:auto}
+:root[data-theme="dark"] .lf-c,:root[data-theme="dark"] .gh-fight li,:root[data-theme="dark"] .rc-c,:root[data-theme="dark"] .g-chem-card{background:var(--surface)}
+:root[data-theme="dark"] .lf-p b{color:var(--ink)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .lf-c,:root:not([data-theme="light"]) .gh-fight li,:root:not([data-theme="light"]) .rc-c,:root:not([data-theme="light"]) .g-chem-card{background:var(--surface)}:root:not([data-theme="light"]) .lf-p b{color:var(--ink)}}
+.lf-c{position:relative}.lf-c>details.lf-more>summary{position:absolute;top:16px;right:14px}
+.lf-c>details.lf-more p{margin-top:0}
+.lf-c .lf-h{padding-right:70px}.lf-who .gh-dots{align-self:center;margin-left:2px}
+@media (max-width:600px){.lf-grid,.gh-fight,.rc-grid{gap:10px}.lf-c{padding:13px 14px 12px;gap:7px}.lf-c>details.lf-more>summary{top:14px}.lf-sum{font-size:15px;line-height:1.55}.lf-p,.lf-tag{font-size:12.5px;padding:3px 9px}.lf-ic{width:30px;height:30px;font-size:16px}
+ .rc-grid{grid-template-columns:1fr 1fr}.rc-c{padding:12px}.rc-ch span{font-size:12.5px;padding:3px 8px}}
+.gh-days.cal{grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}
+.gh-days.cal li{display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff;box-shadow:0 4px 16px rgba(28,36,56,.07);border-radius:18px;padding:0 8px 12px;overflow:hidden;text-align:center}
+.gh-days.cal .gd-m{align-self:stretch;margin:0 -8px 4px;background:linear-gradient(135deg,#E5484D,#C2185B);color:#fff;font-weight:800;font-size:13px;padding:5px 0}
+.gh-days.cal .gd-d{font-size:30px;font-weight:900;line-height:1.1;color:#1C2438}
+.gh-days.cal .gd-w{font-size:12px;color:var(--sub)}
+.gh-days.cal .gd-star{color:#F5B400;font-size:13px;letter-spacing:1px}
+.gh-days.cal .gd-why{font-size:12.5px;font-weight:700;color:#8E1B3A;background:#FDEFF1;border-radius:99px;padding:3px 8px;margin-top:2px}
+.gh-days.cal .gd-gz{font-size:11px;color:var(--sub)}
+.gd-note{margin-top:8px}
+@media (max-width:480px){.gh-days.cal{grid-template-columns:repeat(3,1fr);gap:8px}.gh-days.cal li{display:flex}.gh-days.cal .gd-why{font-size:11.5px;padding:2px 6px}.gh-days.cal .gd-d{font-size:26px}}
+:root[data-theme="dark"] .gh-days.cal li{background:var(--surface)}:root[data-theme="dark"] .gh-days.cal .gd-d{color:var(--ink)}
+.gh-fight li{display:grid;grid-template-columns:28px 1fr;gap:0 12px;align-items:start}
+.gh-fight .gf-n{grid-row:1/3;margin:0}

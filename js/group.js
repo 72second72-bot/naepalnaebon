@@ -4,7 +4,7 @@
 // 공유 링크 #g=코드(이름·성별·양음력·생년월일 목록). 서버에는 '몇 명 모임을 실행했는지'만 세고 생년월일은 보내지 않는다.
 import {$, esc} from "./util.js";
 import {computeChart, analyze, lunarToSolar, STEM_EL, ELS, EL_HANJA, ANIMALS, gzKr} from "./engine.js";
-import {compute} from "./gunghap.js";
+import {compute, elementBars} from "./gunghap.js";
 import {initTheme} from "./theme.js";
 import {shareCardHTML, wireShareCard, scrollToResult} from "./share.js";
 import {showLoading} from "./loading.js";
@@ -94,13 +94,16 @@ function analyzeGroup(ps){
   return {ps,ch,S,pairs,avg,top,total,weak,best};
 }
 
+const EL_IMG2={목:"wood",화:"fire",토:"earth",금:"metal",수:"water"};
 const band=s=>s>=90?5:s>=80?4:s>=70?3:s>=60?2:1;
 function resultHTML(G,title){
   const {ps,ch,S,pairs,avg,top,total,weak,best}=G, n=ps.length, nm=i=>esc(ps[i].name);
   const [gic,gname,gdesc]=GROUP_TYPE[top];
   const hi=pairs[0], lo=pairs[pairs.length-1];
+  const mine=ps.map((_,i)=>({i,v:Math.round(S[i].reduce((t,v)=>t+(v||0),0)/(n-1))})).sort((a,b)=>b.v-a.v);   // 사람별 평균 궁합 (2026-11-12)
+  const pk=(i,j)=>(i===hi.i&&j===hi.j)||(i===hi.j&&j===hi.i)?" g-best":(i===lo.i&&j===lo.j)||(i===lo.j&&j===lo.i)?" g-worst":"";
   const head=`<tr><th></th>${ps.map((p,i)=>`<th scope="col">${nm(i)}</th>`).join("")}</tr>`;
-  const rows=ps.map((p,i)=>`<tr><th scope="row">${nm(i)}</th>${ps.map((q,j)=>i===j?`<td class="g-me">—</td>`:`<td class="g-b${band(S[i][j])}">${S[i][j]}</td>`).join("")}</tr>`).join("");
+  const rows=ps.map((p,i)=>`<tr><th scope="row">${nm(i)}</th>${ps.map((q,j)=>i===j?`<td class="g-me">—</td>`:`<td class="g-b${band(S[i][j])}${pk(i,j)}">${S[i][j]}</td>`).join("")}</tr>`).join("");
   const roles=ps.map((p,i)=>{ const s=ch[i].dayP.s, [ic,rn,rd]=ROLE[s]; return `<li><span class="g-ric">${ic}</span><div><b>${nm(i)} · ${rn}</b><p>${rd}</p><p class="small">찰떡 짝꿍: <b>${nm(best[i])}</b> (${S[i][best[i]]}점) · ${esc(gzKr(ch[i].dayP))}일주 · ${ANIMALS[ch[i].yearP.b]}띠</p></div></li>`; }).join("");
   // 첫 화면 카드 (2026-11-11 운영자 '우리 모임 궁합도 궁합 첫 화면처럼'): 모임 유형 → 큰 점수·하트·평균 막대 → 콤비 카드·점수표 → 역할
   const GRADE=["","노력형 모임","맞춰 가는 모임","잘 맞는 모임","아주 잘 맞는 모임","환상의 케미 모임"];
@@ -121,13 +124,20 @@ function resultHTML(G,title){
             <div class="mf-c mf-love hi"><span class="mf-ic">💞</span><b class="mf-t">찰떡 콤비</b><span class="g-pair">${nm(hi.i)} × ${nm(hi.j)}</span><span class="mf-v">${hi.s}<small>점</small></span></div>
             <div class="mf-c mf-work"><span class="mf-ic">⚡</span><b class="mf-t">티격태격 콤비</b><span class="g-pair">${nm(lo.i)} × ${nm(lo.j)}</span><span class="mf-v">${lo.s}<small>점</small></span></div>
           </div></div>
-        <div class="tc-box"><p class="tc-cap">두 사람씩 궁합 점수</p><div class="g-table-wrap"><table class="g-table">${head}${rows}</table></div></div>
+        <div class="tc-box"><p class="tc-cap">두 사람씩 궁합 점수</p><div class="g-table-wrap"><table class="g-table">${head}${rows}</table></div><p class="g-leg"><span><i class="g-b5"></i>90+</span><span><i class="g-b4"></i>80대</span><span><i class="g-b3"></i>70대</span><span><i class="g-b2"></i>60대</span><span><i class="g-b1"></i>~50대</span><span class="lg-r">💞 찰떡 · ⚡ 티격태격</span></p></div>
         <div class="tc-box"><p class="tc-cap">모임 속 역할</p><ol class="g-roles">${roles}</ol></div>
       </div>
     </div></div></section>
     <section><div class="wrap">
+      <h2>📊 모임 그래프</h2>
+      <div class="g-graphs">
+        <div class="g-chem-card"><div class="gh-bt">💞 사람별 케미 지수 <small>다른 사람들과의 궁합 평균</small></div>
+          ${mine.map((x,k)=>`<div class="gk-row${k===0?" top":""}"><span class="gk-n">${k===0?"👑":k+1}</span><b class="gk-nm">${nm(x.i)}</b><span class="gk-bar"><i style="width:${((Math.max(50,x.v)-50)/50*100).toFixed(1)}%"></i></span><b class="gk-v">${x.v}<small>점</small></b></div>`).join("")}
+          <p class="small gk-note">👑 표시가 모임의 ‘케미 중심’이에요. 누구와도 두루 잘 맞아요.</p></div>
+        ${elementBars({count:total},"🌈 모임 전체 오행",true)}
+      </div>
       <h2>이 모임에 채우면 좋은 것</h2>
-      <p>${weak.map(e=>`<b>${e}(${EL_HANJA[e]})</b> 기운이 ${total[e]===0?"한 사람도 없어요":"가장 적어요"}. ${MISSING[e]}`).join("<br>")}</p>
+      ${weak.map(e=>`<div class="g-need"><img src="img/el/${EL_IMG2[e]}.png" alt="" width="40" height="40"><p><b>${e}(${EL_HANJA[e]}) 기운이 ${total[e]===0?"한 사람도 없어요":"가장 적어요"}.</b> ${MISSING[e]}</p></div>`).join("")}
       <p class="small">점수는 두 사람씩 '궁합 보기'(친구 사이, 태어난 시간 모름)와 같은 방법으로 계산했어요. 두 사람 궁합을 더 자세히 보려면 아래 버튼을 눌러 보세요.</p>
       <div class="ny-btns"><a class="btn line" href="gunghap.html">💞 두 사람 궁합 자세히 보기</a><a class="btn line" href="./">🔮 내 사주 보기</a></div>
       <div id="gShareWrap"></div>

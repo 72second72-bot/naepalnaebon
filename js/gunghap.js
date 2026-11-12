@@ -130,11 +130,13 @@ function goodDaysHTML(r){
   if(!days.length) return `<p>앞으로 한 달 반 동안은 두 사람 모두에게 특별히 좋은 날이 뚜렷하지 않아요. 날짜보다 함께하는 마음이 더 중요한 시기예요.</p>`;
   const reason=x=>{
     const hap=x.why.filter(w=>w==="hap").length, el=x.why.includes("el"), st=x.why.includes("stem");
-    return hap>=2?"두 사람의 배우자 자리와 모두 합을 이루는 날":hap?"한 사람과 합을 이뤄 분위기가 부드러운 날":st?"서로 끌어당기는 기운이 드는 날":el?"두 사람에게 힘이 되는 기운이 드는 날":"무난하고 편안한 날";
+    return hap>=2?["💞","두 사람 모두와 합"]:hap?["🤝","한 사람과 합"]:st?["🧲","서로 끌리는 날"]:el?["🍀","힘이 되는 기운"]:["☕","편안한 날"];
   };
   const stars=t=>"★".repeat(t>=5?3:t>=3.5?2:1);
-  return `<ul class="gh-days">${days.map(x=>`<li><span class="gd-date">${x.d.getUTCMonth()+1}월 ${x.d.getUTCDate()}일 <small>(${WEEK[x.d.getUTCDay()]})</small></span>
-    <span class="gd-star" aria-label="좋음 정도">${stars(x.total)}</span><span class="gd-why">${reason(x)} <span class="hanja">${STEMS[x.s]}${BRANCHES[x.b]}일</span></span></li>`).join("")}</ul>`;
+  // 달력 칸 모양 (2026-11-12 운영자 '글이 너무 많음'): 날짜 크게 + 짧은 이유
+  return `<ul class="gh-days cal">${days.map(x=>{ const [ic,w]=reason(x); return `<li><span class="gd-m">${x.d.getUTCMonth()+1}월</span><b class="gd-d">${x.d.getUTCDate()}</b><span class="gd-w">${WEEK[x.d.getUTCDay()]}요일</span>
+    <span class="gd-star" aria-label="좋음 정도">${stars(x.total)}</span><span class="gd-why">${ic} ${w}</span><span class="hanja gd-gz">${STEMS[x.s]}${BRANCHES[x.b]}일</span></li>`; }).join("")}</ul>
+    <p class="small gd-note">★이 많을수록 더 좋은 날이에요. 💞 두 사람의 배우자 자리와 합 · 🤝 한 사람과 합 · 🧲 서로 끌어당기는 기운 · 🍀 두 사람에게 힘이 되는 기운</p>`;
 }
 
 // 띠 궁합표 (12 × 12), 두 사람 칸 강조
@@ -164,9 +166,10 @@ function emoType(an){ // E 표현형(불·나무) / I 내면형(물·쇠) / S �
 }
 const emoKey=(x,y)=>{ const o="EIS"; return [x,y].sort((p,q)=>o.indexOf(p)-o.indexOf(q)).join(""); };
 const SEASON_NAME=s=>s;
+const DREL_TAG={hap:"찰떡 맞물림",banhap:"반쯤 맞물림",same:"닮은꼴",none:"무난한 사이",chung:"부딪히는 자리",wonjin:"서운함 주의",hyung:"고치려 들기 쉬움"};
 
 const EL_IMG={목:"wood",화:"fire",토:"earth",금:"metal",수:"water"};
-function elementBars(an,title,total){
+export function elementBars(an,title,total){
   // 2026-11-12 디자인 보완: 오행 그림 아이콘·굵은 막대·'없음' 표시, 합계 카드는 가장 많은/적은 기운 표시
   const cs=ELS.map(e=>an.count[e]), max=Math.max(1,...cs), mn=Math.min(...cs), nOf=v=>cs.filter(x=>x===v).length;
   const hiOk=max>mn&&nOf(max)<=2, loOk=mn<max&&nOf(mn)===1;
@@ -200,13 +203,18 @@ export function renderResult(r){
   const sec=(id,h,body)=>`<section class="gh-sec" id="${id}"><div class="wrap"><h2>${h}</h2>${body}</div></section>`;
   const blk=(h,body,score)=>`<div class="dt-block"><h3>${h}${score?` <span class="gh-dots">${dots(score)}</span>`:""}</h3>${body}</div>`;
   const P=arr=>arr.filter(Boolean).map(t=>`<p>${t}</p>`).join("");
+  // 카드 + 접기 (2026-11-12 운영자 '생활 궁합부터 글이 너무 많음'): 첫 문장만 보이고 나머지는 '자세히'
+  const split=t=>{ const ss=(t||"").split(/(?<=요\.)\s+/); return [ss[0]||"",ss.slice(1).join(" ")]; };
+  const nmA=A.replace(/님$/,""), nmB=B.replace(/님$/,"");
+  const who=(la,lb)=>`<span class="lf-p"><i class="pd pd-a"></i>${nmA} <b>${la}</b></span><span class="lf-p"><i class="pd pd-b"></i>${nmB} <b>${lb}</b></span>`;
+  const card=(ic,title,chips,text,score)=>{ const [h,rest]=split(text); return `<div class="lf-c"><div class="lf-h"><span class="lf-ic">${ic}</span><b>${title}</b></div>${chips||score?`<div class="lf-who">${chips}${score?`<span class="gh-dots">${dots(score)}</span>`:""}</div>`:""}<p class="lf-sum">${h}</p>${rest?`<details class="lf-more"><summary>자세히</summary><p>${rest}</p></details>`:""}</div>`; };
   const ym=mo=>`${String(mo.calYear).slice(2)}년 ${mo.calMonth}월`;
 
   // 두 사람 소개
   const intro=(f,ch,nm)=>{
     const il=ILJU[gzName(ch.dayP)]||{};
     return `<div class="gh-person"><h3>${nm} <span class="small">${gzKr(ch.dayP)}(${gzName(ch.dayP)}) 일주 · ${f.gender==="M"?"남성":"여성"} · ${ANIMALS[ch.yearP.b]}띠</span></h3>
-      <p>${firstSentences(il.n,3)}</p>${r.relKey==="lover"?`<p class="gh-love"><b>연애할 때는</b> ${firstSentences(il[f.gender==="M"?"m":"f"],2)}</p>`:""}</div>`;
+      <p class="lf-sum">${firstSentences(il.n,1)}</p><details class="lf-more"><summary>더 읽기</summary><p>${(il.n||"").split(/(?<=요\.)\s+/).slice(1,3).join(" ")}</p>${r.relKey==="lover"?`<p class="gh-love"><b>연애할 때는</b> ${firstSentences(il[f.gender==="M"?"m":"f"],2)}</p>`:""}</details></div>`;
   };
 
   // 성격 궁합
@@ -253,7 +261,7 @@ export function renderResult(r){
   if(r.aa.count.화>=3&&r.ab.count.화>=3) fk.push("fire"); if(r.aa.count.금>=3&&r.ab.count.금>=3) fk.push("metal");
   fk.push("generic_tired","generic_time");
   const fights=[...new Set(fk.filter(Boolean))].slice(0,3).map(k=>FIGHT[k]);
-  const fightHTML=`<ol class="gh-fight">${fights.map(f=>`<li><p class="gf-when"><b>이럴 때 부딪혀요</b>${f.when}</p><p class="gf-fix"><b>이렇게 풀어요</b>${f.fix}</p></li>`).join("")}</ol>`;
+  const fightHTML=`<ol class="gh-fight">${fights.map((f,i)=>`<li><span class="gf-n">${i+1}</span><p class="gf-when"><b>이럴 때 부딪혀요</b>${f.when}</p><p class="gf-fix"><b>이렇게 풀어요</b>${f.fix}</p></li>`).join("")}</ol>`;
   const elA=STEM_EL[ds], elB=STEM_EL[dsB];
   const talk3=talkCards(r,elB,B);   // 궁합 대화 카드 (js/gunghap_talk.js)
   const wordsHTML=`<div class="gh-words">
@@ -263,7 +271,7 @@ export function renderResult(r){
   const need={}; [...la.good,...lb.good].forEach(e=>need[e]=(need[e]||0)+1);
   const recEl=Object.entries(need).sort((x,y)=>y[1]-x[1])[0][0], de=DATE_EL[recEl];
   const recHTML=`<p>두 사람에게 힘이 되는 <b>${recEl}(${EL_HANJA[recEl]})</b> 기운을 함께 채우면 좋아요.</p>
-    <dl class="kv"><dt>장소</dt><dd>${de.place}</dd><dt>활동</dt><dd>${de.act}</dd><dt>색</dt><dd>${de.color}</dd><dt>음식</dt><dd>${de.food}</dd></dl>`;
+    <div class="rc-grid">${[["📍","장소",de.place],["🎯","활동",de.act],["🎨","색",de.color],["🍽️","음식",de.food]].map(([ic,t,v])=>`<div class="rc-c"><span class="rc-ic">${ic}</span><b>${t}</b><div class="rc-ch">${String(v).split(/,\s*/).map(x=>`<span>${x}</span>`).join("")}</div></div>`).join("")}</div>`;
 
   // 앞으로의 흐름: 월별 연애운 나란히
   const months=r.months;
@@ -313,10 +321,17 @@ export function renderResult(r){
   ${sec("gh-chem","두 사람 케미",`<div class="gh-chem">${radarSVG(axes)}<div><p>${chemText}</p><p class="small">성격·생활·대화·돈·감정·띠 여섯 가지를 1~5점으로 매겼어요. 바깥으로 넓게 퍼질수록 잘 맞아요.</p></div></div>`)}
   ${sec("gh-ss","🔮 두 사람 사이의 신살",pairSinsalHTML(r.ca,r.cb,pvN(A,"첫 번째 분"),pvN(B,"두 번째 분"),r.relKey==="lover"))}
   ${sec("gh-intro","두 사람 소개",`<div class="gh-people">${intro(r.fa,r.ca,A)}${intro(r.fb,r.cb,B)}</div>`)}
-  ${sec("gh-char","성격 궁합",blk("타고난 기운의 만남",P([r.stemText,pair]),sh("성격"))+blk("서로에게 어떤 사람일까",P([viewAB,viewBA])))}
+  ${sec("gh-char","성격 궁합",blk("타고난 기운의 만남",P([r.stemText])+(pair?`<details class="lf-more big"><summary>두 기운 이야기 더 읽기</summary><p>${pair}</p></details>`:""),sh("성격"))+blk("서로에게 어떤 사람일까",`<div class="lf-grid">${card("👉",`${nmA} → ${nmB}`,"",viewAB)}${card("👈",`${nmB} → ${nmA}`,"",viewBA)}</div>`))}
   ${sec("gh-el","오행 비교",`<div class="gh-elgrid">${elementBars(r.aa,A)}${elementBars(r.ab,B)}${elementBars({count:sum},"🤝 두 사람 합계",true)}</div>`+blk("서로 채워 주는 기운",elText,sh("보완")))}
-  ${sec("gh-life","생활 궁합",blk(RL.rhythm,P([r.dText]),sh("생활"))+blk("대화 방식",P([talk]))+blk(RL.money,P([money]))+blk("누가 이끌까",P([lead]))+blk("감정 표현",P([emo]))+blk("다퉜을 때 푸는 법",P([FIX[r.dRel]])))}
-  ${sec("gh-fight","부딪힐 때와 말 한마디",blk("싸움 포인트 TOP 3와 화해법",fightHTML)+blk("서로에게 하면 좋은 말",wordsHTML))}
+  ${sec("gh-life","생활 궁합",`<p class="sec-desc">두 사람이 함께 지낼 때의 모습을 여섯 가지로 나눠 봤어요. 카드마다 ‘자세히’를 누르면 더 읽을 수 있어요.</p><div class="lf-grid">
+    ${card("🔗",RL.rhythm,`<span class="lf-tag">${DREL_TAG[r.dRel]||"무난"}</span>`,r.dText,sh("생활"))}
+    ${card("🗣️","대화 방식",who(...[r.aa,r.ab].map(a=>lvl(a.groups.식상)==="H"?"말로 풀어요":"들어 주는 편")),talk)}
+    ${card("💰",RL.money,who(...[r.aa,r.ab].map(a=>lvl(a.groups.재성)==="H"?"돈 감각형":"여유형")),money)}
+    ${card("🚩","누가 이끌까",who(...[r.aa,r.ab].map(a=>({신강:"이끄는 쪽",신약:"맞춰 주는 쪽",중화:"균형형"})[a.strength]||"균형형")),lead)}
+    ${card("💗","감정 표현",who(...[r.aa,r.ab].map(a=>({E:"바로 표현",I:"속으로 정리",S:"무던함"})[emoType(a)])),emo)}
+    ${card("🕊️","다퉜을 때 푸는 법",`<span class="lf-tag">화해 팁</span>`,FIX[r.dRel])}
+  </div>`)}
+  ${sec("gh-fight","부딪힐 때와 말 한마디",blk("싸움 포인트 TOP 3와 화해법",fightHTML)+`<details class="more"><summary>💬 서로에게 하면 좋은 말 · 피할 말 <i>펼치기</i></summary><div class="more-in">${wordsHTML}</div></details>`)}
   ${sec("gh-talk","💬 서로에게 물어볼 질문",`<p class="sec-desc">점수만 보고 끝내지 말고, 직접 물어보세요. 두 사람 사주를 보고 고른 질문 3개예요.</p>
     <ol class="gh-talk">${talk3.map((t,i)=>`<li><span class="gt-tag">${i+1} · ${t.tag}</span><p class="gt-q">“${t.q}”</p><p class="gt-why">${t.why}</p></li>`).join("")}</ol>
     <button type="button" class="btn gt-copy">💬 질문 복사해서 보내기</button><p class="gt-msg small" role="status"></p>`)}
@@ -358,7 +373,8 @@ export function renderResult(r){
   wireShareCard($("#shareTop"),opts); wireShareCard($("#shareEnd"),opts);
   emphasize(res);   // 긴 문단 요점 굵게·할 일 형광펜 (용어 밑줄보다 먼저)
   const terms=markTerms(res);
-  if(terms.length) res.querySelector(".share-end").insertAdjacentHTML("beforebegin",glossarySection(terms));
+  if(terms.length){ res.querySelector(".share-end").insertAdjacentHTML("beforebegin",glossarySection(terms));
+    const w=res.querySelector("#glossary .wrap"), d=document.createElement("details"); d.className="more gl-more"; d.innerHTML=`<summary>📚 풀이에 나온 용어 <i>펼치기</i></summary>`; [...w.children].filter(x=>x.tagName!=="H2").forEach(x=>d.appendChild(x)); w.appendChild(d); }
   initTermTips();
   const L={"gh-top":"점수","gh-chem":"케미","gh-ss":"신살","gh-intro":"소개","gh-char":"성격","gh-el":"오행","gh-life":"생활","gh-fight":"다툼","gh-talk":"질문","gh-ddi":"띠","gh-date":r.relKey==="lover"?"데이트":"추천","gh-flow":"흐름","gh-advice":"조언"};
   if(terms.length) L.glossary="용어";
