@@ -15,9 +15,10 @@ export function radarSVG(axes,label="그래프"){
 }
 
 // 꺾은선(부드러운 곡선 + 아래 면): pts=[{x:나이, v:1~5, label}], nowX=현재 나이
+let _lid=0;
 export function lineSVG(pts,nowX,label="흐름 그래프"){
   if(pts.length<2) return "";
-  const W=420, H=210, L=26, Rp=14, T=20, B=30; // 휴대폰에서도 글자가 읽히는 크기
+  const W=420, H=220, L=34, Rp=14, T=28, B=30, id="ln"+(++_lid); // 휴대폰에서도 글자가 읽히는 크기
   const xs=pts.map(p=>p.x), x0=Math.min(...xs), x1=Math.max(...xs);
   const X=x=>L+(x-x0)/(x1-x0||1)*(W-L-Rp), Y=v=>T+(5-v)/4*(H-T-B);
   const P=pts.map(p=>[X(p.x),Y(p.v)]);
@@ -28,11 +29,17 @@ export function lineSVG(pts,nowX,label="흐름 그래프"){
     d+=` C${p1[0]+(p2[0]-p0[0])*t},${p1[1]+(p2[1]-p0[1])*t} ${p2[0]-(p3[0]-p1[0])*t},${p2[1]-(p3[1]-p1[1])*t} ${p2[0]},${p2[1]}`;
   }
   const area=`${d} L${P.at(-1)[0]},${H-B} L${P[0][0]},${H-B} Z`;
-  const grid=[1,2,3,4,5].map(v=>`<line x1="${L}" x2="${W-Rp}" y1="${Y(v)}" y2="${Y(v)}" class="ln-grid"/><text x="${L-8}" y="${Y(v)}" class="ln-y" text-anchor="end" dominant-baseline="middle">${v}</text>`).join("");
-  const now=nowX!=null&&nowX>=x0&&nowX<=x1?`<line x1="${X(nowX)}" x2="${X(nowX)}" y1="${T-4}" y2="${H-B}" class="ln-now"/><text x="${X(nowX)}" y="${T-6}" text-anchor="middle" class="ln-now-t">지금</text>`:"";
-  const dots=pts.map((p,i)=>`<circle cx="${P[i][0]}" cy="${P[i][1]}" r="${p.v>=4?5:4}" class="ln-dot${p.v>=4?" hi":""}"><title>${p.label||p.x+"세"} ${p.v}점</title></circle>`).join("");
+  // 2026-11-12 디자인 보완: 그라데이션 선·채움, 좋음/보통/쉼 눈금, '지금' 알약, 4점 이상 빛나는 점
+  const YL={5:"좋음",3:"보통",1:"쉼"};
+  const grid=[1,2,3,4,5].map(v=>`<line x1="${L}" x2="${W-Rp}" y1="${Y(v)}" y2="${Y(v)}" class="ln-grid${v===3?" mid":""}"/>${YL[v]?`<text x="${L-6}" y="${Y(v)}" class="ln-y" text-anchor="end" dominant-baseline="middle">${YL[v]}</text>`:""}`).join("");
+  const nx=nowX!=null&&nowX>=x0&&nowX<=x1?X(nowX):null;
+  const now=nx!=null?`<line x1="${nx}" x2="${nx}" y1="${T-6}" y2="${H-B}" class="ln-now"/><rect x="${nx-19}" y="${T-24}" width="38" height="18" rx="9" class="ln-now-b"/><text x="${nx}" y="${T-15}" text-anchor="middle" dominant-baseline="middle" class="ln-now-t">지금</text>`:"";
+  const dots=pts.map((p,i)=>`${p.v>=4?`<circle cx="${P[i][0]}" cy="${P[i][1]}" r="10" class="ln-glow"/>`:""}<circle cx="${P[i][0]}" cy="${P[i][1]}" r="${p.v>=4?6:4.5}" class="ln-dot${p.v>=4?" hi":""}" ${p.v>=4?`fill="url(#${id}l)"`:""}><title>${p.label||p.x+"세"} ${p.v}점</title></circle>`).join("");
   const xl=pts.map((p,i)=>`<text x="${P[i][0]}" y="${H-B+18}" text-anchor="middle" class="ln-x">${p.x}세</text>`).join("");
-  return `<svg viewBox="0 0 ${W} ${H}" class="linechart" role="img" aria-label="${label}">${grid}<path d="${area}" class="ln-area"/><path d="${d}" class="ln-line"/>${now}${dots}${xl}</svg>`;
+  return `<svg viewBox="0 0 ${W} ${H}" class="linechart" role="img" aria-label="${label}"><defs>
+    <linearGradient id="${id}a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E5484D" stop-opacity=".32"/><stop offset="1" stop-color="#E5484D" stop-opacity="0"/></linearGradient>
+    <linearGradient id="${id}l" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#F0566A"/><stop offset="1" stop-color="#C2185B"/></linearGradient></defs>
+    ${grid}<path d="${area}" fill="url(#${id}a)"/><path d="${d}" class="ln-line" stroke="url(#${id}l)"/>${now}${dots}${xl}</svg>`;
 }
 
 // 반원 게이지: v=1~5
