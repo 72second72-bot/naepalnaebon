@@ -165,11 +165,14 @@ function emoType(an){ // E 표현형(불·나무) / I 내면형(물·쇠) / S �
 const emoKey=(x,y)=>{ const o="EIS"; return [x,y].sort((p,q)=>o.indexOf(p)-o.indexOf(q)).join(""); };
 const SEASON_NAME=s=>s;
 
-function elementBars(an,title){
-  const max=Math.max(1,...ELS.map(e=>an.count[e]));
-  return `<div class="bars gh-bars"><div class="gh-bt">${title}</div>${ELS.map(e=>`
-    <div class="bar"><span class="bl">${e} <span class="hanja">${EL_HANJA[e]}</span></span>
-    <span class="bt"><i class="el-${e}" style="width:${an.count[e]/max*100}%"></i></span><b>${an.count[e]}</b></div>`).join("")}</div>`;
+const EL_IMG={목:"wood",화:"fire",토:"earth",금:"metal",수:"water"};
+function elementBars(an,title,total){
+  // 2026-11-12 디자인 보완: 오행 그림 아이콘·굵은 막대·'없음' 표시, 합계 카드는 가장 많은/적은 기운 표시
+  const cs=ELS.map(e=>an.count[e]), max=Math.max(1,...cs), mn=Math.min(...cs), nOf=v=>cs.filter(x=>x===v).length;
+  const hiOk=max>mn&&nOf(max)<=2, loOk=mn<max&&nOf(mn)===1;
+  return `<div class="bars gh-bars${total?" total":""}"><div class="gh-bt">${title}</div>${ELS.map(e=>{ const c=an.count[e];
+    return `<div class="bar${c===0?" zero":""}"><span class="bl"><img src="img/el/${EL_IMG[e]}.png" alt="" width="20" height="20">${e} <span class="hanja">${EL_HANJA[e]}</span></span>
+    <span class="bt"><i class="el-${e}" style="width:${Math.max(c?8:0,c/max*100)}%"></i></span><b>${c===0?"없음":c}${total&&hiOk&&c===max?'<em class="eb-tag hi">많음</em>':total&&loOk&&c===mn?'<em class="eb-tag lo">적음</em>':""}</b></div>`; }).join("")}</div>`;
 }
 
 // 두 사람 대운이 함께 순탄한 시기 (앞으로 40년, 대운 점수 4 이상이 겹치는 해)
@@ -266,8 +269,8 @@ export function renderResult(r){
   const months=r.months;
   const cls=v=>`h${v}`;
   const head=`<tr><th></th>${months.map(x=>`<th>${String(x.mo.calYear).slice(2)}.${x.mo.calMonth}월</th>`).join("")}</tr>`;
-  const row=(nm,key)=>`<tr><th class="row">${nm}</th>${months.map(x=>`<td class="${cls(x[key])}">${x[key]}</td>`).join("")}</tr>`;
-  const heat=`<div class="heat-scroll"><table class="heat" style="min-width:${80+months.length*46}px">${head}${row(A.replace(/님$/,""),"a")}${row(B.replace(/님$/,""),"b")}${row("함께(평균)","m")}</table></div>`;
+  const row=(nm,key,dot)=>`<tr class="${key==="m"?"together":""}"><th class="row">${dot}${nm}</th>${months.map(x=>`<td class="${cls(x[key])}${key==="m"&&x.a>=3&&x.b>=3&&x.m>=4?" star":""}">${x[key]}</td>`).join("")}</tr>`;
+  const heat=`<div class="heat-scroll"><table class="heat" style="min-width:${80+months.length*46}px">${head}${row(A.replace(/님$/,""),"a",'<i class="pd pd-a"></i>')}${row(B.replace(/님$/,""),"b",'<i class="pd pd-b"></i>')}${row("함께","m",'<span class="hr-ic">💞</span>')}</table></div>`;
   const bothText=r.both.length?`두 사람의 ${RL.monthName}이 함께 올라가는 달은 ${r.both.map(x=>ym(x.mo)).join(", ")}이에요. 여행이나 기념일, 중요한 대화를 이 무렵에 계획해 보세요.`
     :`앞으로의 달 중에는 두 사람의 ${RL.monthName}이 함께 크게 오르는 달이 뚜렷하지 않아요. 특별한 날을 기다리기보다 평소의 작은 표현을 꾸준히 이어 가는 게 좋아요.`;
   const ov=daeunOverlap(r);
@@ -311,7 +314,7 @@ export function renderResult(r){
   ${sec("gh-ss","🔮 두 사람 사이의 신살",pairSinsalHTML(r.ca,r.cb,pvN(A,"첫 번째 분"),pvN(B,"두 번째 분"),r.relKey==="lover"))}
   ${sec("gh-intro","두 사람 소개",`<div class="gh-people">${intro(r.fa,r.ca,A)}${intro(r.fb,r.cb,B)}</div>`)}
   ${sec("gh-char","성격 궁합",blk("타고난 기운의 만남",P([r.stemText,pair]),sh("성격"))+blk("서로에게 어떤 사람일까",P([viewAB,viewBA])))}
-  ${sec("gh-el","오행 비교",`<div class="gh-elgrid">${elementBars(r.aa,A)}${elementBars(r.ab,B)}${elementBars({count:sum},"두 사람 합계")}</div>`+blk("서로 채워 주는 기운",elText,sh("보완")))}
+  ${sec("gh-el","오행 비교",`<div class="gh-elgrid">${elementBars(r.aa,A)}${elementBars(r.ab,B)}${elementBars({count:sum},"🤝 두 사람 합계",true)}</div>`+blk("서로 채워 주는 기운",elText,sh("보완")))}
   ${sec("gh-life","생활 궁합",blk(RL.rhythm,P([r.dText]),sh("생활"))+blk("대화 방식",P([talk]))+blk(RL.money,P([money]))+blk("누가 이끌까",P([lead]))+blk("감정 표현",P([emo]))+blk("다퉜을 때 푸는 법",P([FIX[r.dRel]])))}
   ${sec("gh-fight","부딪힐 때와 말 한마디",blk("싸움 포인트 TOP 3와 화해법",fightHTML)+blk("서로에게 하면 좋은 말",wordsHTML))}
   ${sec("gh-talk","💬 서로에게 물어볼 질문",`<p class="sec-desc">점수만 보고 끝내지 말고, 직접 물어보세요. 두 사람 사주를 보고 고른 질문 3개예요.</p>
@@ -319,7 +322,7 @@ export function renderResult(r){
     <button type="button" class="btn gt-copy">💬 질문 복사해서 보내기</button><p class="gt-msg small" role="status"></p>`)}
   ${sec("gh-ddi","첫인상과 띠",blk("띠 궁합",P([r.yText]),sh("띠"))+ddiTableHTML(r.ca.yearP.b,r.cb.yearP.b))}
   ${sec("gh-date",RL.rec,blk(RL.days,goodDaysHTML(r))+blk("추천 장소와 활동",recHTML))}
-  ${sec("gh-flow","앞으로의 흐름",`<p class="sec-desc">두 사람의 월별 ${RL.monthName}이에요. 숫자는 별점(1~5)이고 색이 진할수록 좋은 달이에요. ‘함께’는 두 사람 중 낮은 쪽 점수예요.</p>${heat}`+blk("함께하기 좋은 달",P([bothText]))+blk("큰 흐름이 겹치는 시기",P([ovText])))}
+  ${sec("gh-flow","앞으로의 흐름",`<p class="sec-desc">두 사람의 월별 ${RL.monthName}이에요. 숫자는 별점(1~5)이고 색이 진할수록 좋은 달이에요. ‘함께’는 두 사람 점수의 평균이고, ★은 두 사람 모두 좋은 달이에요.</p>${heat}`+blk("함께하기 좋은 달",P([bothText]))+blk("큰 흐름이 겹치는 시기",P([ovText])))}
   ${sec("gh-advice","두 사람을 위한 조언",P([ADVICE[r.weakest],REL_ADVICE[r.relKey],GH_CLOSING]))}`;
   res.hidden=false;
   { const tb=res.querySelector(".gt-copy"), tm=res.querySelector(".gt-msg");
