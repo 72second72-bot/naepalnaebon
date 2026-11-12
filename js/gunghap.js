@@ -20,6 +20,7 @@ import {track, trackVisit, personInfo} from "./stats.js";
 import {PLACES} from "./person.js";
 import {CHARS} from "./character_data.js";
 import {charKey} from "./character.js";
+import {pairSinsalHTML} from "./sinsal.js";
 import {stemRelation, branchRelation, elementCount, W_CDF, SCORE_BANDS, scoreFromPct} from "./gh_score.js";
 export {SCORE_BANDS};
 import {talkCards} from "./gunghap_talk.js";
@@ -307,6 +308,7 @@ export function renderResult(r){
     <div class="sum-go gh-go">${[["✨","케미","gh-chem"],["🧠","성격","gh-char"],["🏠","생활","gh-life"],["⚡","다툼","gh-fight"],[r.relKey==="lover"?"🎡":"🎁",r.relKey==="lover"?"데이트":"추천","gh-date"],["📈","앞으로 흐름","gh-flow"]].map(([ic,l,id])=>`<button type="button" data-id="${id}">${ic} ${l}</button>`).join("")}</div>
   </div></div></section>
   ${sec("gh-chem","두 사람 케미",`<div class="gh-chem">${radarSVG(axes)}<div><p>${chemText}</p><p class="small">성격·생활·대화·돈·감정·띠 여섯 가지를 1~5점으로 매겼어요. 바깥으로 넓게 퍼질수록 잘 맞아요.</p></div></div>`)}
+  ${sec("gh-ss","🔮 두 사람 사이의 신살",pairSinsalHTML(r.ca,r.cb,pvN(A,"첫 번째 분"),pvN(B,"두 번째 분"),r.relKey==="lover"))}
   ${sec("gh-intro","두 사람 소개",`<div class="gh-people">${intro(r.fa,r.ca,A)}${intro(r.fb,r.cb,B)}</div>`)}
   ${sec("gh-char","성격 궁합",blk("타고난 기운의 만남",P([r.stemText,pair]),sh("성격"))+blk("서로에게 어떤 사람일까",P([viewAB,viewBA])))}
   ${sec("gh-el","오행 비교",`<div class="gh-elgrid">${elementBars(r.aa,A)}${elementBars(r.ab,B)}${elementBars({count:sum},"두 사람 합계")}</div>`+blk("서로 채워 주는 기운",elText,sh("보완")))}
@@ -355,7 +357,7 @@ export function renderResult(r){
   const terms=markTerms(res);
   if(terms.length) res.querySelector(".share-end").insertAdjacentHTML("beforebegin",glossarySection(terms));
   initTermTips();
-  const L={"gh-top":"점수","gh-chem":"케미","gh-intro":"소개","gh-char":"성격","gh-el":"오행","gh-life":"생활","gh-fight":"다툼","gh-talk":"질문","gh-ddi":"띠","gh-date":r.relKey==="lover"?"데이트":"추천","gh-flow":"흐름","gh-advice":"조언"};
+  const L={"gh-top":"점수","gh-chem":"케미","gh-ss":"신살","gh-intro":"소개","gh-char":"성격","gh-el":"오행","gh-life":"생활","gh-fight":"다툼","gh-talk":"질문","gh-ddi":"띠","gh-date":r.relKey==="lover"?"데이트":"추천","gh-flow":"흐름","gh-advice":"조언"};
   if(terms.length) L.glossary="용어";
   buildNav(res,Object.entries(L).map(([id,label])=>({el:document.getElementById(id),label})));
   scrollToResult(res);
