@@ -1641,3 +1641,26 @@ section.advice h2{font-size:21px}
 @media (max-width:600px){.mx-name{font-size:25px}.mx-stem,.mx-type{width:88px;height:88px;border-radius:22px}.mx-stem b{font-size:38px}.mx-type b{font-size:23px}.mx-ax{grid-template-columns:1fr 34px 42px 34px;padding:6px 8px}}
 :root[data-theme="dark"] .mx-t{background:var(--surface)}
 .mx-f2 .seg span{white-space:nowrap;padding-left:16px;padding-right:16px}
+/* 우리 모임 궁합 장식: 세 원을 더 겹치고 사람 모양을 가운데 쪽으로 (2026-11-12 운영자 '너무 떨어져 있음') */
+.gdeco .vn.a{left:30px!important;top:10px!important}.gdeco .vn.b{right:30px!important;top:10px!important}.gdeco .vn.c{left:68px!important;top:66px!important}
+.gdeco .vn.a i{transform:translate(-6px,-4px)!important}.gdeco .vn.b i{transform:translate(6px,-4px)!important}.gdeco .vn.c i{transform:translateY(8px)!important}
+.gdeco .vn-h{top:56px!important}
+
+/* ===== 🔮 나의 신살 (2026-11-12, js/sinsal.js) ===== */
+.ss-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.ss-card{background:var(--bg);border-radius:18px;padding:14px 16px;box-shadow:0 4px 14px rgba(28,36,56,.07);border:1px solid var(--line)}
+.ss-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.ss-ic{flex:none;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;font-size:23px;background:#FDEFF1}
+.ss-good .ss-ic{background:linear-gradient(160deg,#FFF6DA,#FFE9A8)}.ss-charm .ss-ic{background:linear-gradient(160deg,#FFE6EE,#FFCCDA)}
+.ss-trait .ss-ic{background:linear-gradient(160deg,#EEE8FF,#DDD3FA)}.ss-care .ss-ic{background:linear-gradient(160deg,#E4F1FF,#CFE3FB)}
+.ss-head>div{flex:1;min-width:0}
+.ss-head b{font-size:17px;font-weight:900}
+.ss-h{font-size:12px;color:var(--sub);margin-left:4px}
+.ss-pos{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
+.ss-pos i{font-style:normal;font-size:11px;font-weight:800;color:var(--sub);background:var(--surface);border-radius:99px;padding:1px 8px}
+.ss-tag{flex:none;align-self:flex-start;font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:99px;background:var(--surface);color:var(--sub)}
+.ss-good .ss-tag{background:#FFF3CC;color:#9A6B00}.ss-charm .ss-tag{background:#FFE3EA;color:#C2185B}.ss-trait .ss-tag{background:#EEE8FF;color:#5B44B8}.ss-care .ss-tag{background:#E4F1FF;color:#2F4A8A}
+.ss-d{margin:0 0 8px;font-size:14.5px;font-weight:700;line-height:1.55}
+.ss-u,.ss-c{margin:6px 0 0;font-size:13.5px;line-height:1.55;color:var(--ink)}
+.ss-u b,.ss-c b{display:block;font-size:12px;color:var(--sub);margin-bottom:1px}
+@media (max-width:640px){.ss-grid{grid-template-columns:1fr}}

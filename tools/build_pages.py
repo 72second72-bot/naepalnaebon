@@ -137,7 +137,7 @@ def page(path,title,desc,body,og="og.png",depth=1):
 <div class="wrap" style="padding-top:20px"><div class="topbar"><a class="brand" href="{up}">내팔<b>내본</b></a>{NAV.nav_html(path,up,DDI_Y)}</div></div>
 <main class="seo"><div class="wrap">
 {body}
-<p class="foot-links"><a href="{up}">사주 보기</a> · <a href="{up}gunghap.html">궁합 보기</a> · <a href="{up}{DDI_Y}/">{DDI_Y} 띠별 운세</a> · <a href="{up}ilju/">60일주 풀이</a> · <a href="{up}gunghap-ddi/">띠 궁합</a> · <a href="{up}group.html">단톡방 궁합</a> · <a href="{up}character.html">사주 캐릭터</a> · <a href="{up}mbti.html">MBTI × 사주</a> · <a href="{up}blog/">읽을거리</a> · <a href="{up}terms/">사주 용어 사전</a> · <a href="{up}guide.html">이용 안내</a> · <a href="{up}privacy.html">개인정보처리방침</a></p>
+<p class="foot-links"><a href="{up}">사주 보기</a> · <a href="{up}gunghap.html">궁합 보기</a> · <a href="{up}{DDI_Y}/">{DDI_Y} 띠별 운세</a> · <a href="{up}ilju/">60일주 풀이</a> · <a href="{up}gunghap-ddi/">띠 궁합</a> · <a href="{up}group.html">우리 모임 궁합</a> · <a href="{up}character.html">사주 캐릭터</a> · <a href="{up}mbti.html">MBTI × 사주</a> · <a href="{up}blog/">읽을거리</a> · <a href="{up}terms/">사주 용어 사전</a> · <a href="{up}guide.html">이용 안내</a> · <a href="{up}privacy.html">개인정보처리방침</a></p>
 </div></main>
 <script type="module">import {{initTheme}} from "{up}js/theme.js"; import {{trackVisit}} from "{up}js/stats.js"; initTheme(); trackVisit("{esc(path.split('/')[0] or 'seo')}");</script>
 </body>

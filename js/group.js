@@ -1,4 +1,4 @@
-// ===== 우리 모임 케미 지도 (group.html, 2026-11-06 운영자 승인: 단톡방 궁합) =====
+// ===== 우리 모임 케미 지도 (group.html, 2026-11-06 운영자 승인: 우리 모임 궁합) =====
 // 3~8명의 이름(별명)·생년월일로 두 사람씩 궁합(궁합 보기와 같은 공식, 관계=친구·시간 모름·서울)을 모두 계산해
 // 모임 점수 · 케미 지도(점수표) · 찰떡 콤비/티격태격 콤비 · 한 사람씩 모임 속 역할 · 모임에 부족한 기운을 보여 준다.
 // 공유 링크 #g=코드(이름·성별·양음력·생년월일 목록). 서버에는 '몇 명 모임을 실행했는지'만 세고 생년월일은 보내지 않는다.
@@ -102,7 +102,7 @@ function resultHTML(G,title){
   const head=`<tr><th></th>${ps.map((p,i)=>`<th scope="col">${nm(i)}</th>`).join("")}</tr>`;
   const rows=ps.map((p,i)=>`<tr><th scope="row">${nm(i)}</th>${ps.map((q,j)=>i===j?`<td class="g-me">—</td>`:`<td class="g-b${band(S[i][j])}">${S[i][j]}</td>`).join("")}</tr>`).join("");
   const roles=ps.map((p,i)=>{ const s=ch[i].dayP.s, [ic,rn,rd]=ROLE[s]; return `<li><span class="g-ric">${ic}</span><div><b>${nm(i)} · ${rn}</b><p>${rd}</p><p class="small">찰떡 짝꿍: <b>${nm(best[i])}</b> (${S[i][best[i]]}점) · ${esc(gzKr(ch[i].dayP))}일주 · ${ANIMALS[ch[i].yearP.b]}띠</p></div></li>`; }).join("");
-  // 첫 화면 카드 (2026-11-11 운영자 '단톡방 궁합도 궁합 첫 화면처럼'): 모임 유형 → 큰 점수·하트·평균 막대 → 콤비 카드·점수표 → 역할
+  // 첫 화면 카드 (2026-11-11 운영자 '우리 모임 궁합도 궁합 첫 화면처럼'): 모임 유형 → 큰 점수·하트·평균 막대 → 콤비 카드·점수표 → 역할
   const GRADE=["","노력형 모임","맞춰 가는 모임","잘 맞는 모임","아주 잘 맞는 모임","환상의 케미 모임"];
   const avgAll=SCORE_BANDS.reduce((t,[b,sh])=>t+(b+5)*sh,0)/SCORE_BANDS.reduce((t,[,sh])=>t+sh,0), pos=v=>((Math.min(100,Math.max(50,v))-50)/50*100).toFixed(1);
   return `<section class="r-hero g-hero"><div class="wrap" id="gCap"><div class="top-card gh-top-card g-top-card">
@@ -156,7 +156,7 @@ async function run(fromLink){
   const storyEl=()=>{   // 인스타 스토리용 세로 카드
     const box=document.createElement("div"); box.className="story-card g-story";
     const nm=i=>esc(ps[i].name), hi=G.pairs[0], lo=G.pairs[G.pairs.length-1], [gic,gname]=GROUP_TYPE[G.top];
-    box.innerHTML=`<div class="sc-head"><span class="sc-brand">내팔<b>내본</b></span><span class="sc-tag">👥 단톡방 궁합</span></div>
+    box.innerHTML=`<div class="sc-head"><span class="sc-brand">내팔<b>내본</b></span><span class="sc-tag">👥 우리 모임 궁합</span></div>
       <div class="sc-body"><p class="sc-who">${title?esc(title)+" · ":""}${ps.length}명의 케미 지도</p>
         <div class="sc-score"><b>${G.avg}</b><span>점</span></div><h2>${gic} ${gname}</h2>
         <div class="g-duo"><div class="g-good">💞 찰떡 콤비<br><b>${nm(hi.i)} × ${nm(hi.j)}</b></div><div class="g-bad">⚡ 티격태격 콤비<br><b>${nm(lo.i)} × ${nm(lo.j)}</b></div></div>
