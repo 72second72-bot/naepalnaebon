@@ -74,7 +74,7 @@ export function detailHTML(ch,an,gender,nm,evals,cur){
   const topGroup=Object.entries(g).sort((a,b)=>b[1]-a[1])[0][0];
   const sinsal=natalSinsal(ch).slice(0,2);
   const johu=(JOHU[STEM_H[ds]]||{})[SEASON[ch.monthP.b]];
-  const sec1=P([`${nm}은 ${gzKr(ch.dayP)}일주예요. `+il.n, johu, TOP_GROUP_DEEP[topGroup], ...sinsal.map(s=>SINSAL[s])]);
+  const sec1=P([`${nm}은 ${gzKr(ch.dayP)}일주예요. `+il.n, johu, TOP_GROUP_DEEP[topGroup]]);
 
   // 사주의 짜임새
   const pats=chartPatterns(an);

@@ -16,6 +16,7 @@ import {PLACES} from "./person.js";
 import {saveSaju, renderHistory, lastMe} from "./history.js";
 import {yearHTML, wireYear, targetYear} from "./year.js";
 import {charHTML, wireChar} from "./character.js";
+import {sinsalHTML} from "./sinsal.js";
 
 const form=$("#person");
 
@@ -54,6 +55,7 @@ function decorate(f){
     sum?.insertAdjacentHTML("afterend",charHTML(ch,an,"나")); wireChar(res,url,title);   // 사주 캐릭터 카드 (js/character.js)
     const g=hero.querySelector(".gauges-wrap"), chSec=res.querySelector("section.char");
     if(g&&chSec){ const m=document.createElement("section"); m.className="month-now"; m.innerHTML='<div class="wrap"></div>'; m.firstChild.appendChild(g); chSec.after(m); }
+    secBy("타고난 성향")?.insertAdjacentHTML("afterend",sinsalHTML(ch,f.gender,who));   // 🔮 나의 신살 (js/sinsal.js, 2026-11-12)
     const before=secBy("한눈에 보는 월별 운")||secBy("종합 정리");
     if(before){ before.insertAdjacentHTML("beforebegin",yearHTML(f,ch,an,who)); } else hero.insertAdjacentHTML("afterend",yearHTML(f,ch,an,who));
     wireYear(res);
@@ -136,7 +138,7 @@ function wireSummary(res){
 // ① 한눈에 ② 나는 어떤 사람 ③ 연애와 사람 ④ 일·돈·건강 ⑤ 운의 흐름 + 마무리. 상세 풀이 문단은 각 장의 '더 읽기'로 나눠 넣고, 종합 정리는 30초 요약과 겹쳐 뺌
 const CHAPTERS=[
   {id:"ch-top",nav:"한눈에"},
-  {id:"ch-me",nav:"나",no:1,t:"나는 어떤 사람",d:"능력치 · 타고난 성향 · 사주 짜임새"},
+  {id:"ch-me",nav:"나",no:1,t:"나는 어떤 사람",d:"능력치 · 타고난 성향 · 나의 신살"},
   {id:"ch-love",nav:"연애",no:2,t:"연애와 사람",d:"연애 성향 · 나와 찰떡인 사람"},
   {id:"ch-work",nav:"일·돈·건강",no:3,t:"일 · 돈 · 건강",d:"운의 열쇠 · 일과 재물 · 건강 관리"},
   {id:"ch-flow",nav:"흐름",no:4,t:"운의 흐름",d:"10년 대운 → 신년운세 → 월별 → 오늘"},
@@ -263,7 +265,7 @@ function organize(res){
   buildTop(res);
   const groups={
     "ch-top":[S("r-hero"),S("summary"),S("char"),S("month-now")],
-    "ch-me":[S("ability"),trait],
+    "ch-me":[S("ability"),trait,S("sinsal")],
     "ch-love":[love,S("match"),S("invite")],
     "ch-work":[life],
     "ch-flow":[daeun,S("ny"),heat,S("myday")],
