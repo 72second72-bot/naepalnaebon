@@ -1,16 +1,20 @@
 // ===== 그래프 부품: 육각형(레이더), 꺾은선, 반원 게이지 (모두 SVG, 색은 CSS 변수) =====
 
 // 육각형 레이더: axes=[{k:"이름", v:1~5}]
+let _rid=0;
 export function radarSVG(axes,label="그래프"){
-  const N=axes.length, R=90, C=120, pt=(i,v)=>{const a=-Math.PI/2+i*2*Math.PI/N; return [C+Math.cos(a)*R*v/5, C+Math.sin(a)*R*v/5];};
+  // 2026-11-12 디자인 보완: 칸을 번갈아 연하게 칠하고, 채움·선은 그라데이션, 4점 이상 점은 빛나게
+  const N=axes.length, R=90, C=120, id="rd"+(++_rid), pt=(i,v)=>{const a=-Math.PI/2+i*2*Math.PI/N; return [C+Math.cos(a)*R*v/5, C+Math.sin(a)*R*v/5];};
   const ring=v=>axes.map((_,i)=>pt(i,v).join(",")).join(" ");
   const poly=axes.map((a,i)=>pt(i,a.v).join(",")).join(" ");
   const labels=axes.map((a,i)=>{const [x,y]=pt(i,6.4); return `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle" class="rd-l">${a.k} <tspan class="rd-v">${a.v}</tspan></text>`;}).join("");
-  return `<svg viewBox="0 0 240 240" class="radar" role="img" aria-label="${label}: ${axes.map(a=>a.k+" "+a.v+"점").join(", ")}">
-    ${[1,2,3,4,5].map(v=>`<polygon points="${ring(v)}" class="rd-grid"/>`).join("")}
+  return `<svg viewBox="0 0 240 240" class="radar" role="img" aria-label="${label}: ${axes.map(a=>a.k+" "+a.v+"점").join(", ")}"><defs>
+    <linearGradient id="${id}f" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F0566A" stop-opacity=".45"/><stop offset="1" stop-color="#C2185B" stop-opacity=".3"/></linearGradient>
+    <linearGradient id="${id}s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F0566A"/><stop offset="1" stop-color="#C2185B"/></linearGradient></defs>
+    ${[5,4,3,2,1].map(v=>`<polygon points="${ring(v)}" class="rd-grid${v%2?" odd":""}"/>`).join("")}
     ${axes.map((_,i)=>{const [x,y]=pt(i,5); return `<line x1="${C}" y1="${C}" x2="${x}" y2="${y}" class="rd-axis"/>`;}).join("")}
-    <polygon points="${poly}" class="rd-fill"/>
-    ${axes.map((a,i)=>{const [x,y]=pt(i,a.v); return `<circle cx="${x}" cy="${y}" r="3.5" class="rd-dot"><title>${a.k} ${a.v}점</title></circle>`;}).join("")}
+    <polygon points="${poly}" fill="url(#${id}f)" stroke="url(#${id}s)" class="rd-fill2"/>
+    ${axes.map((a,i)=>{const [x,y]=pt(i,a.v); return `${a.v>=4?`<circle cx="${x}" cy="${y}" r="8" class="rd-glow"/>`:""}<circle cx="${x}" cy="${y}" r="${a.v>=4?4.5:3.5}" class="rd-dot${a.v>=4?" hi":""}"><title>${a.k} ${a.v}점</title></circle>`;}).join("")}
     ${labels}</svg>`;
 }
 
