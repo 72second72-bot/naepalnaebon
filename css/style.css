@@ -1701,3 +1701,7 @@ section.life .lg{gap:14px;align-items:start}
 .lk-chip.no{text-decoration:none!important}
 .lk-chip.no::before{content:"✕ ";color:#E5484D;font-weight:900}
 .lk-sets{grid-template-columns:repeat(auto-fit,minmax(240px,420px))!important}
+/* 멀리할 것 칩: ✕는 빼고 연한 회색 칩만 (2026-11-12 운영자 'X 중복') */
+.lk-chip.no::before{content:none!important}
+.lk-chip.no{background:#F4F1EF;color:#6B7180;border:1px dashed rgba(107,113,128,.35)}
+:root[data-theme="dark"] .lk-chip.no{background:rgba(255,255,255,.05);color:#9AA4B8}
