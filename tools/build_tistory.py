@@ -21,6 +21,8 @@ ROOT=BL.ROOT; SITE=BL.SITE
 OUT=os.path.join(ROOT,"tistory")
 START=date(2026,11,13)          # 첫 글 (금)
 DAYS={0,2,4}                     # 월·수·금
+TIME="19:30"                     # 예약 발행 시각 (한국)
+BATCH_N=12                       # 한 번에 예약 거는 글 수 (월·수·금 4주치)
 CATEGORY={"tip":"사주 깨알정보","why":"그럴 만한 이유","real":"생활 사주 꿀팁","rank":"띠별·일간별 순위","week":"이번 주 띠별 운세","ilju":"60일주 이야기"}
 INTRO={
  "tip":"사주 공부를 처음 하면 낯선 말이 많아요. 오늘은 알아 두면 운세 볼 때 훨씬 재밌어지는 이야기 하나를 쉽게 풀어 볼게요.",
@@ -46,12 +48,25 @@ def plan_days(today):
         d+=timedelta(days=1)
     return out
 
-def pick(cands,used,prev_kind):
-    pool=[p for p in cands if p["slug"] not in used]
-    for ok in (lambda p:p["kind"]!="rank" and p["kind"]!=prev_kind, lambda p:p["kind"]!="rank", lambda p:True):
-        c=[p for p in pool if ok(p)]
-        if c: return max(c,key=lambda p:(p["date"],p["kind"]))
-    return None
+SKIP_KINDS={"week"}   # 이번 주 운세는 날짜가 지나면 의미가 없어서 블로그 예약 글로는 안 씀
+
+def sub_kind(p):
+    # 깨알정보는 용어(tip·term)와 띠 궁합(tip·ddi)을 다른 종류로 봐서 골고루 섞음
+    if p["kind"]=="tip": return "tip_ddi" if "궁합" in p["cap"].split(chr(10))[0] else "tip_term"
+    return p["kind"]
+
+def pick(cands,used,recent):
+    """recent: 최근에 고른 종류(sub_kind) 목록. 가장 덜 쓴 종류에서 가장 새 글을 고름. 순위표는 다른 글이 없을 때만"""
+    if isinstance(recent,str) or recent is None: recent=[recent] if recent else []
+    pool=[p for p in cands if p["slug"] not in used and p["kind"] not in SKIP_KINDS]
+    main=[p for p in pool if p["kind"]!="rank"] or pool
+    if not main: return None
+    win=recent[-5:]
+    def key(p):
+        k=sub_kind(p)
+        last=max([i for i,x in enumerate(win) if x==k],default=-1)
+        return (win.count(k), last, -p["date"].toordinal())
+    return min(main,key=key)
 
 def absolutize(h):
     # 읽을거리 본문의 상대 주소(../xxx)를 사이트 전체 주소로
@@ -113,6 +128,7 @@ def blog_title(p,title):
     if k=="ilju": return f"{t} 성격·연애·재물운 정리 (60일주 이야기)"
     if k=="why": return f"{t} | 심리로 보는 사주"
     if k=="real": return f"{t} | 생활 사주 꿀팁"
+    if k=="rank": return re.sub(r"^\d+월 \d+일 오늘의 순위표\s*·\s*","",t)+" (재미로 보는 순위)"
     return t
 
 def extra(p,title):
@@ -175,7 +191,7 @@ h1{{font-size:22px}}.card{{background:#fff;border-radius:16px;box-shadow:0 4px 1
 button{{border:0;border-radius:99px;padding:7px 14px;font-weight:800;background:linear-gradient(135deg,#E5484D,#C2185B);color:#fff;cursor:pointer}}
 textarea{{width:100%;height:110px;font-size:12px;border:1px solid #eee;border-radius:10px}}.pv{{border-top:1px dashed #eee;margin-top:10px;padding-top:6px;max-height:420px;overflow:auto}}
 .pv img{{max-width:240px!important}}details summary{{cursor:pointer;font-weight:700}}small{{color:#888}}</style></head><body><main>
-<h1>📝 티스토리 올릴 글</h1><p><small>월·수·금에 한 편씩 자동으로 준비돼요. 맨 위가 가장 최근 글이에요. 티스토리 글쓰기에서 오른쪽 위 ‘기본모드’를 <b>HTML</b>로 바꾼 뒤 본문을 붙여 넣으세요. 이 페이지는 검색에 나오지 않아요.</small></p>
+<h1>📝 티스토리 올릴 글</h1><p><small>월·수·금 저녁 {time}에 한 편씩, 여러 편을 묶어 티스토리 ‘예약 발행’으로 걸어 둬요(묶음: tistory/batch.json). 맨 위가 가장 늦은 날짜예요. 티스토리 글쓰기에서 오른쪽 위 ‘기본모드’를 <b>HTML</b>로 바꾼 뒤 본문을 붙여 넣으세요. 이 페이지는 검색에 나오지 않아요.</small></p>
 {cards}
 </main><script>
 document.querySelectorAll("button[data-c]").forEach(b=>b.onclick=async()=>{{const t=document.getElementById(b.dataset.c).value;try{{await navigator.clipboard.writeText(t);b.textContent="복사했어요 ✓";}}catch(e){{prompt("복사하세요",t);}}}});
@@ -183,7 +199,7 @@ document.querySelectorAll("button[data-c]").forEach(b=>b.onclick=async()=>{{cons
 
 def card(x,i,open_):
     e=html.escape
-    return f'''<div class="card"><p class="k">{x["day"]} · {e(x["category"])}{" · 다음에 올릴 글" if x["day"]>kst_today().isoformat() else ""}</p>
+    return f'''<div class="card"><p class="k">{x["day"]} · {e(x["category"])}{f" · 예약 {TIME}" if x["day"]>kst_today().isoformat() else ""}</p>
 <div class="row"><b>{e(x["title"])}</b></div>
 <textarea id="t{i}" hidden>{e(x["title"])}</textarea><textarea id="g{i}" hidden>{e(",".join(x["tags"]))}</textarea>
 <div class="row"><button data-c="t{i}">제목 복사</button><button data-c="h{i}">본문 HTML 복사</button><button data-c="g{i}">태그 복사</button><small>카테고리: {e(x["category"])}</small></div>
@@ -194,12 +210,13 @@ def run():
     allp=BL.posts()
     plan=load(os.path.join(OUT,"plan.json"),[])
     done={x["day"] for x in plan}; used={x["slug"] for x in plan}
-    prev=plan[-1]["kind"] if plan else None
+    by0={q["slug"]:q for q in allp}
+    prev=[sub_kind(by0[x["slug"]]) for x in sorted(plan,key=lambda x:x["day"]) if x["slug"] in by0]
     for d in plan_days(kst_today()+timedelta(days=3)):   # 다가오는 올릴 날 글도 미리 준비(사흘 앞까지)
         if d.isoformat() in done: continue
         p=pick([q for q in allp if q["date"]<d],used,prev)
         if not p: continue
-        plan.append({"day":d.isoformat(),"slug":p["slug"],"kind":p["kind"]}); used.add(p["slug"]); prev=p["kind"]
+        plan.append({"day":d.isoformat(),"slug":p["slug"],"kind":p["kind"]}); used.add(p["slug"]); prev.append(sub_kind(p))
     plan.sort(key=lambda x:x["day"])
     json.dump(plan,io.open(os.path.join(OUT,"plan.json"),"w",encoding="utf-8"),ensure_ascii=False,indent=1)
     by={q["slug"]:q for q in allp}; made=[]
@@ -212,9 +229,57 @@ def run():
     today=kst_today().isoformat()
     cur=[m for m in made if m["day"]<=today] or made[-1:]
     if cur: json.dump(cur[0],io.open(os.path.join(OUT,"latest.json"),"w",encoding="utf-8"),ensure_ascii=False,indent=1)
-    cards="".join(card(m,i,i==0) for i,m in enumerate(made[:15])) or "<p>아직 준비된 글이 없어요.</p>"
-    io.open(os.path.join(OUT,"index.html"),"w",encoding="utf-8",newline="\n").write(PAGE.format(cards=cards))
+    cards="".join(card(m,i,False) for i,m in enumerate(made[:40])) or "<p>아직 준비된 글이 없어요.</p>"
+    io.open(os.path.join(OUT,"index.html"),"w",encoding="utf-8",newline="\n").write(PAGE.format(cards=cards,time=TIME))
     return len(made)
 
+def next_days(start,n):
+    d=start; out=[]
+    while len(out)<n:
+        if d.weekday() in DAYS: out.append(d)
+        d+=timedelta(days=1)
+    return out
+
+def batch(n=BATCH_N):
+    """예약 발행 묶음 (2026-11-12 운영자: '여러 개 만들어서 예약 발행으로 걸어 두기, 다 올라갈 때쯤 다시 물어봐')
+    지난 묶음 다음 날(또는 내일)부터 올리는 날 n개에 글을 정해 tistory/batch.json으로 낸다.
+    이미 정해진 날(plan.json)은 그대로 두고, 빈 날은 지금까지 나온 글 중 안 쓴 글을 고른다."""
+    today=kst_today()
+    hist=load(os.path.join(OUT,"batches.json"),[])
+    start=today+timedelta(days=1)
+    if hist: start=max(start,date.fromisoformat(hist[-1]["last"])+timedelta(days=1))
+    days=next_days(start,n)
+    allp=BL.posts(); by={q["slug"]:q for q in allp}
+    plan=load(os.path.join(OUT,"plan.json"),[])
+    pd={x["day"]:x for x in plan}; used={x["slug"] for x in plan}
+    prev=[sub_kind(by[x["slug"]]) for x in sorted(plan,key=lambda x:x["day"]) if x["day"]<days[0].isoformat() and x["slug"] in by]
+    for d in days:
+        k=d.isoformat()
+        if k in pd:
+            if pd[k]["slug"] in by: prev.append(sub_kind(by[pd[k]["slug"]]))
+            continue
+        p=pick([q for q in allp if q["date"]<=today],used,prev)
+        if not p: break
+        pd[k]={"day":k,"slug":p["slug"],"kind":p["kind"]}; used.add(p["slug"]); prev.append(sub_kind(p))
+    plan=sorted(pd.values(),key=lambda x:x["day"])
+    json.dump(plan,io.open(os.path.join(OUT,"plan.json"),"w",encoding="utf-8"),ensure_ascii=False,indent=1)
+    posts=[]
+    for d in days:
+        x=pd.get(d.isoformat())
+        if not x or x["slug"] not in by: continue
+        m=make(by[x["slug"]],d); m["publish_at"]=f'{m["day"]} {TIME}'; posts.append(m)
+    if not posts: print("예약할 글이 없어요"); return 0
+    out={"made":today.isoformat(),"first":posts[0]["day"],"last":posts[-1]["day"],"time":TIME,"count":len(posts),"posts":posts}
+    json.dump(out,io.open(os.path.join(OUT,"batch.json"),"w",encoding="utf-8"),ensure_ascii=False,indent=1)
+    hist.append({k:out[k] for k in ("made","first","last","count")})
+    json.dump(hist,io.open(os.path.join(OUT,"batches.json"),"w",encoding="utf-8"),ensure_ascii=False,indent=1)
+    run()
+    print(f"예약 묶음 {len(posts)}편: {out['first']} ~ {out['last']} {TIME}")
+    for m in posts: print(" ",m["publish_at"],m["category"],"|",m["title"])
+    return len(posts)
+
 if __name__=="__main__":
-    print("티스토리 글",run(),"편")
+    if len(sys.argv)>1 and sys.argv[1]=="batch":
+        batch(int(sys.argv[2]) if len(sys.argv)>2 else BATCH_N)
+    else:
+        print("티스토리 글",run(),"편")
