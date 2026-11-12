@@ -102,7 +102,7 @@ function resultHTML(G,title){
   const hi=pairs[0], lo=pairs[pairs.length-1];
   const mine=ps.map((_,i)=>({i,v:Math.round(S[i].reduce((t,v)=>t+(v||0),0)/(n-1))})).sort((a,b)=>b.v-a.v);   // 사람별 평균 궁합 (2026-11-12)
   const pk=(i,j)=>(i===hi.i&&j===hi.j)||(i===hi.j&&j===hi.i)?" g-best":(i===lo.i&&j===lo.j)||(i===lo.j&&j===lo.i)?" g-worst":"";
-  const head=`<tr><th></th>${ps.map((p,i)=>`<th scope="col">${nm(i)}</th>`).join("")}</tr>`;
+  const head=`<tr><th></th>${ps.map((p,i)=>`<th scope="col" title="${nm(i)}">${n>=6&&ps[i].name.length>2?esc(ps[i].name.slice(0,2)):nm(i)}</th>`).join("")}</tr>`;
   const rows=ps.map((p,i)=>`<tr><th scope="row">${nm(i)}</th>${ps.map((q,j)=>i===j?`<td class="g-me">—</td>`:`<td class="g-b${band(S[i][j])}${pk(i,j)}">${S[i][j]}</td>`).join("")}</tr>`).join("");
   const roles=ps.map((p,i)=>{ const s=ch[i].dayP.s, [ic,rn,rd]=ROLE[s]; return `<li><span class="g-ric">${ic}</span><div><b>${nm(i)} · ${rn}</b><p>${rd}</p><p class="small">찰떡 짝꿍: <b>${nm(best[i])}</b> (${S[i][best[i]]}점) · ${esc(gzKr(ch[i].dayP))}일주 · ${ANIMALS[ch[i].yearP.b]}띠</p></div></li>`; }).join("");
   // 첫 화면 카드 (2026-11-11 운영자 '우리 모임 궁합도 궁합 첫 화면처럼'): 모임 유형 → 큰 점수·하트·평균 막대 → 콤비 카드·점수표 → 역할
