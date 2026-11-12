@@ -1664,3 +1664,40 @@ section.advice h2{font-size:21px}
 .ss-u,.ss-c{margin:6px 0 0;font-size:13.5px;line-height:1.55;color:var(--ink)}
 .ss-l{display:block;font-size:12px;color:var(--sub);margin-bottom:1px}
 @media (max-width:640px){.ss-grid{grid-template-columns:1fr}}
+
+/* ===== 운의 열쇠 다시 그리기 (2026-11-12 운영자 '디자인·표현 아쉬움', render.js lifeHTML) ===== */
+section.life .lbox{border-radius:20px;padding:18px 18px 16px;background:var(--bg);border:1px solid var(--line);box-shadow:0 4px 14px rgba(28,36,56,.05)}
+section.life .lbox h3{display:flex;align-items:center;gap:8px;font-size:17px;margin:0 0 12px}
+.lk-ic{font-size:18px}
+.lk-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.lk-list li{position:relative;padding:9px 12px 9px 34px;border-radius:12px;background:var(--surface);font-size:14.5px;line-height:1.5}
+.lk-list li::before{content:"";position:absolute;left:12px;top:15px;width:10px;height:10px;border-radius:50%;background:#2E9B72}
+.lbox.bad .lk-list li::before{background:#E5484D}
+.lk-h{font-size:18px;margin:26px 0 12px}
+.lk-sets{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:22px}
+.lk-set{border-radius:20px;padding:14px 16px;background:linear-gradient(160deg,#FFF6F7,#FDEFF1);box-shadow:0 6px 18px rgba(194,24,91,.08)}
+.lk-set.el-bg-목{background:linear-gradient(160deg,#EDF8F2,#D8F0E4)}.lk-set.el-bg-화{background:linear-gradient(160deg,#FFF0EC,#FFDCD2)}.lk-set.el-bg-토{background:linear-gradient(160deg,#FFF7E6,#F8E8C4)}.lk-set.el-bg-금{background:linear-gradient(160deg,#F3F5F8,#E3E7EE)}.lk-set.el-bg-수{background:linear-gradient(160deg,#ECF1FB,#D9E3F6)}
+.lk-el{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.lk-el img{width:36px;height:36px;padding:4px;border-radius:12px;background:#fff;box-shadow:0 2px 6px rgba(28,36,56,.1)}
+.lk-el b{font-size:16px;font-weight:900}.lk-el small{margin-left:auto;font-size:11.5px;font-weight:800;color:var(--sub)}
+.lk-row{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px dashed rgba(28,36,56,.1)}
+.lk-k{flex:none;width:34px;font-size:12px;font-weight:800;color:var(--sub)}
+.lk-colors{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.lk-colors i{display:inline-block;width:18px;height:18px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.lk-colors em{font-style:normal;font-size:13px;font-weight:700;margin-left:-6px}
+.lk-v{font-size:14px;font-weight:700}
+.lk-nums{display:flex;gap:6px}.lk-nums b{min-width:30px;height:30px;padding:0 6px;border-radius:10px;background:#fff;display:grid;place-items:center;font-size:17px;font-weight:900;color:#C2185B;box-shadow:0 2px 6px rgba(28,36,56,.08)}
+.lk-cat{margin:0 0 12px}
+.lk-cl{margin:0 0 6px;font-size:13px;font-weight:800;color:var(--sub)}
+.lk-chips{display:flex;flex-wrap:wrap;gap:6px}
+.lk-chip{font-size:13.5px;font-weight:700;padding:6px 11px;border-radius:99px;background:#EDF8F2;color:#1E6B4E;line-height:1.3}
+.lk-chip.no{background:var(--surface);color:var(--sub);text-decoration:line-through;text-decoration-color:rgba(214,48,75,.45)}
+.lk-more{display:contents}.lk-more>summary{list-style:none;cursor:pointer;font-size:13px;font-weight:800;padding:6px 11px;border-radius:99px;background:#fff;border:1px dashed var(--line);color:#C2185B}
+.lk-more>summary::-webkit-details-marker{display:none}.lk-more[open]>summary{display:none}
+.lk-note{margin:8px 0 0;font-size:13.5px;color:var(--sub);line-height:1.6}
+section.life .lg{gap:14px;align-items:start}
+:root[data-theme="dark"] .lk-chip{background:rgba(46,155,114,.15);color:#7FD9B0}
+:root[data-theme="dark"] .lk-set{background:rgba(255,255,255,.05)!important}
+.lk-chip.no{text-decoration:none!important}
+.lk-chip.no::before{content:"✕ ";color:#E5484D;font-weight:900}
+.lk-sets{grid-template-columns:repeat(auto-fit,minmax(240px,420px))!important}

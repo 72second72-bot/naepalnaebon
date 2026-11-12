@@ -7,6 +7,15 @@ import {detailHTML, chartPatterns, natalSinsal} from "./detail.js";
 import {radarSVG, lineSVG, gaugeSVG} from "./charts.js";
 import {PATTERNS} from "./detail_texts.js";
 
+// 운의 열쇠 칩·색 (2026-11-12 운영자 '디자인과 표현이 아쉬움')
+const EL_IMG={목:"wood",화:"fire",토:"earth",금:"metal",수:"water"};
+const SWATCH={초록:"#3BA55C",청록:"#1FA39A",빨강:"#E5484D",주황:"#F08A24",보라:"#8E5BD9",노랑:"#F2C230",베이지:"#E8D3B0",갈색:"#9A6B3F",흰색:"#FFFFFF",은색:"#C7CCD4",금색:"#D4AF37",검정:"#1C1C1C",남색:"#2F3E8A"};
+const splitItems=arr=>[...new Set(arr.join(", ").replace(/그리고 /g,"").split(/,\s*/).map(x=>x.trim()).filter(Boolean))];
+function chipRow(ic,label,arr,bad){
+  const items=splitItems(arr), SHOW=6, more=items.length-SHOW;
+  const chip=x=>`<span class="lk-chip${bad?" no":""}">${x}</span>`;
+  return `<div class="lk-cat"><p class="lk-cl">${ic} ${label}</p><div class="lk-chips">${items.slice(0,SHOW).map(chip).join("")}${more>0?`<details class="lk-more"><summary>+${more}</summary>${items.slice(SHOW).map(chip).join("")}</details>`:""}</div></div>`;
+}
 export function lifeHTML(ch,an,gender,nm){
   const le=lifeElements(ch,an);
   const goodG=[...new Set(le.good.map(le.grp))], badG=[...new Set(le.bad.map(le.grp))];
@@ -31,34 +40,27 @@ export function lifeHTML(ch,an,gender,nm){
   <section class="life"><div class="wrap">
     <h2>평생 지니고 갈 운의 열쇠</h2>
     <p class="sec-desc">${nm}에게 힘이 되는 기운은 <b>${good.map(e=>`${e}(${EL_HANJA[e]})`).join("·")}</b>, 과하면 짐이 되는 기운은 ${bad.length?`<b>${bad.map(e=>`${e}(${EL_HANJA[e]})`).join("·")}</b>${J(bad[bad.length-1],"이에요","예요")}`:"뚜렷하지 않아요"}. 아래 내용은 모두 이 균형에서 나왔어요. 힘이 되는 기운은 대개 사주에 <b>적어서 채워 주면 좋은 기운</b>이라, 능력치에서 점수가 낮은 쪽이 여기서 ‘좋은 일’로 나오기도 해요.</p>
-    <div class="lg">
-      <div class="lbox good">
-        <h3>평생 좋은 일</h3>
-        <ul>${li(goodList)}</ul>
-      </div>
-      <div class="lbox bad">
-        <h3>평생 조심할 일</h3>
-        <ul>${li(badList.length?badList:["크게 치우친 기운이 없어, 무리하지 않는 것만 지키면 돼요"])}</ul>
-      </div>
+    <div class="lg lg-top">
+      <div class="lbox good"><h3>평생 좋은 일</h3><ul class="lk-list">${li(goodList)}</ul></div>
+      <div class="lbox bad"><h3>평생 조심할 일</h3><ul class="lk-list">${li(badList.length?badList:["크게 치우친 기운이 없어, 무리하지 않는 것만 지키면 돼요"])}</ul></div>
     </div>
+    <h3 class="lk-h">🍀 나의 행운 세트</h3>
+    <div class="lk-sets">${good.map(e=>{ const L=EL_LUCK[e]; return `<div class="lk-set el-bg-${e}">
+      <div class="lk-el"><img src="img/el/${EL_IMG[e]}.png" alt="" width="34" height="34"><b>${e}(${EL_HANJA[e]})</b><small>힘이 되는 기운</small></div>
+      <div class="lk-row"><span class="lk-k">색</span><span class="lk-colors">${L.color.split("·").map(c=>`<i style="--c:${SWATCH[c]||"#ccc"}"></i><em>${c}</em>`).join("")}</span></div>
+      <div class="lk-row"><span class="lk-k">방향</span><span class="lk-v">🧭 ${L.dir}</span></div>
+      <div class="lk-row"><span class="lk-k">숫자</span><span class="lk-nums">${L.num.split(/,\s*/).map(n=>`<b>${n}</b>`).join("")}</span></div></div>`; }).join("")}</div>
     <div class="lg">
       <div class="lbox good">
         <h3>가까이하고 자주 하면 좋은 것</h3>
-        <dl class="kv">
-          <dt>일·활동</dt><dd>${goodLuck.map(x=>x.acts).join(", ")}</dd>
-          <dt>물건</dt><dd>${goodLuck.map(x=>x.things).join(", ")}</dd>
-          <dt>사람</dt><dd>${[...peopleGood,...goodLuck.map(x=>x.people)].join(", ")}</dd>
-          <dt>행운 색·방향·숫자</dt><dd>${goodLuck.map(x=>`${x.color} / ${x.dir} / ${x.num}`).join(" · ")}</dd>
-        </dl>
+        ${chipRow("🏃","일·활동",goodLuck.map(x=>x.acts))}
+        ${chipRow("🎁","물건",goodLuck.map(x=>x.things))}
+        ${chipRow("🤝","사람",[...peopleGood,...goodLuck.map(x=>x.people)])}
         ${luckShop(good.filter(e=>an.count[e]<3))}
       </div>
       <div class="lbox bad">
         <h3>멀리하면 좋은 것</h3>
-        <dl class="kv">
-          <dt>일·활동</dt><dd>${badAv.length?badAv.map(x=>x.acts).join(", "):"특별히 피할 것은 없어요"}</dd>
-          <dt>물건</dt><dd>${badAv.length?badAv.map(x=>x.things).join(", "):"—"}</dd>
-          <dt>사람</dt><dd>${badAv.length?[...badAv.map(x=>x.people)].join(", ")+(peopleBad.length?`. 또 ${peopleBad.join(", ")}${J(peopleBad[peopleBad.length-1],"과는","와는")} 일이나 돈이 얽히지 않게 선을 지키는 게 좋아요`:""):"—"}</dd>
-        </dl>
+        ${badAv.length?chipRow("🏃","일·활동",badAv.map(x=>x.acts),true)+chipRow("🎁","물건",badAv.map(x=>x.things),true)+chipRow("🤝","사람",[...badAv.map(x=>x.people),...peopleBad],true)+(peopleBad.length?`<p class="lk-note">특히 ${peopleBad.join(", ")}${J(peopleBad[peopleBad.length-1],"과는","와는")} 일이나 돈이 얽히지 않게 선을 지키는 게 좋아요.</p>`:""):`<p class="lk-note">특별히 피할 것은 없어요. 무리하지 않는 것만 지키면 돼요.</p>`}
       </div>
     </div>
   </div></section>`;
