@@ -128,6 +128,9 @@ def run():
     try:
         import build_rss; build_rss.run()
     except Exception as e: print("rss 건너뜀:",e)
+    try:
+        import build_tistory; print("티스토리 글",build_tistory.run(),"편")
+    except Exception as e: print("티스토리 건너뜀:",e)
     return len(ps)
 
 if __name__=="__main__":
