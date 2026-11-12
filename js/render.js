@@ -75,8 +75,9 @@ export function daeunLifeHTML(ch,an,gender,birthY,cur,nm="당신"){
     <div class="du${i===cur?" cur":""}">
       <div class="age">${d.age}세~</div>
       ${glyphBox(d.p.s,true,"sm")}${glyphBox(d.p.b,false,"sm")}
-      <div class="dubar"><i class="${e.score>=4?"hi":""}" style="height:${e.score*20}%"></i></div>
-      <div class="god-l">${e.score}점</div>
+      ${i===cur?'<span class="du-now">지금</span>':""}
+      <div class="du-seg${e.score>=4?" hi":""}">${[1,2,3,4,5].map(k=>`<i class="${k<=e.score?"on":""}"></i>`).join("")}</div>
+      <div class="du-sc">${e.score}<small>점</small></div>
     </div>`).join("");
   const firstAge=ch.daeun[0].age;
   const pre=`<li class="dl-item"><div class="dl-head"><b>0~${firstAge-1}세</b><span class="small">${birthY}~${birthY+firstAge-1}년 · 태어난 달의 기운</span></div><p>첫 대운이 오기 전에는 태어난 달(${gzKr(ch.monthP)})의 기운 안에서 자라요. 부모와 환경의 영향을 가장 크게 받는 시기예요.</p></li>`;
@@ -172,8 +173,8 @@ export function render(data){
   const cellsH=heatEvals.map(({mo},i)=>(i===sepAt&&sepAt?'<th class="sep" aria-hidden="true"></th>':"")+
     `<th class="${mo.past?"past":isNow(mo)?"now":""}">${mo.past?'<span class="mtag">지난 달</span>':isNow(mo)?'<span class="mtag"><span class="now-pill">이번 달</span></span>':'<span class="mtag">&nbsp;</span>'}${label(mo)}<br><span class="hanja">${gzName(mo.p)}</span></th>`).join("");
   let heat=`<tr><th></th>${cellsH}</tr>`;
-  [["연애","l"],["일·재물","w"],["건강","h"]].forEach(([n,k])=>{
-    heat+=`<tr><th class="row">${n}</th>${heatEvals.map(({mo,ev},i)=>(i===sepAt&&sepAt?'<td class="sep" aria-hidden="true"></td>':"")+
+  [["연애","l","💞"],["일·재물","w","💼"],["건강","h","🍀"]].forEach(([n,k,ic])=>{
+    heat+=`<tr><th class="row"><span class="hr-ic">${ic}</span>${n}</th>${heatEvals.map(({mo,ev},i)=>(i===sepAt&&sepAt?'<td class="sep" aria-hidden="true"></td>':"")+
       `<td class="h${ev[k]}${mo.past?" past":isNow(mo)?" now":""}" title="${label(mo)}${mo.past?" (지난 달)":isNow(mo)?" (이번 달)":""} ${n} ${ev[k]}점">${ev[k]}</td>`).join("")}</tr>`;
   });
   const byYear={}; let mcount=0;

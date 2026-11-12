@@ -1705,3 +1705,42 @@ section.life .lg{gap:14px;align-items:start}
 .lk-chip.no::before{content:none!important}
 .lk-chip.no{background:#F4F1EF;color:#6B7180;border:1px dashed rgba(107,113,128,.35)}
 :root[data-theme="dark"] .lk-chip.no{background:rgba(255,255,255,.05);color:#9AA4B8}
+
+/* ===== 대운 그래프·월별 표 디자인 보완 (2026-11-12 운영자 '표현은 좋은데 디자인만 보완') ===== */
+.life-graph{background:var(--bg)!important;border:1px solid var(--line);border-radius:22px!important;box-shadow:0 8px 24px rgba(194,24,91,.07);padding:16px 14px 6px!important}
+.life-graph .lg-t{font-size:14px!important;font-weight:900;color:var(--ink)!important;margin:0 0 4px 4px}
+.ln-grid{stroke:var(--line);stroke-width:1;stroke-dasharray:3 4;opacity:.8}
+.ln-grid.mid{stroke-dasharray:none;opacity:.5}
+.ln-y{font-size:11.5px!important;font-weight:800;fill:var(--sub)}
+.ln-x{font-size:12px!important;font-weight:700;fill:var(--sub)}
+.ln-line{fill:none;stroke-width:3.5;stroke-linecap:round}
+.ln-dot{fill:var(--bg);stroke:#F08AA0;stroke-width:2.5}
+.ln-dot.hi{stroke:#fff;stroke-width:2.5}
+.ln-glow{fill:#E5484D;opacity:.16}
+.ln-now{stroke:#D6304B;stroke-width:1.5;stroke-dasharray:4 3}
+.ln-now-b{fill:#D6304B}
+.ln-now-t{font-size:11px!important;font-weight:900;fill:#fff!important}
+/* 대운 카드 */
+.du-row{gap:8px!important;padding:6px 2px 8px}
+.du{position:relative;width:76px!important;padding:12px 6px 10px!important;border-radius:18px!important;background:var(--bg);border:1px solid var(--line)!important;box-shadow:0 4px 12px rgba(28,36,56,.06)}
+.du.cur{border:2px solid #D6304B!important;background:linear-gradient(180deg,#FFF3F5,#fff)!important;box-shadow:0 8px 20px rgba(214,48,75,.18)}
+.du .age{font-size:12.5px!important;font-weight:800;color:var(--sub)}
+.du.cur .age{color:#C2185B}
+.du .glyph.sm{border-radius:12px;background-image:linear-gradient(160deg,rgba(255,255,255,.25),rgba(255,255,255,0) 55%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25),0 3px 8px rgba(28,36,56,.12)}
+.du-now{position:absolute;top:-10px;left:50%;transform:translateX(-50%);padding:2px 9px;border-radius:99px;background:linear-gradient(135deg,#E5484D,#C2185B);color:#fff;font-size:11px;font-weight:900;white-space:nowrap;box-shadow:0 3px 8px rgba(194,24,91,.3)}
+.du-seg{display:flex;justify-content:center;gap:2px;margin:8px 0 4px}
+.du-seg i{width:9px;height:6px;border-radius:3px;background:rgba(28,36,56,.12)}
+.du-seg i.on{background:#9AA4B8}.du-seg.hi i.on{background:linear-gradient(90deg,#F0566A,#C2185B)}
+.du-sc{font-size:15px;font-weight:900;color:var(--ink)}.du-sc small{font-size:11px;color:var(--sub);font-weight:700}
+.du .dubar{display:none}
+/* 월별 표 */
+table.heat th.row{font-weight:800}
+.hr-ic{margin-right:4px;font-size:15px}
+table.heat td{border-radius:12px!important;height:44px;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+table.heat td.h4,table.heat td.h5{box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 3px 8px rgba(194,24,91,.18)}
+table.heat th{font-size:12px}
+.heat-legend{gap:8px!important}
+.heat-legend{gap:0!important}
+.heat-legend i{width:30px!important;height:10px!important;border-radius:0!important;margin:0}
+.heat-legend i.h1{border-radius:99px 0 0 99px!important;margin-left:8px}.heat-legend i.h5{border-radius:0 99px 99px 0!important;margin-right:8px}
+.du-row{padding-top:14px!important}
