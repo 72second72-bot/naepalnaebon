@@ -1,0 +1,45 @@
+# 월·수·금 저녁 티스토리 글 발행 (tools/post_tistory.py). 로그인은 운영자가 크롬에서 하고 쿠키를 Secret TISTORY_COOKIES에 넣어 둠
+# 빠질 때 대비해 여러 번, 이미 올렸으면 건너뜀. 로그인이 풀리면 실패 → 깃허브가 메일로 알려 줌
+name: 티스토리 발행
+on:
+  schedule:
+    - cron: "30 10 * * 1,3,5"   # 월·수·금 19:30 KST
+    - cron: "30 12 * * 1,3,5"   # 21:30
+    - cron: "0 14 * * 1,3,5"    # 23:00
+  workflow_dispatch:
+    inputs:
+      dry:
+        description: "시험만 (발행 안 하고 화면만 저장)"
+        type: boolean
+        default: true
+permissions:
+  contents: write
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - name: 준비
+        run: |
+          pip install playwright==1.48.0
+          python -m playwright install --with-deps chromium
+          python tools/build_tistory.py
+      - name: 발행
+        env:
+          TISTORY_BLOG: ${{ secrets.TISTORY_BLOG }}
+          TISTORY_COOKIES: ${{ secrets.TISTORY_COOKIES }}
+        run: python tools/post_tistory.py ${{ (github.event_name == 'workflow_dispatch' && inputs.dry) && '--dry' || '' }}
+      - name: 화면 저장
+        if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: tistory-screens, path: tistory_debug, if-no-files-found: ignore }
+      - name: 기록 커밋
+        if: success()
+        run: |
+          git config user.name "황민수"
+          git config user.email "72second72@gmail.com"
+          git add tistory
+          git diff --cached --quiet || git commit -m "티스토리 발행 기록"
+          git pull --rebase && git push
