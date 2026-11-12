@@ -76,8 +76,8 @@ export function sinsalHTML(ch,gender,nm){
     return `<div class="ss-card ss-${s.t}">
       <div class="ss-head"><span class="ss-ic">${s.ic}</span><div><b>${k}</b> <span class="hanja ss-h">${s.h}</span><span class="ss-pos">${pos.map(p=>`<i>${POS_KR[p]}</i>`).join("")}</span></div><span class="ss-tag">${tic} ${tn}</span></div>
       <p class="ss-d">${s.d}</p>
-      <p class="ss-u"><b>👍 이렇게 쓰면 좋아요</b> ${s.u}</p>
-      <p class="ss-c"><b>💡 살펴볼 점</b> ${s.c}</p></div>`; };
+      <p class="ss-u"><b class="ss-l">👍 이렇게 쓰면 좋아요</b> ${s.u}</p>
+      <p class="ss-c"><b class="ss-l">💡 살펴볼 점</b> ${s.c}</p></div>`; };
   const SHOW=4, first=list.slice(0,SHOW).map(card).join(""), rest=list.slice(SHOW);
   return `<section class="sinsal"><div class="wrap">
     <h2>🔮 나의 신살</h2>
@@ -85,4 +85,38 @@ export function sinsalHTML(ch,gender,nm){
     ${list.length?`<div class="ss-grid">${first}</div>`:""}
     ${rest.length?`<details class="more"><summary>🔮 나머지 ${rest.length}가지 (${rest.map(x=>x.k).join(" · ")}) <i>더 보기</i></summary><div class="more-in"><div class="ss-grid">${rest.map(card).join("")}</div></div></details>`:""}
   </div></section>`;
+}
+
+// ===== 💞 두 사람 사이의 신살 (2026-11-12 운영자 '궁합에도'): 궁합 결과 '케미' 아래 =====
+// 귀인·도화·홍염은 방향이 있음(누가 누구에게), 원진·귀문은 띠(년지)·태어난 날(일지)끼리
+const brs=ch=>[ch.yearP,ch.monthP,ch.dayP,ch.hourP].filter(Boolean).map(p=>p.b);
+export function pairSinsal(ca,cb){
+  const out=[], A=0, B=1, C=[ca,cb];
+  [[A,B],[B,A]].forEach(([x,y])=>{
+    const me=C[x], you=brs(C[y]);
+    if(CHEONEUL[me.dayP.s].some(b=>you.includes(b))) out.push({k:"귀인",from:x,to:y});
+    if([me.yearP.b,me.dayP.b].some(b=>you.includes(dohwa(b)))) out.push({k:"도화",from:x,to:y});
+    if(you.includes(HONGYEOM[me.dayP.s])) out.push({k:"홍염",from:x,to:y});
+  });
+  if(isWonjin(ca.dayP.b,cb.dayP.b)) out.push({k:"원진",where:"태어난 날"});
+  else if(isWonjin(ca.yearP.b,cb.yearP.b)) out.push({k:"원진",where:"띠"});
+  const gm=(a,b)=>GWIMUN.some(([x,y])=>(x===a&&y===b)||(x===b&&y===a));
+  if(gm(ca.dayP.b,cb.dayP.b)) out.push({k:"귀문",where:"태어난 날"});
+  return out;
+}
+export function pairSinsalHTML(ca,cb,nA,nB,lover){
+  const N=[nA,nB], raw=pairSinsal(ca,cb), list=[];
+  raw.forEach(x=>{ if(x.from==null){ list.push(x); return; }
+    if(list.some(y=>y.k===x.k&&y.both)) return;
+    if(raw.some(y=>y.k===x.k&&y.from===x.to)) list.push({k:x.k,both:true}); else list.push(x); });   // 서로 같은 신살이면 한 장으로
+  const T={
+    귀인:x=>x.both?["🌟","good",`서로가 서로의 귀인이에요`,`어려울 때 서로 손을 내밀어 주는 드문 사이예요. 함께 일을 벌이면 한쪽이 막힐 때 다른 쪽이 길을 열어 줘요.`]:["🌟","good",`${N[x.to]}은 ${N[x.from]}의 귀인`,`${N[x.from]}에게 꼭 필요한 순간 도움을 주는 사람이에요. 막힐 때 ${N[x.to]}에게 먼저 털어놓으면 길이 보여요.`],
+    도화:x=>x.both?["🌸","charm",`서로의 눈에 서로가 빛나요`,lover?`두 사람 모두 상대의 매력에 끌리는 사이예요. 처음 설렘이 오래 이어지는 조합이에요.`:`함께 있으면 서로 기분이 좋아지는 사이예요. 호감이 자연스럽게 쌓여요.`]:["🌸","charm",`${N[x.from]} 눈에 ${N[x.to]}은 유독 빛나요`,lover?`${N[x.from]}이 ${N[x.to]}의 매력에 끌리기 쉬운 사이예요. 설렘이 오래가는 조합이에요.`:`${N[x.from]}에게 ${N[x.to]}은 함께 있으면 기분 좋아지는 사람이에요. 호감이 자연스럽게 쌓여요.`],
+    홍염:x=>x.both?["💋","charm",`서로의 분위기에 빠져드는 사이`,lover?`겉으로 티 나지 않아도 두 사람 모두 상대의 깊은 매력에 오래 끌려요.`:`서로의 분위기와 감성을 유독 좋아하는 사이예요.`]:["💋","charm",`${N[x.to]}의 은근한 분위기에 ${N[x.from]}이 빠져들어요`,lover?`겉으로 티 나지 않아도 ${N[x.from]}은 ${N[x.to]}의 깊은 매력에 오래 끌려요.`:`${N[x.from]}은 ${N[x.to]}의 분위기와 감성을 유독 좋아해요.`],
+    원진:x=>["🌀","care",`${x.where}끼리 원진이에요`,`좋아하면서도 이유 없이 서운함이 쌓이기 쉬운 사이예요. 서운한 건 그날그날 짧게 말로 풀면 오히려 단단해져요.`],
+    귀문:x=>["🔮","trait",`태어난 날끼리 귀문이에요`,`말 안 해도 서로의 기분을 귀신같이 알아채는 사이예요. 대신 예민한 날엔 쉽게 날이 서니 서로 쉬는 시간을 주세요.`]
+  };
+  const cards=list.map(x=>{ const [ic,t,h,d]=T[x.k](x), [tic,tn]=TAG[t];
+    return `<div class="ss-card ss-${t}"><div class="ss-head"><span class="ss-ic">${ic}</span><div><b>${h}</b></div><span class="ss-tag">${tic} ${tn}</span></div><p class="ss-u" style="margin-top:2px">${d}</p></div>`; }).join("");
+  return `<p class="sec-desc">한 사람의 신살이 상대 사주 글자와 만나 생기는 인연이에요. ${list.length?`두 사람 사이에서 <b>${list.length}가지</b>를 찾았어요.`:"두 사람 사이엔 눈에 띄는 신살이 없어요. 서로 부담 없이 편안한 담백한 관계라는 뜻이에요."}</p>${list.length?`<div class="ss-grid">${cards}</div>`:""}`;
 }
