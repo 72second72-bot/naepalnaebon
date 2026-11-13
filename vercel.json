@@ -1,0 +1,8 @@
+{
+  "headers": [
+    {
+      "source": "/(img/blog|share/weekly)/(.*)",
+      "headers": [{ "key": "Access-Control-Allow-Origin", "value": "*" }]
+    }
+  ]
+}

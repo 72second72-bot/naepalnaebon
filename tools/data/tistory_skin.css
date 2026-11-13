@@ -7,6 +7,14 @@
    · 하지 않는 것: 크림색 종이 바탕, 검은 굵은 테두리(다른 계정 느낌)
    · [A] 글 본문은 티스토리 공통 .contents_style 이라 그대로 동작
    · [B] 목록·프로필·머리·바닥은 Odyssey 실제 클래스 이름을 화면에서 확인해 맞춤
+   · 2026-11-13 실제 적용(브리지 세션): 덧붙인 최종 CSS·원본 백업은 운영자 PC D:\★ Claude 작업장\naepalnaebon_tistory_backup\
+     (odyssey_style_원본_20261113.css = 되돌리기용, naepalnaebon_addon_20261113.css = 덧붙인 것). 실제 선택자:
+     메뉴 .header .topnavmenu a / 커버 .area-promotion(:before 어두운 막) .bannermobile-on / 목록 .area-common .article-type-common (.thumbnail .title .summary .link-category .date)
+     '전체 글 N' .title-search span / 프로필 .area-aside .box-profile (.img-profile .tit-g .text-profile .link-sns .btn-primary .btn_subscription)
+     카테고리 .box-category .tt_category .link_tit, .category_list .link_item(.selected), .c_cnt / 사이드 태그 .area-aside .box-tag a, .title-sidebar
+     글 머리 .article-header .inner-header .box-meta .category .title-article .box-info / 글 태그 .article-tag .box-tag a / 쪽 번호 .area-paging .link_num span .selected .link_page / 바닥 #footer .link-footer
+     함정: html,body{overflow-x:hidden} 금지(→body{overflow-x:clip}), 본문 링크색은 티스토리 content.css가 파랑으로 덮어 !important, @import는 @charset 바로 다음 줄.
+     꾸미기 → 모바일 '모바일웹 자동 연결'은 끔(켜면 휴대폰이 /m/ 기본 화면으로 가서 스킨이 안 보임)
    ===================================================================== */
 @import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css");
 
