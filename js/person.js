@@ -109,12 +109,14 @@ function floatGo(){
     const started=[...document.querySelectorAll('[data-f="y"]')].some(i=>i.value);
     const r=go.getBoundingClientRect(), res=document.getElementById("result");
     const shown=res&&!res.hidden&&res.children.length>0;   // 결과가 나오면 아예 숨김
-    const show=started&&!shown&&r.top>innerHeight-10&&go.offsetParent!==null;
+    const loading=document.querySelector(".loading.on");   // 분석 중 화면 위로 떠 있던 문제(2026-11-13)
+    const show=started&&!shown&&!loading&&r.top>innerHeight-10&&go.offsetParent!==null;
     b.classList.toggle("show",show);
   };
   addEventListener("scroll",upd,{passive:true}); addEventListener("resize",upd); document.addEventListener("input",upd); upd();
   go.addEventListener("click",()=>b.classList.remove("show"));   // 누르면 바로 숨김 (결과가 그려지는 동안 떠 있던 문제)
   const res=document.getElementById("result"); if(res) new MutationObserver(upd).observe(res,{attributes:true,attributeFilter:["hidden"],childList:true});
+  new MutationObserver(upd).observe(document.body,{childList:true,subtree:false,attributes:true,attributeFilter:["style"]});   // 분석 중 화면이 열리고 닫힐 때
 }
 
 // 생년월일을 넣자마자 띠·태어난 날의 기운 미리 보기 (2026-11-08 운영자 승인: 입력이 재밌게 + 날짜 잘못 넣었는지 바로 확인)
