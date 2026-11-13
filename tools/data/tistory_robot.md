@@ -27,3 +27,15 @@
 5. 로그인 화면·비밀번호·휴대폰 인증·로봇 확인이 나오면 멈추고 운영자에게 직접 해 달라고 알려 줘. 댓글·구독·다른 블로그 방문은 하지 마.
 
 끝나면 mcp__claude-code-remote__send_message 로 {부모 세션} 에 결과를 보내 줘: 예약된 편 수, 날짜별 제목, 건너뛴 편과 이유, 막힌 점.
+
+---
+
+## 이미 예약된 글 본문 바꾸기 (2026-11-13)
+클라우드 세션이 `python tools/build_tistory.py batch-rebuild`로 같은 날짜·같은 글의 본문만 새로 만들면(tistory/batch.json, posts/{날짜}.json),
+글 관리에서 각 예약 글의 '수정'(https://naepalnaebon.tistory.com/manage/post/{글번호})을 열어 위 ①~④ 방식으로 본문만 바꾸고 → 완료 → 예약 날짜·시간 그대로 → '공개 발행'(예약 유지). 제목·카테고리·태그는 그대로.
+첫 묶음 글 번호: /2=11-13, /3=11-16, /4=11-18, /5=11-20, /6=11-23, /7=11-25, /8=11-27, /9=11-30, /10=12-02, /11=12-04, /12=12-07, /13=12-09 (글 관리 목록에서 제목으로 다시 확인)
+
+## 블로그 꾸미기 재료 (2026-11-13)
+- 프로필(블로그 아이콘) https://naepalnaebon.vercel.app/img/blog/profile.jpg (500×500, 인스타와 같은 로고) — 저장소 img/blog/profile.jpg
+- 머리 그림(커버) https://naepalnaebon.vercel.app/img/blog/header.jpg (1920×640) — 저장소 img/blog/header.jpg
+- 색: 강조 #D6304B, 그라데이션 #E5484D→#C2185B, 글자 남색 #1C2438, 연분홍 바탕 #FDEFF1
