@@ -1,0 +1,33 @@
+# 티스토리 다음 예약 묶음 알림 (2026-11-13 운영자: '예약 글이 다 올라갈 때쯤 새로 만들어서 예약 걸지 물어봐')
+# 매일 한 번 확인: 마지막 묶음이 예약까지 걸렸고 마지막 글까지 사흘 이하면 → 다음 12편을 만들어 커밋하고 GitHub 이슈로 운영자에게 알림(메일)
+# 예약은 운영자가 Claude 세션에 '티스토리 새 묶음 예약 걸어줘'라고 하면 운영자 PC 크롬에서 검. 걸고 나면 `build_tistory.py mark-scheduled`
+name: 티스토리 다음 묶음 알림
+on:
+  schedule:
+    - cron: "40 0 * * *"    # 매일 09:40 KST
+  workflow_dispatch:
+permissions:
+  contents: write
+  issues: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - name: 새 묶음이 필요한지 확인
+        run: python tools/build_tistory.py auto
+      - name: 커밋 + 이슈로 알림
+        if: hashFiles('tistory/new_batch.md') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "황민수"
+          git config user.email "72second72@gmail.com"
+          FIRST=$(python -c "import json;d=json.load(open('tistory/batch.json'));print(d['first'],'~',d['last'])")
+          cp tistory/new_batch.md /tmp/body.md && rm tistory/new_batch.md
+          git add tistory
+          git diff --cached --quiet || git commit -m "티스토리 다음 예약 묶음 준비 ($FIRST)"
+          git pull --rebase && git push
+          gh issue create --title "📝 티스토리 다음 예약 묶음 준비됨 ($FIRST) — 예약 걸까요?" --body-file /tmp/body.md

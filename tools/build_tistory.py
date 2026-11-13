@@ -410,8 +410,41 @@ def batch_rebuild():
     json.dump(out,io.open(os.path.join(OUT,"batch.json"),"w",encoding="utf-8"),ensure_ascii=False,indent=1)
     run(); print("묶음 다시 만듦",len(posts),"편",first,"~",last); return len(posts)
 
+def auto(days_before=3):
+    """GitHub 자동 작업(tistory_batch.yml)이 매일 부름 (2026-11-13: send_later 알림이 '접근 거부'로 실패한 적이 있어 예비 장치로).
+    마지막 묶음이 티스토리에 예약까지 걸렸고(scheduled) 마지막 글까지 사흘 이하로 남았으면 다음 12편을 만들고
+    tistory/new_batch.md(이슈 본문)를 남김 → 워크플로가 커밋하고 GitHub 이슈로 운영자에게 알림."""
+    hist=load(os.path.join(OUT,"batches.json"),[])
+    if not hist: print("묶음 기록 없음"); return 0
+    last=hist[-1]
+    if not last.get("scheduled"):
+        print("마지막 묶음이 아직 예약 안 됨 → 새 묶음 안 만듦:",last["first"],"~",last["last"]); return 0
+    if kst_today() < date.fromisoformat(last["last"])-timedelta(days=days_before):
+        print("아직 여유 있음:",last["last"]); return 0
+    n=batch(BATCH_N)
+    if not n: return 0
+    b=load(os.path.join(OUT,"batch.json"),{})
+    lines=[f"- {m['publish_at']} · {m['category']} · {m['title']}" for m in b.get("posts",[])]
+    body=f"""티스토리 예약 글이 곧 다 올라가요(마지막 {last['last']}). 다음 {n}편({b['first']} ~ {b['last']}, 월·수·금 {TIME})을 만들어 두었어요.
+
+{chr(10).join(lines)}
+
+**예약을 걸려면** Claude(내팔내본 세션)에게 \"티스토리 새 묶음 예약 걸어줘\"라고 말해 주세요. 운영자 PC 크롬에 티스토리 로그인이 되어 있어야 해요.
+미리 보기: https://naepalnaebon.vercel.app/tistory/
+"""
+    io.open(os.path.join(OUT,"new_batch.md"),"w",encoding="utf-8").write(body)
+    print("새 묶음",n,"편 → tistory/new_batch.md"); return n
+
+def mark_scheduled():
+    hist=load(os.path.join(OUT,"batches.json"),[])
+    if hist: hist[-1]["scheduled"]=True; json.dump(hist,io.open(os.path.join(OUT,"batches.json"),"w",encoding="utf-8"),ensure_ascii=False,indent=1); print("예약 완료 표시:",hist[-1]["first"],"~",hist[-1]["last"])
+
 if __name__=="__main__":
-    if len(sys.argv)>1 and sys.argv[1]=="batch-rebuild":
+    if len(sys.argv)>1 and sys.argv[1]=="auto":
+        auto()
+    elif len(sys.argv)>1 and sys.argv[1]=="mark-scheduled":
+        mark_scheduled()
+    elif len(sys.argv)>1 and sys.argv[1]=="batch-rebuild":
         batch_rebuild()
     elif len(sys.argv)>1 and sys.argv[1]=="batch":
         batch(int(sys.argv[2]) if len(sys.argv)>2 else BATCH_N)
