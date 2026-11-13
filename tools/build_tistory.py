@@ -297,7 +297,9 @@ def make(p,day):
             f'<p style="color:#888;font-size:13px">이 글은 내팔내본 <a href="{url}" target="_blank">읽을거리</a>를 블로그용으로 다시 정리한 글이에요. 사주는 재미와 참고로만 봐 주세요.</p>']
     h="\n".join(x for x in parts if x)
     return {"day":day.isoformat(),"slug":p["slug"],"kind":p["kind"],"title":blog_title(p,title),"category":CATEGORY[p["kind"]],
-            "tags":alltags,"html":h,"source":url}
+            "tags":alltags,"html":h,"source":url,
+            # 대표 이미지(목록 썸네일, 2026-11-13): 바깥 주소 그림은 티스토리가 썸네일로 못 잡아서 발행 창 '대표이미지'에 표지 카드를 올림
+            "thumb":f"{SITE}/{cards[0]}" if cards else f"{SITE}/img/blog/home.jpg"}
 
 PAGE='''<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><title>티스토리 올릴 글 | 내팔내본</title>
