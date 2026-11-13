@@ -85,7 +85,8 @@ function fixPaint(doc,root){
   root.querySelectorAll("svg").forEach(v=>{ const cs=win.getComputedStyle(v), ml=parseFloat(cs.marginLeft)||0, mr=parseFloat(cs.marginRight)||0;
     if(cs.display==="block"&&ml>0.5&&Math.abs(ml-mr)<1){ const w=doc.createElement("div"); w.style.cssText="text-align:center;line-height:0;font-size:0"; v.parentNode.insertBefore(w,v); w.appendChild(v); v.style.display="inline-block"; v.style.margin="0"; } });
   // ⑦ 칸 밖으로 나온 글자(레이더 축 이름)는 html2canvas가 잘라 버림 → viewBox를 내용 크기만큼 넓힘
-  root.querySelectorAll("svg[viewBox]").forEach(v=>{ try{ const vb=v.viewBox.baseVal, bb=v.getBBox(); if(!vb||!bb.width) return;
+  root.querySelectorAll("svg[viewBox]").forEach(v=>{ try{ if(win.getComputedStyle(v).overflow!=="visible") return;   // 칸 밖을 보여 주는 SVG만(타로 카드처럼 잘라 쓰는 그림은 그대로)
+    const vb=v.viewBox.baseVal, bb=v.getBBox(); if(!vb||!bb.width) return;
     const M=8, x0=bb.x<vb.x?bb.x-M:vb.x, y0=bb.y<vb.y?bb.y-M:vb.y, x1=bb.x+bb.width>vb.x+vb.width?bb.x+bb.width+M:vb.x+vb.width, y1=bb.y+bb.height>vb.y+vb.height?bb.y+bb.height+M:vb.y+vb.height;   // 넘친 쪽만 넓힘
     if(x0<vb.x||y0<vb.y||x1>vb.x+vb.width||y1>vb.y+vb.height) v.setAttribute("viewBox",[x0,y0,x1-x0,y1-y0].map(n=>Math.round(n*10)/10).join(" ")); }catch(e){} });
   root.querySelectorAll("svg").forEach(v=>{ const r=v.getBoundingClientRect(); if(r.width>1&&r.height>1){ v.setAttribute("width",Math.round(r.width)); v.setAttribute("height",Math.round(r.height)); } });

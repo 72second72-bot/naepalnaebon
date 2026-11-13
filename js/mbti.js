@@ -81,13 +81,22 @@ async function run(fromLink=false){
   const url=location.origin+location.pathname+"#m="+encode([n,y,m,d,c,lp,t,g]);
   history.replaceState(null,"","#m="+encode([n,y,m,d,c,lp,t,g]));
   $("#mxShareWrap").innerHTML=shareCardHTML("mxShare","친구에게 보내면 친구도 자기 MBTI × 사주를 볼 수 있어요.");
-  const storyEl=()=>{ const box=document.createElement("div"); box.className="story-card mx-story";
-    box.innerHTML=`<div class="sc-head"><span class="sc-brand">내팔<b>내본</b></span><span class="sc-tag">🧬 MBTI × 사주</span></div>
-      <div class="sc-body"><div class="mx-pair">${tile(R.stem)}<span class="mx-x">×</span><span class="mx-type"><b>${R.type}</b><small>${R.tempName}</small></span></div>
-        <h2 class="mx-name">${esc(R.name)}</h2><div class="mx-sync"><span>운명 싱크로율</span><b>${R.pct}<small>%</small></b><div class="mx-bar"><i style="width:${R.pct}%"></i></div><p><b>${R.level}</b></p></div>
-        <p class="mx-mt">${esc(R.mixTitle)}</p><p class="mx-tx">${esc(R.mixText)}</p></div>
-      <div class="sc-foot"><span class="sc-ask">태그하고 올리면 스토리에서 소개해 드려요</span><span class="sc-ig">@naepalnaebon_official</span><span class="sc-url">나도 해 보기 · naepalnaebon.vercel.app/mbti.html</span></div>`;
-    document.body.appendChild(box); return box; };
+  // 인스타 스토리 카드 v2 (2026-11-13): 결과 첫 카드에서 조합 머리·이름·싱크로율·네 글자 비교·같은 말 하는 곳 제목
+  const storyEl=()=>{
+    const top=$("#mxCap"), q=sel=>top?.querySelector(sel), cl=sel=>q(sel)?.outerHTML||"";
+    const box=document.createElement("div"); box.className="story-card v2 ms";
+    box.innerHTML=`<div class="st-head"><span class="st-logo">내팔<b>내본</b></span><span class="st-tag">MBTI × 사주 카드</span></div>
+      <div class="st-body">
+        <p class="st-who">${q(".mx-kick")?.innerHTML||""}</p>
+        ${cl(".mx-pair")}
+        <h2 class="st-h">${esc(R.name)}</h2>
+        ${cl(".mx-one")}
+        <div class="st-box">${cl(".mx-sync")}</div>
+        <div class="st-box"><p class="st-cap">네 글자 비교 <small>사주 기운 · 내 MBTI</small></p>${cl(".mx-axes")}<p class="st-mt">🤝 ${esc(R.mixTitle)}</p></div>
+      </div>
+      <div class="st-foot"><p class="st-ask">태그하고 올리면 스토리에서 소개해 드려요 💕</p><span class="st-ig">@naepalnaebon_official</span><p class="st-url">나도 해 보기 · naepalnaebon.vercel.app/mbti.html</p></div>`;
+    document.body.appendChild(box); return box;
+  };
   wireShareCard($("#mxShare"),{url,storyEl,title:`${R.type} × ${R.stem.kr} = ${R.name}`,kakaoDesc:`운명 싱크로율 ${R.pct}% · ${R.mixTitle}`,imageEl:$("#mxCap"),fileName:"mbti_saju",onShare:k=>track("share",{page:"mbti·"+k})});
   busy=false; $("#mxGo").disabled=false; scrollToResult(res);
 }
