@@ -1869,3 +1869,56 @@ details.lf-more.big{margin-top:4px}
 .story-card .sc-facts{gap:7px}.story-card .sc-facts li{padding:8px 11px}
 .story-card .sc-score b{font-size:72px}.story-card .sc-score{margin:0 0 8px}
 .story-card .sc-body>.sc-radar svg{display:block;width:200px;height:200px;max-height:none;margin:0 auto}
+/* ===== 인스타 스토리 카드 v2 (2026-11-13 운영자 '스토리 난잡·정리 안 됨'): 결과 첫 카드와 같은 분홍 그라데이션 한 장, 흰 상자 두 개, 아래는 태그 알약만 ===== */
+.story-card.v2{background:radial-gradient(420px 300px at 92% 6%,#FFD9E1 0,transparent 65%),linear-gradient(165deg,#FFF6F7 0%,#FDEFF1 55%,#FBE3E8 100%);color:#1C2438}
+.story-card.v2 .st-head{display:flex;justify-content:space-between;align-items:center;padding:26px 30px 6px}
+.story-card.v2 .st-logo{font-size:24px;font-weight:900;letter-spacing:-.04em;color:#1C2438}.story-card.v2 .st-logo b{color:#D6304B;font-weight:900}
+.story-card.v2 .st-tag{font-size:13px;font-weight:800;color:#C2185B;background:#fff;border-radius:99px;padding:6px 13px;box-shadow:0 4px 12px rgba(194,24,91,.12)}
+.story-card.v2 .st-body{flex:1;min-height:0;overflow:hidden;padding:14px 30px 0;display:flex;flex-direction:column}
+.story-card.v2 .tc-char{margin:0 0 14px;gap:14px}
+.story-card.v2 .tc-char .ch-tile{width:76px!important;height:76px!important;font-size:42px!important;border-radius:22px!important}
+.story-card.v2 .tc-k{font-size:12.5px}.story-card.v2 .tc-name{font-size:24px!important;margin:2px 0}.story-card.v2 .tc-one{font-size:13.5px;color:#5A6478}
+.story-card.v2 .st-who{margin:0 0 4px;font-size:13px;font-weight:700;color:#5A6478}
+.story-card.v2 .st-h{margin:0 0 12px;font-size:22px;line-height:1.35;font-weight:900;letter-spacing:-.03em;color:#1C2438}
+.story-card.v2 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.story-card.v2 .chip{font-size:12.5px!important;padding:5px 11px!important;background:#fff!important;color:#C2185B!important;border:1px solid #F4C9D2!important;border-radius:99px;font-weight:800}
+.story-card.v2 .st-box{background:#fff;border-radius:20px;padding:14px 14px 12px;margin:0 0 12px;box-shadow:0 8px 22px rgba(194,24,91,.08)}
+.story-card.v2 .st-cap{margin:0 0 10px;font-size:13px;font-weight:800;color:#5A6478}
+.story-card.v2 .pillars{gap:8px!important;max-width:none}
+.story-card.v2 .pillar .cap{font-size:11.5px;margin-bottom:5px}
+.story-card.v2 .tc-pil .glyph{height:60px!important;border-radius:15px}.story-card.v2 .tc-pil .glyph .h{font-size:29px!important}.story-card.v2 .glyph .k{font-size:10.5px;margin-top:2px}
+.story-card.v2 .tc-pil .g-ic{width:20px;height:20px;top:-6px;right:-6px;padding:2px}
+.story-card.v2 .tc-pil .god-l{margin:5px auto 7px;font-size:10.5px;padding:1px 8px}
+.story-card.v2 .tc-note,.story-card.v2 .note{display:none}
+.story-card.v2 .mf{gap:8px}.story-card.v2 .mf-c{padding:10px 6px 9px;border-radius:14px}
+.story-card.v2 .mf-ic{font-size:21px}.story-card.v2 .mf-v{font-size:22px}.story-card.v2 .mf-c em{font-size:11px}
+.story-card.v2 .st-foot{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 30px 44px}
+.story-card.v2 .st-ask{margin:0;font-size:13px;font-weight:700;color:#5A6478}
+.story-card.v2 .st-ig{font-size:22px;font-weight:900;color:#fff;background:linear-gradient(135deg,#E5484D,#C2185B);border-radius:99px;padding:10px 24px;box-shadow:0 10px 22px rgba(214,48,75,.3);letter-spacing:-.01em}
+.story-card.v2 .st-url{margin:0;font-size:12.5px;font-weight:700;color:#C2185B}
+/* 궁합 */
+.story-card.v2 .st-score{display:flex;align-items:flex-end;justify-content:center;gap:4px;margin:2px 0 0;position:relative}
+.story-card.v2 .st-score>b{font-size:92px;line-height:.9;font-weight:900;letter-spacing:-.05em;color:#D6304B}
+.story-card.v2 .st-score>small{font-size:26px;font-weight:900;color:#D6304B;margin-bottom:6px}
+.story-card.v2 .st-stamp{position:absolute;right:62px;top:2px;transform:rotate(8deg);border:2.5px solid #D6304B;color:#D6304B;border-radius:12px;padding:3px 9px;font-size:12px;font-weight:900;text-align:center;line-height:1.2;background:rgba(255,255,255,.75)}
+.story-card.v2 .st-stamp b{display:block;font-size:18px}
+.story-card.v2 .st-hearts{text-align:center;margin:8px 0 14px}
+.story-card.v2 .st-hearts .hearts svg.ht{width:24px;height:22px}
+.story-card.v2.gh .tc-char .ch-tile.gh-pair-tile .pt1,.story-card.v2.gh .tc-char .ch-tile.gh-pair-tile .pt2{font-size:30px}
+.story-card.v2 .gh-two{gap:12px!important}.story-card.v2 .gh-two .cap{font-size:12px;margin-bottom:6px}
+.story-card.v2 .gh-pillars{gap:4px}.story-card.v2 .glyph.xs{width:auto;height:36px;border-radius:9px}.story-card.v2 .glyph.xs .h{font-size:19px}
+.story-card.v2 .gh-me{margin:8px 0 0;padding:7px;background:#F7F3F5}.story-card.v2 .gh-me-el{width:26px;height:26px;font-size:15px}.story-card.v2 .gh-me b{font-size:12px}
+.story-card.v2 .mf.mf4{grid-template-columns:repeat(4,1fr)!important}
+.story-card.v2 .mf4 .mf-c em{font-size:10px;padding:1px 6px}
+.story-card.v2 .st-head{padding:22px 30px 4px}.story-card.v2 .st-body{padding-top:10px}
+.story-card.v2 .tc-char{margin-bottom:10px}.story-card.v2 .tc-char .ch-tile{width:70px!important;height:70px!important;font-size:38px!important}
+.story-card.v2 .st-h{margin-bottom:10px}.story-card.v2 .chips{margin-bottom:12px}
+.story-card.v2 .st-box{padding:12px 12px 10px;margin-bottom:10px}
+.story-card.v2 .tc-pil .glyph{height:56px!important}.story-card.v2 .tc-pil .glyph .h{font-size:27px!important}
+.story-card.v2 .st-foot{padding:8px 30px 34px;gap:5px}
+.story-card.v2 .st-score>b{font-size:84px}.story-card.v2 .st-hearts{margin:6px 0 10px}
+/* html2canvas가 둥근 빛(radial)·겹친 그라데이션 무늬를 회색 얼룩·바둑판으로 그려서 스토리에선 단순하게 */
+.story-card.v2{background:linear-gradient(165deg,#FFF6F7 0%,#FDEFF1 55%,#FBE3E8 100%)}
+.story-card.v2 .tc-pil .glyph{background-image:none!important;box-shadow:0 4px 10px rgba(28,36,56,.12)!important}
+.story-card.v2 .tc-pil .glyph.meglyph{border:3px solid #D6304B;box-shadow:0 0 0 2px #fff,0 6px 14px rgba(194,24,91,.25)!important}
+.story-card.v2 .glyph.xs.meglyph{border:2.5px solid #D6304B}

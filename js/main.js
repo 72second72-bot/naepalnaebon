@@ -63,24 +63,21 @@ function decorate(f){
     if(after) after.insertAdjacentHTML("afterend",myDayHTML(ch,an,f.gender,who)); else hero.insertAdjacentHTML("afterend",myDayHTML(ch,an,f.gender,who)); }
   { const ch=computeChart(chartInput(f)); res.insertAdjacentHTML("beforeend",matchHTML(f,ch,analyze(ch))); }   // 나와 찰떡인 사람 (js/match.js)
   res.insertAdjacentHTML("beforeend",`<section class="share-end"><div class="wrap">${shareCardHTML("shareEnd",note,{priv:true})}</div></section>`);
+  // 인스타 스토리 카드 (2026-11-13 운영자 '난잡해 보임' → 결과 첫 카드처럼 정리: 캐릭터·제목·키워드 4·여덟 글자·이번 달 운세만)
   const storyEl=()=>{
-    const box=document.createElement("div"); box.className="story-card"+(priv.hide?" pv-off":"");
-    const q=sel=>res.querySelector(sel);
-    const radar=q("section.ability svg")?.outerHTML||"";
-    const good=q("section.life .sec-desc b")?.textContent||"";
-    const prime=(q("section .sec-desc")&&[...res.querySelectorAll(".sec-desc")].map(x=>x.textContent.match(/전성기는 ([^무]+)무렵/)).find(Boolean)?.[1]?.trim())||"";
-    const today=q("#myday .md-total .dots")?.outerHTML||"";
-    box.innerHTML=`<div class="sc-head"><span class="sc-brand">내팔<b>내본</b></span><span class="sc-tag">나의 사주 카드</span></div>
-      <div class="sc-body">
-        <p class="sc-who">${hero.querySelector(".who")?.innerHTML||""}</p>
-        <h2>${hero.querySelector("h2.big")?.innerHTML||""}</h2>
-        <div class="chips">${hero.querySelector(".chips")?.innerHTML||""}</div>
-        <div class="pillars">${hero.querySelector(".pillars")?.innerHTML||""}</div>
-        ${res.querySelector(".gauges-wrap")?.outerHTML||""}
-        <div class="sc-mid"><div class="sc-radar"><p class="sc-cap">나의 능력치</p>${radar}</div>
-          <ul class="sc-facts">${today?`<li><span>오늘의 내 운세</span>${today}</li>`:""}${good?`<li><span>힘이 되는 기운</span><b>${esc(good)}</b></li>`:""}${prime?`<li><span>인생 전성기</span><b>${esc(prime)}</b></li>`:""}</ul></div>
+    const top=hero.querySelector(".top-card"), q=sel=>top?.querySelector(sel), cl=sel=>q(sel)?.outerHTML||"";
+    const chips=q(".chips")?.cloneNode(true); if(chips) [...chips.children].forEach((c,i)=>{ if(i>=4) c.remove(); });
+    const box=document.createElement("div"); box.className="story-card v2"+(priv.hide?" pv-off":"");
+    box.innerHTML=`<div class="st-head"><span class="st-logo">내팔<b>내본</b></span><span class="st-tag">나의 사주 카드</span></div>
+      <div class="st-body">
+        ${cl(".tc-char")}
+        <p class="st-who">${q(".who")?.innerHTML||""}</p>
+        <h2 class="st-h">${q("h2.big")?.innerHTML||""}</h2>
+        ${chips?chips.outerHTML:""}
+        <div class="st-box tc-pil"><p class="st-cap">사주 여덟 글자</p>${cl(".pillars")}</div>
+        <div class="st-box"><p class="st-cap">${q(".tc-month .tc-cap")?.textContent||"이번 달 운세"}</p>${cl(".mf")}</div>
       </div>
-      <div class="sc-foot"><span class="sc-ask">태그하고 올리면 스토리에서 소개해 드려요</span><span class="sc-ig">@naepalnaebon_official</span><span class="sc-url">나도 내 사주 보기 · naepalnaebon.vercel.app</span></div>`;
+      <div class="st-foot"><p class="st-ask">태그하고 올리면 스토리에서 소개해 드려요 💕</p><span class="st-ig">@naepalnaebon_official</span><p class="st-url">나도 내 사주 보기 · naepalnaebon.vercel.app</p></div>`;
     document.body.appendChild(box); return box;
   };
   const opts={storyEl,url,get title(){return title();},priv,get kakaoDesc(){ const h=hero.querySelector("h2.big")?.cloneNode(true); if(h&&priv.hide) h.querySelector(".pv-name")?.remove(); return (h?.textContent||"").replace(/\s+/g," ").trim(); },imageEl:hero,get fileName(){ return "saju_"+(priv.hide?"result":(f.name||"result")); },onShare:m=>track("share",{page:"index·"+m})};
