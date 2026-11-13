@@ -1,0 +1,89 @@
+/* =====================================================================
+   내팔내본 티스토리 브랜드 CSS (2026-11-13 운영자 '전체 디자인도 예쁘게')
+   스킨: Odyssey. 적용: 꾸미기 → 스킨 편집 → html 편집 → CSS 탭
+   · 맨 윗줄 @import 한 줄은 CSS 맨 처음에 (뒤에 두면 무시됨)
+   · 나머지는 CSS 맨 끝에 붙임. 붙이기 전 원래 CSS를 통째로 백업
+   · 색: 강조 #D6304B · 그라데이션 #E5484D→#C2185B · 남색 #1C2438 · 연분홍 #FDEFF1
+   · 하지 않는 것: 크림색 종이 바탕, 검은 굵은 테두리(다른 계정 느낌)
+   · [A] 글 본문은 티스토리 공통 .contents_style 이라 그대로 동작
+   · [B] 목록·프로필·머리·바닥은 Odyssey 실제 클래스 이름을 화면에서 확인해 맞춤
+   ===================================================================== */
+@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css");
+
+/* ---------- 여기부터 CSS 맨 끝에 붙임 ---------- */
+:root{
+  --np-red:#D6304B; --np-g1:#E5484D; --np-g2:#C2185B; --np-grad:linear-gradient(135deg,#E5484D,#C2185B);
+  --np-navy:#1C2438; --np-text:#2A3247; --np-sub:#6B7385;
+  --np-pink:#FDEFF1; --np-pink2:#FFF7F8; --np-line:#F5D9DF;
+  --np-shadow:0 6px 22px rgba(194,24,91,.08); --np-shadow2:0 12px 30px rgba(194,24,91,.16);
+}
+body{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--np-text);background:var(--np-pink2);word-break:keep-all}
+::selection{background:#FFD3DC;color:var(--np-navy)}
+
+/* ===== [A] 글 본문 ===== */
+.contents_style{font-size:17px;line-height:1.85;color:var(--np-text);letter-spacing:-.2px}
+.contents_style p{margin:0 0 1em}
+.contents_style h2{margin:2.6em 0 1em;padding:.6em 1em;font-size:1.32em;line-height:1.4;font-weight:800;color:var(--np-navy);
+  background:linear-gradient(90deg,var(--np-pink) 0%,rgba(253,239,241,0) 100%);border-left:5px solid var(--np-red);border-radius:0 14px 14px 0}
+.contents_style h3{margin:1.9em 0 .7em;font-size:1.12em;line-height:1.45;font-weight:800;color:var(--np-g2)}
+.contents_style h3::before{content:"✦";margin-right:.4em;color:var(--np-g1);font-size:.85em}
+.contents_style b,.contents_style strong{color:var(--np-navy);font-weight:800}
+.contents_style p > b:only-child{display:inline-block;padding:.15em .1em;background:linear-gradient(transparent 58%,#FFD3DC 58%)}
+.contents_style blockquote{position:relative;margin:.6em 0 1.4em;padding:1.05em 1.3em 1.05em 1.4em;background:#fff;border:1px solid var(--np-line);border-left:4px solid var(--np-g1);border-radius:16px;box-shadow:var(--np-shadow);color:#3A3442;font-style:normal}
+.contents_style blockquote p{margin:0 0 .5em}
+.contents_style blockquote p:last-child{margin:0;color:var(--np-g2);font-weight:700}
+.contents_style ul,.contents_style ol{margin:0 0 1.2em;padding-left:1.4em}
+.contents_style li{margin:.4em 0}
+.contents_style li::marker{color:var(--np-red);font-weight:800}
+.contents_style ol{background:#fff;border:1px solid var(--np-line);border-radius:16px;padding:1em 1.2em 1em 2.4em;box-shadow:var(--np-shadow)}
+.contents_style img{border-radius:16px;box-shadow:var(--np-shadow)}
+.contents_style a{color:var(--np-g2);font-weight:700;text-decoration:underline;text-decoration-color:#F4B4C1;text-underline-offset:3px}
+.contents_style a:has(> img){text-decoration:none}
+/* '내 사주로 더 알아보기' 링크 목록 → 빨간 알약 버튼 */
+.contents_style li > a[href*="naepalnaebon.vercel.app"]:only-child{display:inline-block;padding:.65em 1.3em;border-radius:999px;background:var(--np-grad);color:#fff;text-decoration:none;box-shadow:0 8px 18px rgba(214,48,75,.28);transition:transform .15s,box-shadow .15s}
+.contents_style li > a[href*="naepalnaebon.vercel.app"]:only-child:hover{transform:translateY(-2px);box-shadow:0 12px 24px rgba(214,48,75,.34)}
+.contents_style li:has(> a[href*="naepalnaebon.vercel.app"]:only-child){list-style:none;margin:.55em 0}
+.contents_style ul:has(> li > a[href*="naepalnaebon.vercel.app"]:only-child){padding-left:0}
+.contents_style hr{border:0;height:1px;background:var(--np-line);margin:2.2em 0}
+.contents_style table{border-collapse:separate;border-spacing:0;border:1px solid var(--np-line);border-radius:12px;overflow:hidden}
+.contents_style th{background:var(--np-pink);color:var(--np-navy);font-weight:800}
+.contents_style th,.contents_style td{padding:.6em .8em;border-bottom:1px solid var(--np-line)}
+@media (max-width:600px){
+  .contents_style{font-size:16px;line-height:1.8}
+  .contents_style h2{font-size:1.2em;padding:.55em .85em}
+}
+
+/* ===== [B] 블로그 틀 (Odyssey 클래스 이름은 실제 화면에서 확인 후 맞춤) =====
+   아래 선택자는 '이렇게 보이게' 하는 설계도. 화면에서 해당 부분을 찾아 이름만 바꿔 쓰기.
+   1) 글 목록 한 칸 (POST_CARD)    : 흰 둥근 카드 + 은은한 그림자, 마우스 올리면 분홍 테두리·살짝 위로
+   2) 목록 속 카테고리 글자 (CAT)  : 연분홍 알약, 빨간 글자
+   3) 목록 제목 (CARD_TITLE)       : 남색 굵게, 마우스 올리면 빨강
+   4) 날짜·요약 (CARD_META)        : 회색 작게
+   5) 썸네일 (CARD_THUMB)          : 둥근 모서리
+   6) 프로필·블로그 소개 (PROFILE) : 연분홍 그라데이션 둥근 상자, 프로필 사진 동그랗게 + 흰 테두리
+   7) 메뉴·카테고리 목록 (MENU)    : 지금 위치·마우스 올리면 빨강, 글 수는 작은 분홍 알약
+   8) '전체 글 N' 같은 숫자 (COUNT): 빨강 그라데이션 글자
+   9) 글 위 제목 묶음 (POST_HEAD)  : 카테고리 알약 + 큰 남색 제목 + 회색 날짜
+  10) 태그 (TAG)                   : 흰 알약 + 분홍 테두리, 마우스 올리면 빨강 바탕·흰 글자
+  11) 페이지 번호 (PAGING)         : 동그란 칸, 지금 쪽은 빨강 그라데이션
+  12) 바닥 (FOOTER)                : 연분홍 바탕, 링크 빨강
+*/
+/* 예시 (선택자 이름만 바꿔서) */
+.np-POST_CARD{background:#fff;border:1px solid #F7E1E6;border-radius:20px;box-shadow:var(--np-shadow);overflow:hidden;transition:transform .18s,box-shadow .18s,border-color .18s}
+.np-POST_CARD:hover{transform:translateY(-3px);box-shadow:var(--np-shadow2);border-color:#F2B8C5}
+.np-CAT{display:inline-block;padding:.2em .75em;border-radius:999px;background:var(--np-pink);color:var(--np-red);font-size:12px;font-weight:800}
+.np-CARD_TITLE{color:var(--np-navy);font-weight:800}
+.np-CARD_TITLE:hover{color:var(--np-red)}
+.np-CARD_META{color:var(--np-sub);font-size:13px}
+.np-CARD_THUMB img{border-radius:14px}
+.np-PROFILE{background:linear-gradient(160deg,#FFF1F3,#FCE1E7);border-radius:22px;padding:22px;box-shadow:var(--np-shadow)}
+.np-PROFILE img{border-radius:50%;border:4px solid #fff;box-shadow:var(--np-shadow)}
+.np-MENU a:hover,.np-MENU .selected a{color:var(--np-red)}
+.np-MENU .c_cnt{display:inline-block;margin-left:4px;padding:0 .5em;border-radius:999px;background:var(--np-pink);color:var(--np-red);font-size:11px;font-weight:800}
+.np-COUNT{background:var(--np-grad);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:900}
+.np-TAG a{display:inline-block;margin:3px;padding:.3em .85em;border-radius:999px;background:#fff;border:1px solid #F2C3CD;color:var(--np-g2);font-size:13px;font-weight:700;text-decoration:none}
+.np-TAG a:hover{background:var(--np-grad);border-color:transparent;color:#fff}
+.np-PAGING a,.np-PAGING span{border-radius:50%}
+.np-PAGING .selected{background:var(--np-grad);color:#fff}
+.np-FOOTER{background:var(--np-pink);color:var(--np-sub)}
+.np-FOOTER a{color:var(--np-red)}
