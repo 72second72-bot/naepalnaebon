@@ -1922,3 +1922,25 @@ details.lf-more.big{margin-top:4px}
 .story-card.v2 .tc-pil .glyph{background-image:none!important;box-shadow:0 4px 10px rgba(28,36,56,.12)!important}
 .story-card.v2 .tc-pil .glyph.meglyph{border:3px solid #D6304B;box-shadow:0 0 0 2px #fff,0 6px 14px rgba(194,24,91,.25)!important}
 .story-card.v2 .glyph.xs.meglyph{border:2.5px solid #D6304B}
+/* 스토리 v2 — 우리 모임(gs)·MBTI×사주(ms)·타로(ts) (2026-11-13 운영자 '나머지 스토리도 같은 디자인') */
+.story-card.v2 .g-combo{grid-template-columns:1fr 1fr!important}
+.story-card.v2 .g-combo .mf-c{padding:10px 8px}.story-card.v2 .g-pair{font-size:14px;font-weight:800;color:#1C2438}
+.story-card.v2 .g-roles{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.story-card.v2 .g-roles li{display:flex;align-items:center;gap:8px;background:#F7F3F5;border-radius:12px;padding:8px 10px;margin:0}
+.story-card.v2 .g-roles .g-ric{font-size:20px;flex:none}.story-card.v2 .g-roles b{font-size:13px;font-weight:800;line-height:1.35}
+.story-card.v2.gs .g-tile,.story-card.v2.gs .tc-char .ch-tile{display:grid!important;place-items:center}
+.story-card.v2.ms .st-body{text-align:center}
+.story-card.v2.ms .st-who{font-size:14px}
+.story-card.v2.ms .mx-pair{justify-content:center;margin:6px 0 12px}
+.story-card.v2.ms .st-h{font-size:28px;margin:0 0 6px}
+.story-card.v2.ms .mx-one{font-size:14px;color:#5A6478;margin:0 0 14px}
+.story-card.v2.ms .mx-sync{margin:0;box-shadow:none;background:transparent;padding:0}
+.story-card.v2.ms .st-cap small{font-weight:600;color:#8A90A0;margin-left:4px}
+.story-card.v2.ms .mx-axes{margin:0;padding:0;list-style:none;display:grid;gap:6px;text-align:left}
+.story-card.v2.ms .st-mt{margin:10px 0 0;font-size:14px;font-weight:800;color:#C2185B}
+.story-card.v2.ts .st-body{text-align:center}
+.story-card.v2.ts .st-h{font-size:26px;margin:2px 0 14px}
+.story-card.v2.ts .ts-row{margin:4px 0 16px}
+.story-card.v2.ts .ts-line{background:transparent;padding:0;font-size:15px;line-height:1.65}
+.story-card.v2.ts .st-body{justify-content:center;padding-bottom:16px}
+.story-card.v2.ts .ts-row.n3 .ts-c{width:150px}

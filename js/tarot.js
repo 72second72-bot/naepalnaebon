@@ -235,12 +235,15 @@ function wireTarotShare(T){
     const cards=cur.cards.map((x,i)=>{ const c=CARDS[x.i], r=x.rev?1:0;
       return `<div class="ts-c">${one?"":`<p class="ts-pos">${POS[i]}</p>`}<div class="ts-art${x.rev?" rev":""}">${cardSVG(x.i,x.rev,"st"+i)}</div><b>${esc(c.name)}${x.rev?" <em>역</em>":""}</b><span>${esc(c.kw[r].split(" · ").slice(0,2).join(" · "))}</span></div>`; }).join("");
     const c0=cur.cards[0], line=one?esc(CARDS[c0.i][topic][c0.rev?1:0]):esc(cap.querySelector(".tr-sum p:nth-of-type(2)")?.textContent||"");
-    box.innerHTML=`<div class="sc-head"><span class="sc-brand">내팔<b>내본</b></span><span class="sc-tag">🃏 타로</span></div>
-      <div class="sc-body"><p class="sc-who">${T.week?rangeOf(cur.date):dayOf(cur.date)}</p>
-        <h2>${T.ic} <span class="pv-name">${nm}님의 </span>${esc(T.label)}</h2>
+    box.className="story-card v2 ts tr-story"+(priv.hide?" pv-off":"");   // 2026-11-13 같은 디자인(v2)
+    box.innerHTML=`<div class="st-head"><span class="st-logo">내팔<b>내본</b></span><span class="st-tag">타로 카드</span></div>
+      <div class="st-body">
+        <p class="st-who">📅 ${T.week?rangeOf(cur.date):dayOf(cur.date)}</p>
+        <h2 class="st-h">${T.ic} <span class="pv-name">${nm}님의 </span>${esc(T.label)}</h2>
         <div class="ts-row n${T.count}">${cards}</div>
-        <p class="ts-line">${line}</p></div>
-      <div class="sc-foot"><span class="sc-ask">태그하고 올리면 스토리에서 소개해 드려요</span><span class="sc-ig">@naepalnaebon_official</span><span class="sc-url">나도 타로 뽑기 · naepalnaebon.vercel.app</span></div>`;
+        <div class="st-box"><p class="st-cap">🔮 카드가 전하는 말</p><p class="ts-line">${line}</p></div>
+      </div>
+      <div class="st-foot"><p class="st-ask">태그하고 올리면 스토리에서 소개해 드려요 💕</p><span class="st-ig">@naepalnaebon_official</span><p class="st-url">나도 타로 뽑기 · naepalnaebon.vercel.app/tarot.html</p></div>`;
     document.body.appendChild(box); return box;
   };
   wireShareCard($("#trShare"),{url,storyEl,priv,imageEl:cap,ogImage:location.origin+"/og.png",

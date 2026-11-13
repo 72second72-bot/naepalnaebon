@@ -163,15 +163,22 @@ async function run(fromLink){
   const code=b64(JSON.stringify([title,vs.map(v=>[v.n,v.g,v.c,+v.y,+v.m,+v.d])]));
   const url=location.origin+location.pathname+"#g="+code;
   $("#gShareWrap").innerHTML=shareCardHTML("gShare","단톡방에 링크를 올리면 모두 자기 역할을 볼 수 있어요.");
-  const storyEl=()=>{   // 인스타 스토리용 세로 카드
-    const box=document.createElement("div"); box.className="story-card g-story";
-    const nm=i=>esc(ps[i].name), hi=G.pairs[0], lo=G.pairs[G.pairs.length-1], [gic,gname]=GROUP_TYPE[G.top];
-    box.innerHTML=`<div class="sc-head"><span class="sc-brand">내팔<b>내본</b></span><span class="sc-tag">👥 우리 모임 궁합</span></div>
-      <div class="sc-body"><p class="sc-who">${title?esc(title)+" · ":""}${ps.length}명의 케미 지도</p>
-        <div class="sc-score"><b>${G.avg}</b><span>점</span></div><h2>${gic} ${gname}</h2>
-        <div class="g-duo"><div class="g-good">💞 찰떡 콤비<br><b>${nm(hi.i)} × ${nm(hi.j)}</b></div><div class="g-bad">⚡ 티격태격 콤비<br><b>${nm(lo.i)} × ${nm(lo.j)}</b></div></div>
-        <ul class="sc-facts">${ps.slice(0,6).map((p,i)=>`<li><span>${ROLE[G.ch[i].dayP.s][0]} ${nm(i)}</span><b>${ROLE[G.ch[i].dayP.s][1]}</b></li>`).join("")}</ul></div>
-      <div class="sc-foot"><span class="sc-ask">태그하고 올리면 스토리에서 소개해 드려요</span><span class="sc-ig">@naepalnaebon_official</span><span class="sc-url">우리 모임도 보기 · naepalnaebon.vercel.app</span></div>`;
+  // 인스타 스토리 카드 v2 (2026-11-13 운영자 '나머지 스토리도 같은 디자인'): 결과 첫 카드에서 모임 유형·제목·점수·하트·콤비·역할(6명까지)
+  const storyEl=()=>{
+    const top=res.querySelector(".g-top-card"), q=sel=>top?.querySelector(sel), cl=sel=>q(sel)?.outerHTML||"";
+    const roles=q(".g-roles")?.cloneNode(true); if(roles) [...roles.children].forEach((li,i)=>{ if(i>=6) li.remove(); li.querySelectorAll("p").forEach(x=>x.remove()); });
+    const box=document.createElement("div"); box.className="story-card v2 gs";
+    box.innerHTML=`<div class="st-head"><span class="st-logo">내팔<b>내본</b></span><span class="st-tag">우리 모임 궁합 카드</span></div>
+      <div class="st-body">
+        ${cl(".tc-char")}
+        <p class="st-who">${q(".who")?.innerHTML||""}</p>
+        <h2 class="st-h">${q("h2.big")?.innerHTML||""}</h2>
+        <div class="st-score"><b>${G.avg}</b><small>점</small><span class="st-stamp">${ps.length}명<b>평균</b></span></div>
+        <div class="st-hearts">${q(".sv-hearts")?.innerHTML||""}</div>
+        <div class="st-box"><p class="st-cap">모임 속 콤비</p>${cl(".g-combo")}</div>
+        ${roles?`<div class="st-box"><p class="st-cap">모임 속 역할</p>${roles.outerHTML}</div>`:""}
+      </div>
+      <div class="st-foot"><p class="st-ask">태그하고 올리면 스토리에서 소개해 드려요 💕</p><span class="st-ig">@naepalnaebon_official</span><p class="st-url">우리 모임도 보기 · naepalnaebon.vercel.app</p></div>`;
     document.body.appendChild(box); return box;
   };
   wireShareCard($("#gShare"),{url,storyEl,title:`${title||"우리 모임"} 케미 지도 ${G.avg}점`,kakaoDesc:`${GROUP_TYPE[G.top][1]} · 찰떡 콤비 ${ps[G.pairs[0].i].name}×${ps[G.pairs[0].j].name}`,imageEl:$("#gCap"),fileName:"group_chemi",onShare:m=>track("share",{page:"group·"+m})});
