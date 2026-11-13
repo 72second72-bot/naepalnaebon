@@ -77,10 +77,11 @@ CTA={"tip":[("gunghap-ddi/","🐾 12띠 궁합표 전체 보기"),("terms/","�
      "week":[("today/","☀️ 오늘의 띠별 운세"),("newyear.html","🎍 나만의 신년운세")],
      "ilju":[("ilju/","🔮 60일주 풀이 전체"),("","내 일주 무료로 찾기")]}
 
+LAZY=' loading="lazy"'   # 파이썬 3.11은 f-string 안에 역슬래시를 못 씀 (2026-11-13)
 def build_post(p,all_posts,i):
     title,desc,body,tags=parse(p)
     nm,ic=KIND[p["kind"]]
-    figs="".join(f'<figure class="bl-fig"><img src="../{x}" alt="{esc(title)} {k+1}번째 카드" width="1080" height="{1080 if p["kind"]=="rank" and len(p["imgs"])==1 else 1350}"{" loading=\"lazy\"" if k else ""}></figure>' for k,x in enumerate(p["imgs"]))
+    figs="".join(f'<figure class="bl-fig"><img src="../{x}" alt="{esc(title)} {k+1}번째 카드" width="1080" height="{1080 if p["kind"]=="rank" and len(p["imgs"])==1 else 1350}"{LAZY if k else ""}></figure>' for k,x in enumerate(p["imgs"]))
     same=[q for q in all_posts if q["kind"]==p["kind"] and q is not p][:5]
     newer=all_posts[i-1] if i>0 else None; older=all_posts[i+1] if i+1<len(all_posts) else None
     cta="".join(f'<a class="seo-btn" href="../{u}">{esc(t)}</a>' for u,t in CTA[p["kind"]])

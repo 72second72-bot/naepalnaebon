@@ -242,7 +242,9 @@ def make(p,day):
         if sec: detail=sec+f'<p>👉 <a href="{SITE}{rel}" target="_blank">사이트에서 전체 풀이 보기</a></p>'
         if k=="tip_ddi":
             m=re.search(r"(\d+)점",ct)
-            if m: summary=f'<p><b>{esc(re.sub(r"\s*\d+점.*$","",ct))}</b>은 100점 만점에 <b>{m.group(1)}점</b>이에요.</p>'+summary
+            if m:
+                pair=re.sub(r"\s*\d+점.*$","",ct)   # 파이썬 3.11은 f-string 안에 역슬래시를 못 씀
+                summary=f'<p><b>{esc(pair)}</b>은 100점 만점에 <b>{m.group(1)}점</b>이에요.</p>'+summary
     cta="".join(f'<li><a href="{SITE}/{u}" target="_blank">{esc(t)}</a></li>' for u,t in CTA2.get(k,BL.CTA.get(p["kind"],[])))
     tg=[t for t in tags if t!="내팔내본" and t not in DROP_TAGS]
     alltags=list(dict.fromkeys(topic_tags(p,title)+tg+BASE_TAGS))[:10]
