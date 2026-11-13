@@ -70,6 +70,7 @@ function loadH2C(){
 function prepClone(doc){
   doc.documentElement.setAttribute("data-theme","light");
   doc.querySelectorAll(".capturing details,.capturing .sum-go-t,.capturing .sum-go,.capturing button:not(.term),.capturing .gh-pct").forEach(e=>e.remove());
+  doc.querySelectorAll(".capturing .tc-pil .glyph.meglyph").forEach(g=>{ g.style.border="3px solid #D6304B"; });   // '나' 칸 빨간 테두리(바깥 그림자 고리는 html2canvas가 안 그림)
   fixPaint(doc,doc.querySelector(".capturing"));
 }
 // html2canvas가 못 그리는 것 고치기: ③ 글자 그라데이션(background-clip:text)은 빨간 단색으로 ④ 다른 SVG에 있는 그라데이션(하트)은 그 SVG 안으로 복사
@@ -79,6 +80,9 @@ function fixPaint(doc,root){
   [root,...root.querySelectorAll("*")].forEach(e=>{
     const cs=win.getComputedStyle(e);
     if(cs.webkitBackgroundClip==="text"||cs.backgroundClip==="text"){ e.style.background="none"; e.style.color="#D6304B"; e.style.webkitTextFillColor="#D6304B"; }
+    if(cs.textShadow&&cs.textShadow!=="none") e.style.textShadow="none";
+    // 안쪽 그림자(inset)는 html2canvas가 바둑판·네모 상자로 그림 → 바깥 그림자만 남김 (2026-11-13 운영자 제보 '한자 뒤 네모 박스')
+    if(cs.boxShadow&&cs.boxShadow.includes("inset")){ const keep=cs.boxShadow.split(/,(?![^(]*\))/).filter(x=>!x.includes("inset")).join(","); e.style.setProperty("box-shadow",keep||"none","important"); }
   });
   // ⑤ 크기 속성 없는 SVG는 html2canvas가 기본 크기로 그려 잘림(게이지 반쪽·레이더 깨짐) → 화면에 보이는 크기를 속성으로
   // ⑥ margin:auto로 가운데 둔 SVG는 html2canvas가 여백을 두 번 더해 오른쪽으로 밀림 → 가운데 정렬 상자로 감싸고 여백 0

@@ -1944,3 +1944,29 @@ details.lf-more.big{margin-top:4px}
 .story-card.v2.ts .ts-line{background:transparent;padding:0;font-size:15px;line-height:1.65}
 .story-card.v2.ts .st-body{justify-content:center;padding-bottom:16px}
 .story-card.v2.ts .ts-row.n3 .ts-c{width:150px}
+/* ===== 2026-11-13 운영자 휴대폰 화면 제보 다듬기 ===== */
+/* ① 떠 있는 '사주 보기' 버튼: 숨길 땐 완전히 안 보이게(인스타 인앱 브라우저에서 아래에 빨간 띠가 비쳤음) */
+.go-float{transform:translateY(calc(100% + 48px))}
+.go-float:not(.show){visibility:hidden;pointer-events:none;transition:transform .25s ease,visibility 0s linear .25s}
+/* ③ '더 보기' 알약: 제목이 두 줄이어도 알약은 한 줄 그대로 */
+details.more>summary i{flex:none;white-space:nowrap;align-self:center}
+/* ④ 어두운 화면: 지금 대운 칸이 흰색이라 글자가 안 보였음 */
+:root[data-theme="dark"] .du.cur{background:linear-gradient(180deg,rgba(214,48,75,.24),rgba(214,48,75,.08))!important}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .du.cur{background:linear-gradient(180deg,rgba(214,48,75,.24),rgba(214,48,75,.08))!important}}
+:root[data-theme="dark"] .du.cur .age{color:#FF8FA3}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .du.cur .age{color:#FF8FA3}}
+/* ⑤ 한눈에 보는 월별 운: 왼쪽 연애·일재물·건강 칸은 옆으로 밀어도 고정 + 이번 달은 하나로 이어진 분홍 세로 띠 */
+.heat-scroll{position:relative;z-index:0}
+table.heat tr>th:first-child{position:sticky;left:0;z-index:3;background:var(--bg);box-shadow:0 5px 0 4px var(--bg),0 -5px 0 4px var(--bg),12px 0 10px -6px rgba(28,36,56,.14)}
+table.heat th.now,table.heat td.now{position:relative;box-shadow:none!important}
+table.heat th.now::before,table.heat td.now::before{content:"";position:absolute;left:-5px;right:-5px;top:-5px;bottom:-5px;background:#FDE3E8;z-index:-1}
+table.heat th.now::before{border-radius:14px 14px 0 0;top:-2px}
+table.heat tr:last-child td.now::before{border-radius:0 0 14px 14px;bottom:-7px}
+table.heat th.now{background:none!important;color:#C2185B}
+table.heat th.now .hanja{color:#C2185B}
+table.heat td.now{font-size:16px;font-weight:900}
+:root[data-theme="dark"] table.heat th.now::before,:root[data-theme="dark"] table.heat td.now::before{background:#4A1F2C}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) table.heat th.now::before,:root:not([data-theme="light"]) table.heat td.now::before{background:#4A1F2C}}
+:root[data-theme="dark"] table.heat th.now,:root[data-theme="dark"] table.heat th.now .hanja{color:#FF8FA3}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) table.heat th.now,:root:not([data-theme="light"]) table.heat th.now .hanja{color:#FF8FA3}}
+table.heat td.sep,table.heat th.sep{box-shadow:none!important;background:none!important}   /* 구분선 칸에 칸 꾸밈(둥근 모서리 윗선)이 붙어 어두운 화면에서 작은 곡선이 보였음 */
