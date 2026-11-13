@@ -357,16 +357,21 @@ export function renderResult(r){
   const note=priv.note();
   res.querySelector(".r-hero .wrap").insertAdjacentHTML("beforeend",shareCardHTML("shareTop",note,{priv:true}));
   res.insertAdjacentHTML("beforeend",`<section class="share-end"><div class="wrap">${shareCardHTML("shareEnd",note,{priv:true})}</div></section>`);
+  // 인스타 스토리 카드 (2026-11-13 운영자 '난잡해 보임' → 결과 첫 카드처럼 정리: 커플 유형·제목·점수·하트·두 사람 여덟 글자·영역별 궁합)
   const storyEl=()=>{
-    const box=document.createElement("div"); box.className="story-card"+(priv.hide?" pv-off":"");
-    box.innerHTML=`<div class="sc-head"><span class="sc-brand">내팔<b>내본</b></span><span class="sc-tag">우리 궁합 카드</span></div>
-      <div class="sc-body"><p class="sc-who">${RL.n} 궁합 · ${pvN(A,"첫 번째 분")} × ${pvN(B,"두 번째 분")}</p>
-      <h2>두 사람은<br>${r.grade}이에요</h2>
-      <div class="sc-score"><b>${r.total}</b><span>점</span><em>${r.bonus?`💕 ${r.db[1]} +${r.bonus}`:`상위 ${r.top}%`}</em></div>
-      <div class="gh-type"><span class="gt-ic">${STEM_ICON[sP]}${STEM_ICON[sQ]}</span><div><b>${typeName}</b></div></div>
-      <div class="sc-two">${res.querySelector(".gh-two")?.innerHTML||""}</div>
-      <div class="sc-radar"><p class="sc-cap">두 사람 케미</p>${res.querySelector("#gh-chem svg")?.outerHTML||""}</div></div>
-      <div class="sc-foot"><span class="sc-ask">태그하고 올리면 스토리에서 소개해 드려요</span><span class="sc-ig">@naepalnaebon_official</span><span class="sc-url">우리도 궁합 보기 · naepalnaebon.vercel.app</span></div>`;
+    const top=res.querySelector(".gh-top-card"), q=sel=>top?.querySelector(sel), cl=sel=>q(sel)?.outerHTML||"";
+    const box=document.createElement("div"); box.className="story-card v2 gh"+(priv.hide?" pv-off":"");
+    box.innerHTML=`<div class="st-head"><span class="st-logo">내팔<b>내본</b></span><span class="st-tag">우리 궁합 카드</span></div>
+      <div class="st-body">
+        ${cl(".tc-char")}
+        <p class="st-who">${q(".who")?.innerHTML||""}</p>
+        <h2 class="st-h">${q("h2.big")?.innerHTML||""}</h2>
+        <div class="st-score"><b>${r.total}</b><small>점</small><span class="st-stamp">${r.bonus?`💕 +${r.bonus}`:`상위<b>${r.top}%</b>`}</span></div>
+        <div class="st-hearts">${q(".sv-hearts")?.innerHTML||""}</div>
+        <div class="st-box tc-pil gh-pp"><p class="st-cap">두 사람의 여덟 글자</p>${cl(".gh-two")}</div>
+        <div class="st-box"><p class="st-cap">영역별 궁합</p>${cl(".mf.mf4")}</div>
+      </div>
+      <div class="st-foot"><p class="st-ask">태그하고 올리면 스토리에서 소개해 드려요 💕</p><span class="st-ig">@naepalnaebon_official</span><p class="st-url">우리도 궁합 보기 · naepalnaebon.vercel.app</p></div>`;
     document.body.appendChild(box); return box;
   };
   const opts={storyEl,url,priv,get title(){ return priv.hide||!hasName?`우리 궁합 ${r.total}점`:`${r.A}과 ${r.B}의 궁합 ${r.total}점`; },kakaoDesc:`${typeName} · ${r.grade}`,ogImage:location.origin+"/og-gunghap.png",imageEl:res.querySelector(".r-hero"),fileName:"gunghap_result",onShare:m=>track("share",{page:"gunghap·"+m})};
