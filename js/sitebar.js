@@ -2,6 +2,7 @@
 // 결과 화면의 항목 탭(.rnav)이 위에 붙어 있을 때는 숨기고, 그 탭 맨 앞의 로고가 같은 역할을 한다.
 // 인스타그램 계정 바로가기 (위 메뉴 끝 아이콘 · 위에 붙는 바 · 맨 아래 버튼)
 const IG_URL="https://www.instagram.com/naepalnaebon_official/";
+const TS_URL="https://naepalnaebon.tistory.com";
 const IG_SVG=`<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.3" fill="currentColor"/></svg>`;
 const igLink=(cls,label)=>`<a class="${cls}" href="${IG_URL}" target="_blank" rel="noopener" title="인스타그램 @naepalnaebon_official" aria-label="인스타그램 @naepalnaebon_official">${IG_SVG}${label||""}</a>`;
 function addInsta(top){
@@ -13,6 +14,16 @@ function addInsta(top){
     const links=foot.querySelector(".foot-links");
     links?links.insertAdjacentHTML("beforebegin",html):foot.insertAdjacentHTML("afterbegin",html);
   }
+  addBlogLink();
+}
+// 티스토리 블로그 (2026-11-13, 월·수·금 예약 발행): 바닥 링크 줄(.foot-links, 정적 페이지는 footer 태그 없이 있음) '읽을거리' 바로 뒤, 없으면 맨 끝
+function addBlogLink(){
+  document.querySelectorAll(".foot-links").forEach(links=>{
+    if(links.querySelector(".ts-foot")) return;
+    const blog=`<a class="ts-foot" href="${TS_URL}" target="_blank" rel="noopener">티스토리 블로그</a>`;
+    const rd=[...links.querySelectorAll("a")].find(a=>/blog\/$/.test(a.getAttribute("href")||""));
+    rd?rd.insertAdjacentHTML("afterend"," · "+blog):links.insertAdjacentHTML("beforeend"," · "+blog);
+  });
 }
 // 메뉴·링크에 손가락(마우스)을 올리면 다음 페이지를 미리 받아 둠 → 누르면 바로 뜸 (2026-11-08). 미리 받기만 하고 실행은 안 해서 통계에 안 셈
 function prefetchLinks(){
