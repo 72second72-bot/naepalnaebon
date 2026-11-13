@@ -65,6 +65,41 @@ function loadH2C(){
   return h2cPromise;
 }
 
+// 캡처 정리 (2026-11-13 운영자 '이미지 저장하니 화질이 깨지고 내용이 겹쳐 보임'):
+// ① 어두운 화면이어도 이미지는 밝은 화면(브랜드 색)으로 ② 접기(details)·바로 가기·버튼은 빼기 — html2canvas는 접힌 내용도 그려서 겹쳐 보였음
+function prepClone(doc){
+  doc.documentElement.setAttribute("data-theme","light");
+  doc.querySelectorAll(".capturing details,.capturing .sum-go-t,.capturing .sum-go,.capturing button:not(.term),.capturing .gh-pct").forEach(e=>e.remove());
+  fixPaint(doc,doc.querySelector(".capturing"));
+}
+// html2canvas가 못 그리는 것 고치기: ③ 글자 그라데이션(background-clip:text)은 빨간 단색으로 ④ 다른 SVG에 있는 그라데이션(하트)은 그 SVG 안으로 복사
+function fixPaint(doc,root){
+  if(!root) return;
+  const win=doc.defaultView||window;
+  [root,...root.querySelectorAll("*")].forEach(e=>{
+    const cs=win.getComputedStyle(e);
+    if(cs.webkitBackgroundClip==="text"||cs.backgroundClip==="text"){ e.style.background="none"; e.style.color="#D6304B"; e.style.webkitTextFillColor="#D6304B"; }
+  });
+  // ⑤ 크기 속성 없는 SVG는 html2canvas가 기본 크기로 그려 잘림(게이지 반쪽·레이더 깨짐) → 화면에 보이는 크기를 속성으로
+  // ⑥ margin:auto로 가운데 둔 SVG는 html2canvas가 여백을 두 번 더해 오른쪽으로 밀림 → 가운데 정렬 상자로 감싸고 여백 0
+  root.querySelectorAll("svg").forEach(v=>{ const cs=win.getComputedStyle(v), ml=parseFloat(cs.marginLeft)||0, mr=parseFloat(cs.marginRight)||0;
+    if(cs.display==="block"&&ml>0.5&&Math.abs(ml-mr)<1){ const w=doc.createElement("div"); w.style.cssText="text-align:center;line-height:0;font-size:0"; v.parentNode.insertBefore(w,v); w.appendChild(v); v.style.display="inline-block"; v.style.margin="0"; } });
+  // ⑦ 칸 밖으로 나온 글자(레이더 축 이름)는 html2canvas가 잘라 버림 → viewBox를 내용 크기만큼 넓힘
+  root.querySelectorAll("svg[viewBox]").forEach(v=>{ try{ const vb=v.viewBox.baseVal, bb=v.getBBox(); if(!vb||!bb.width) return;
+    const x0=Math.min(vb.x,bb.x-8), y0=Math.min(vb.y,bb.y-8), x1=Math.max(vb.x+vb.width,bb.x+bb.width+8), y1=Math.max(vb.y+vb.height,bb.y+bb.height+8);
+    if(x0<vb.x||y0<vb.y||x1>vb.x+vb.width||y1>vb.y+vb.height) v.setAttribute("viewBox",[x0,y0,x1-x0,y1-y0].map(n=>Math.round(n*10)/10).join(" ")); }catch(e){} });
+  root.querySelectorAll("svg").forEach(v=>{ const r=v.getBoundingClientRect(); if(r.width>1&&r.height>1){ v.setAttribute("width",Math.round(r.width)); v.setAttribute("height",Math.round(r.height)); } });
+  root.querySelectorAll('svg [fill^="url(#"]').forEach(n=>{
+    const id=n.getAttribute("fill").slice(5,-1), svg=n.ownerSVGElement;
+    if(!svg||svg.querySelector("#"+CSS.escape(id))) return;
+    const g=doc.getElementById(id); if(!g) return;
+    let defs=svg.querySelector("defs"); if(!defs){ defs=doc.createElementNS("http://www.w3.org/2000/svg","defs"); svg.prepend(defs); }
+    defs.appendChild(g.cloneNode(true));
+  });
+}
+// 화질: 크기에 맞춰 최대 3배 (휴대폰 캔버스 한도 약 1,600만 화소 안쪽)
+function capScale(el){ const a=Math.max(1,el.offsetWidth*el.offsetHeight); return Math.max(1.5,Math.min(3,Math.sqrt(14e6/a))); }
+
 async function saveImage(opts,say,btn){
   const el=opts.imageEl; if(!el) return;
   btn.disabled=true; say("이미지를 만드는 중이에요…");
@@ -73,8 +108,7 @@ async function saveImage(opts,say,btn){
     await document.fonts?.ready;
     el.classList.add("capturing"); // 캡처용 꾸밈(사이트 주소 표시, 버튼 숨김)
     if(opts.priv?.hide) el.classList.add("pv-off");   // 이름·생년월일 가리기
-    const bg=getComputedStyle(document.body).backgroundColor;
-    const canvas=await h2c(el,{backgroundColor:bg,scale:Math.min(2,window.devicePixelRatio||1)*1.2,useCORS:true,logging:false});
+    const canvas=await h2c(el,{backgroundColor:"#ffffff",scale:capScale(el),useCORS:true,logging:false,onclone:prepClone});
     el.classList.remove("capturing","pv-off");
     await outputCanvas(canvas,opts.fileName,opts,say);
   }catch(e){
@@ -105,7 +139,7 @@ async function saveStory(opts,say,btn){
   try{
     const h2c=await loadH2C(); await document.fonts?.ready;
     el=opts.storyEl();
-    const canvas=await h2c(el,{scale:2,useCORS:true,logging:false,backgroundColor:null,width:540,height:960});
+    const canvas=await h2c(el,{scale:2,useCORS:true,logging:false,backgroundColor:null,width:540,height:960,onclone:doc=>{ doc.documentElement.setAttribute("data-theme","light"); const sc=doc.querySelector(".story-card"); if(sc){ sc.style.left="0px"; sc.style.top="0px"; } fixPaint(doc,sc); }});
     await outputCanvas(canvas,opts.fileName+"_story",opts,say);
     storyGuide(typeof opts.url==="function"?opts.url():opts.url);
   }catch(e){ say("이미지를 만들지 못했어요. 잠시 뒤 다시 시도해 주세요."); }

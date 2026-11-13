@@ -1858,3 +1858,14 @@ details.lf-more.big{margin-top:4px}
 .g-table-wrap{padding:5px}
 @media (max-width:420px){.g-table td{min-width:0}}
 .g-table{table-layout:fixed;width:100%}.g-table tr:first-child th:first-child{width:4.6em}.g-table td{overflow:visible}
+/* 스토리 카드 다듬기 (2026-11-13 운영자 '공유 이미지 화질 깨지고 겹침'): 첫 카드 꾸밈(오행 배지·'나 · 일간' 알약)이 스토리에선 흐름 안에 들어가 글자를 밀어내고 잘렸음 + 아래 내용이 바닥 띠에 가려짐 */
+.story-card .pillars .glyph{position:relative;overflow:visible}
+.story-card .g-ic{position:absolute;top:-6px;right:-6px;width:20px;height:20px;padding:2px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(28,36,56,.18)}
+.story-card .god-l{display:inline-block;margin:5px auto 6px;padding:1px 8px;border-radius:99px;background:#F4F1F3;font-size:11px;font-weight:800;color:#6e646c}
+.story-card .god-l.me-l{background:linear-gradient(135deg,#E5484D,#C2185B);color:#fff}
+.story-card .pillar .cap{font-size:12px;margin-bottom:4px}
+.story-card .chips{margin:0 0 8px}.story-card .chip{padding:3px 9px}
+.story-card .sc-mid .sc-radar svg{max-height:178px}
+.story-card .sc-facts{gap:7px}.story-card .sc-facts li{padding:8px 11px}
+.story-card .sc-score b{font-size:72px}.story-card .sc-score{margin:0 0 8px}
+.story-card .sc-body>.sc-radar svg{display:block;width:200px;height:200px;max-height:none;margin:0 auto}
