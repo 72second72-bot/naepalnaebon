@@ -2168,6 +2168,8 @@ table.heat td.sep,table.heat th.sep{box-shadow:none!important;background:none!im
 :root[data-theme="dark"] .rc-c{background:var(--surface);box-shadow:none}
 :root[data-theme="dark"] .g-need{background:linear-gradient(135deg,rgba(214,48,75,.16),rgba(214,48,75,.05))}
 :root[data-theme="dark"] .ny-bar:not(.hi):not(.lo) i{background:rgba(255,255,255,.16)}:root[data-theme="dark"] .ny-bar.lo i{background:rgba(150,165,200,.35)}
+:root[data-theme="dark"] .ss-card{background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.03) 70%);border-color:rgba(255,255,255,.10);box-shadow:none}
+:root[data-theme="dark"] .ss-good{background:linear-gradient(160deg,rgba(245,180,0,.13),rgba(255,255,255,.03) 65%);border-color:rgba(245,180,0,.22)}:root[data-theme="dark"] .ss-charm{background:linear-gradient(160deg,rgba(229,72,77,.15),rgba(255,255,255,.03) 65%);border-color:rgba(229,72,77,.26)}:root[data-theme="dark"] .ss-trait{background:linear-gradient(160deg,rgba(123,97,217,.17),rgba(255,255,255,.03) 65%);border-color:rgba(123,97,217,.28)}:root[data-theme="dark"] .ss-care{background:linear-gradient(160deg,rgba(90,140,230,.16),rgba(255,255,255,.03) 65%);border-color:rgba(90,140,230,.28)}
 :root[data-theme="dark"] .mx-tip{background:linear-gradient(transparent 58%,rgba(214,48,75,.45) 58%)}
 :root[data-theme="dark"] table.ddi td.dt-good{color:#fff}
 :root[data-theme="dark"] .lk-set .lk-nums b{background:rgba(255,255,255,.10);color:#FF8FA3;box-shadow:none}
@@ -2193,6 +2195,8 @@ table.heat td.sep,table.heat th.sep{box-shadow:none!important;background:none!im
 :root:not([data-theme="light"]) .rc-c{background:var(--surface);box-shadow:none}
 :root:not([data-theme="light"]) .g-need{background:linear-gradient(135deg,rgba(214,48,75,.16),rgba(214,48,75,.05))}
 :root:not([data-theme="light"]) .ny-bar:not(.hi):not(.lo) i{background:rgba(255,255,255,.16)}:root:not([data-theme="light"]) .ny-bar.lo i{background:rgba(150,165,200,.35)}
+:root:not([data-theme="light"]) .ss-card{background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.03) 70%);border-color:rgba(255,255,255,.10);box-shadow:none}
+:root:not([data-theme="light"]) .ss-good{background:linear-gradient(160deg,rgba(245,180,0,.13),rgba(255,255,255,.03) 65%);border-color:rgba(245,180,0,.22)}:root:not([data-theme="light"]) .ss-charm{background:linear-gradient(160deg,rgba(229,72,77,.15),rgba(255,255,255,.03) 65%);border-color:rgba(229,72,77,.26)}:root:not([data-theme="light"]) .ss-trait{background:linear-gradient(160deg,rgba(123,97,217,.17),rgba(255,255,255,.03) 65%);border-color:rgba(123,97,217,.28)}:root:not([data-theme="light"]) .ss-care{background:linear-gradient(160deg,rgba(90,140,230,.16),rgba(255,255,255,.03) 65%);border-color:rgba(90,140,230,.28)}
 :root:not([data-theme="light"]) .mx-tip{background:linear-gradient(transparent 58%,rgba(214,48,75,.45) 58%)}
 :root:not([data-theme="light"]) table.ddi td.dt-good{color:#fff}
 :root:not([data-theme="light"]) .lk-set .lk-nums b{background:rgba(255,255,255,.10);color:#FF8FA3;box-shadow:none}

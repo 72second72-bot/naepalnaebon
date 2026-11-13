@@ -60,6 +60,9 @@ NEW = [
  ".g-need{background:linear-gradient(135deg,rgba(214,48,75,.16),rgba(214,48,75,.05))}",
  # 신년운세 달별 막대
  ".ny-bar:not(.hi):not(.lo) i{background:rgba(255,255,255,.16)}.ny-bar.lo i{background:rgba(150,165,200,.35)}",
+ # 신살 카드(2026-11-14 운영자 '다크모드도 뒷 배경 색이 들어가는 게 좋으려나?'): 바탕이 페이지와 같아 테두리만 보였음 → 종류 색을 옅게 깐 카드
+ ".ss-card{background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.03) 70%);border-color:rgba(255,255,255,.10);box-shadow:none}",
+ ".ss-good{background:linear-gradient(160deg,rgba(245,180,0,.13),rgba(255,255,255,.03) 65%);border-color:rgba(245,180,0,.22)}.ss-charm{background:linear-gradient(160deg,rgba(229,72,77,.15),rgba(255,255,255,.03) 65%);border-color:rgba(229,72,77,.26)}.ss-trait{background:linear-gradient(160deg,rgba(123,97,217,.17),rgba(255,255,255,.03) 65%);border-color:rgba(123,97,217,.28)}.ss-care{background:linear-gradient(160deg,rgba(90,140,230,.16),rgba(255,255,255,.03) 65%);border-color:rgba(90,140,230,.28)}",
  # MBTI×사주 한마디 형광펜(연분홍 형광펜에 흰 글자라 안 보임)
  ".mx-tip{background:linear-gradient(transparent 58%,rgba(214,48,75,.45) 58%)}",
  # 12띠 궁합표 좋은 칸 글자
