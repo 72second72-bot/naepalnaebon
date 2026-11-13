@@ -248,13 +248,24 @@ def shots_html(p,title):
     if out: out.append('<p style="color:#888;font-size:13px">화면 속 이름(하늘·바다)과 생년월일은 예시예요.</p>')
     return "\n".join(out)
 
+# 카드뉴스 넘겨 보기 (2026-11-14 운영자 '인스타용 카드는 옆으로 슬라이드해서 넘길 수 있게'):
+# 인라인 스타일만으로도 휴대폰에서 손가락으로 밀어 넘기는 줄(scroll-snap) + 스킨 CSS·JS(tools/data/tistory_skin.css·tistory_skin.js)가 있으면 PC 화살표·'1 / N' 표시
+SLIDE_BOX='display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding:4px 2px 12px;margin:0 0 6px'
+SLIDE_ONE='flex:0 0 86%;max-width:440px;scroll-snap-align:center;margin:0'
+def slide_html(cards,ct):
+    if len(cards)<=1:
+        return "\n".join(f'<p style="text-align:center"><img src="{SITE}/{x}" alt="{esc(ct)} {i+1}" style="width:100%;max-width:540px;border-radius:14px"></p>' for i,x in enumerate(cards))
+    items="".join(f'<div class="np-sl" style="{SLIDE_ONE}"><img src="{SITE}/{x}" alt="{esc(ct)} {i+1}/{len(cards)}" style="width:100%;display:block;border-radius:14px"></div>' for i,x in enumerate(cards))
+    hint=f'<p class="np-slide-hint" style="text-align:center;color:#C2185B;font-weight:700;font-size:14px;margin:0 0 8px">👉 옆으로 넘겨 보세요</p>'
+    return hint+f'<div class="np-slide" style="{SLIDE_BOX}">{items}</div>'
+
 def make(p,day):
     title,desc,body,tags=BL.parse(p)
     k=sub_kind(p); ct=core_title(title)
     url=f"{SITE}/blog/{p['slug']}.html"
     # 카드뉴스 그림 (2026-11-13 운영자 '표지에 넘겨 보라는데 한 장뿐'): 모든 장을 차례로, 마지막 장('프로필 링크·태그' 인스타 안내)만 뺌
     cards=p["imgs"][:-1] if p["kind"]!="rank" and len(p["imgs"])>2 else p["imgs"]
-    cover="\n".join(f'<p style="text-align:center"><img src="{SITE}/{x}" alt="{esc(ct)} {i+1}" style="width:100%;max-width:540px;border-radius:14px"></p>' for i,x in enumerate(cards))
+    cover=slide_html(cards,ct)
     body=clean_body(body)
     summary=body; detail=""; lead=""
     if k=="why":

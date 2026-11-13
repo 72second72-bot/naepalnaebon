@@ -42,3 +42,9 @@
 - 휴대폰 커버 https://naepalnaebon.vercel.app/img/blog/header_m.jpg (1080×600, 제목 두 줄 크게) — 767px 이하에서 CSS로 바꿔 보여 줌
 - 스킨 CSS: 저장소 tools/data/tistory_skin.css (tools/는 배포 안 됨 → 클라우드 세션이 메시지로 내용 전달). 꾸미기 → 스킨 편집 → html 편집 → CSS 탭, 원래 CSS 백업 후 @import는 맨 처음·나머지는 맨 끝. [B] np-이름 선택자는 Odyssey 실제 클래스로 바꿔서
 - 색: 강조 #D6304B, 그라데이션 #E5484D→#C2185B, 글자 남색 #1C2438, 연분홍 바탕 #FDEFF1
+
+## 카드뉴스 넘겨 보기 (2026-11-14 운영자 '인스타용 카드는 옆으로 슬라이드해서 넘길 수 있게')
+- 본문의 카드 그림 묶음은 `<div class="np-slide" style="display:flex;overflow-x:auto;scroll-snap-type:x mandatory…">` 안에 `<div class="np-sl">`+img (build_tistory.py slide_html). 휴대폰은 손가락으로 밀어 넘김.
+- 스킨: tools/data/tistory_skin.css 끝 '카드뉴스 넘겨 보기' CSS를 스킨 CSS 맨 끝에, tools/data/tistory_skin.js(PC ‹ › 화살표)를 스킨 HTML의 </body> 바로 앞에. 저장소의 tools/는 배포되지 않으니 클라우드 세션이 내용을 메시지로 전달.
+- 넣은 뒤 '수정'을 다시 열어 HTML 모드에서 class="np-slide"·style이 남아 있는지 확인(기본모드로 바꿀 때 편집기가 지우면 HTML 모드에서 바로 발행).
+- 블로그 메뉴 순서: '🔮 무료 사주 보기'를 맨 앞(홈보다 앞)으로 (운영자 요청)
