@@ -73,30 +73,56 @@ def absolutize(h):
     return re.sub(r'href="\.\.(/[^"]*)"',lambda m:f'href="{SITE}{m.group(1)}" target="_blank"',h)
 
 
-# ---------- 본문 보강: 카드뉴스 글이 짧아서 원래 문장 데이터·사이트 풀이 페이지에서 가져와 채움 ----------
+# ---------- 본문 만들기 (2026-11-13 검토 반영: 쿠팡 고지·사이트 홍보 문단 빼기, 인스타 문구 든 카드 그림 빼기, FAQ 질문 살리기, 중복 문장 빼기, 종류별 머리말·맺음말·링크·태그) ----------
 def strip(h): return html.unescape(re.sub(r"<[^>]+>","",h)).strip()
 def norm(t): return re.sub(r"[\s\W_]+","",t or "")
-SKIP_H2=re.compile(r"다른|같은|함께 보면|목록|더 보기")
+esc=html.escape
+SKIP_H2=re.compile(r"다른|같은|함께 보면|목록|더 보기|행운|쿠팡")
+SKIP_P=re.compile(r"쿠팡|파트너스|수수료|생년월일\S*\s*(모두\s*)?넣으면|무료로 확인|무료로 볼 수|무료로 보기|프로필 링크|태그해|저장해|댓글")
+EMOJI=re.compile("[\U0001F000-\U0001FAFF☀-➿️⃣]")
 
-def page_sections(rel,limit=1600):
+def core_title(title):
+    t=EMOJI.sub("",title)
+    t=re.sub(r"^(사주|궁합) 깨알정보 #\d+\s*|^60일주 시리즈 #\d+\s*","",t).strip()
+    return re.sub(r"\s+"," ",t)
+
+def page_sections(rel,dup="",limit=2200):
+    """사이트 풀이 페이지(main 안)에서 h2 묶음마다 문단을 가져옴. FAQ의 h3 질문도 살림."""
     f=os.path.join(ROOT,rel.lstrip("/"))
     if f.endswith("/"): return ""
     try: t=io.open(f,encoding="utf-8").read()
     except Exception: return ""
     m=re.search(r"<main[^>]*>(.*)</main>",t,re.S); t=m.group(1) if m else t
-    out=[]; n=0
+    out=[]; n=0; dupn=norm(dup)
     for part in re.split(r"<h2[^>]*>",t)[1:]:
-        h,_,rest=part.partition("</h2>"); h=strip(h)
+        h,_,rest=part.partition("</h2>"); h=strip(EMOJI.sub("",h)).strip()
         if not h or SKIP_H2.search(h): continue
-        ps=[strip(x) for x in re.findall(r"<(?:p|li)[^>]*>(.*?)</(?:p|li)>",rest,re.S)]
-        ps=[x for x in ps if len(x)>12][:3]
-        if not ps: continue
-        blk=f"<h3>{html.escape(h)}</h3>"+"".join(f"<p>{html.escape(x)}</p>" for x in ps)
-        out.append(blk); n+=sum(len(x) for x in ps)
+        rest=re.split(r'<(?:div|p|section|aside)[^>]*class="[^"]*(?:seo-cta|luck|ls-|cp-)',rest)[0]   # 사이트 안내·행운템 상자 앞까지만
+        items=[]; cnt=0
+        for tag,x in re.findall(r"<(h3|p|li)[^>]*>(.*?)</\1>",rest,re.S):
+            x=strip(x)
+            if not x or SKIP_P.search(x): continue
+            if tag=="h3":
+                items.append(f"<p><b>{esc(x)}</b></p>"); continue
+            if x.startswith(h): x=x[len(h):].lstrip(" ,:")          # '쉽게 말하면' 소제목 + '쉽게 말하면 …' 문단
+            if dupn and norm(x).startswith(dupn[:24]):               # 위 '한눈에 정리'와 같은 첫 문장은 빼기
+                parts=re.split(r"(?<=[.요])\s+",x,maxsplit=1)
+                x=parts[1] if len(parts)>1 else ""
+            if len(x)<=12: continue
+            items.append(f"<p>{esc(x)}</p>"); cnt+=1; n+=len(x)
+            if cnt>=4: break
+        while items and items[-1].startswith("<p><b>"): items.pop()   # 답 없는 질문 꼬리 없애기
+        if cnt: out.append(f"<h3>{esc(h)}</h3>"+"".join(items))
         if n>limit: break
     return "\n".join(out)
 
 DDI_FILES=None
+def ddi_names(title):
+    core=core_title(title)
+    names=re.findall(r"(\S+?)띠",core.split("궁합")[0])
+    if "끼리" in core and len(names)==1: names=names*2
+    return names
+
 def ddi_page(title):
     global DDI_FILES
     if DDI_FILES is None:
@@ -106,9 +132,7 @@ def ddi_page(title):
             if not fn.endswith(".html") or fn=="index.html": continue
             t=re.search(r"<title>([^<]*)",io.open(os.path.join(d,fn),encoding="utf-8").read())
             if t: DDI_FILES[fn]=re.findall(r"(\S+?)띠",t.group(1).split("궁합")[0])
-    core=re.sub(r"^.*#\d+\s*","",title)
-    names=re.findall(r"(\S+?)띠",core.split("궁합")[0])
-    if "끼리" in title and len(names)==1: names=names*2
+    names=ddi_names(title)
     for fn,ns in DDI_FILES.items():
         if set(ns)==set(names) and ns: return "/gunghap-ddi/"+fn
     return ""
@@ -117,70 +141,117 @@ def data_items(name):
     d=load(os.path.join(ROOT,"tools","data",name),{})
     return d.get("items",[]) if isinstance(d,dict) else []
 
-EMOJI=re.compile("[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F]")
 def blog_title(p,title):
-    t=EMOJI.sub("",title)
-    t=re.sub(r"^(사주|궁합) 깨알정보 #\d+\s*|^60일주 시리즈 #\d+\s*","",t).strip()
-    t=re.sub(r"\s+"," ",t)
-    k=p["kind"]
-    if k=="tip" and t.endswith("뜻"): return f"{t}, 사주에서 무슨 의미일까? 쉽게 정리"
-    if k=="tip" and "궁합" in t: return f"{t}, 잘 맞을까? 띠 궁합 쉽게 보기"
+    t=core_title(title); k=sub_kind(p)
+    if k=="tip_term": return f"{t}, 사주에서 무슨 의미일까? 쉽게 정리"
+    if k=="tip_ddi": return f"{t}, 잘 맞을까? 띠 궁합 쉽게 보기"
     if k=="ilju": return f"{t} 성격·연애·재물운 정리 (60일주 이야기)"
     if k=="why": return f"{t} | 심리로 보는 사주"
     if k=="real": return f"{t} | 생활 사주 꿀팁"
     if k=="rank": return re.sub(r"^\d+월 \d+일 오늘의 순위표\s*·\s*","",t)+" (재미로 보는 순위)"
     return t
 
-def extra(p,title):
-    k=p["kind"]
-    if k=="why":
-        it=next((x for x in data_items("why_texts.json") if norm(x.get("hook"))==norm(title) or norm(x.get("hook")) in norm(p["cap"])),None)
-        if not it: return ""
-        h=[f'<p><b>{html.escape(it.get("sub",""))}</b></p>'] if it.get("sub") else []
-        for i,t in enumerate(it.get("types",[])):
-            h.append(f'<h3>{i+1}. {html.escape(t["name"])}</h3><p>{html.escape(t["desc"])}</p><p style="color:#C2185B">“{html.escape(t["say"])}”</p>')
-        if it.get("saju"):
-            h.append("<h3>사주로 보면</h3><ul>"+"".join(f"<li><b>{html.escape(a)}</b> — {html.escape(b)}: {html.escape(c)}</li>" for a,b,c in it["saju"])+"</ul>")
-        return "\n".join(h)
-    if k=="real":
-        it=next((x for x in data_items("real_texts.json") if norm(x.get("hook"))==norm(title) or norm(x.get("hook","").split(chr(10))[0]) in norm(p["cap"])),None)
-        if not it: return ""
-        h=[]
-        for sl in it.get("slides",[]):
-            t,sub,items=(sl+["",[]])[:3]
-            h.append(f"<h3>{html.escape(t)}</h3>"+(f"<p>{html.escape(sub)}</p>" if sub else "")+"<ol>"+"".join(f"<li>{html.escape(x)}</li>" for x in items)+"</ol>")
-        return "\n".join(h)
-    if k in("tip","ilju"):
-        urls=[u for u in BL.URL.findall(p["cap"]) if u and u.endswith(".html")]
-        rel=urls[0] if urls else (ddi_page(title) if "궁합" in title else "")
-        if not rel: return ""
-        sec=page_sections(rel)
-        return (sec+f'<p>👉 <a href="{SITE}{rel}" target="_blank">전체 풀이 보러 가기</a></p>') if sec else ""
-    return ""
+def find_item(name,title,cap):
+    for x in data_items(name):
+        hk=norm(x.get("hook",""))
+        if hk and (hk==norm(title) or hk in norm(cap)): return x
+    return None
+
+INTRO2={
+ "tip_term":"사주 풀이를 보다 보면 낯선 말이 자주 나와요. 오늘은 그중 하나를 쉬운 말로 풀어 볼게요.",
+ "tip_ddi":"태어난 해의 띠만으로도 두 사람이 어떤 사이인지 대략 볼 수 있어요. 오늘은 이 두 띠가 만나면 어떤지 쉽게 정리해 볼게요.",
+ "why":"주변에 꼭 이런 사람 한 명씩 있지 않나요? 왜 그런지 생활 속 모습으로 먼저 보고, 마지막에 사주로는 어떻게 보는지 짧게 덧붙일게요.",
+ "real":"사주는 거창한 예언보다 생활에서 써먹을 때 더 쓸모 있어요. 오늘은 바로 따라 해 볼 수 있는 생활 꿀팁을 모았어요.",
+ "ilju":"사주에서 '나'를 가장 잘 보여 주는 건 태어난 날의 기둥, 일주예요. 60가지 일주를 하나씩 소개하고 있어요.",
+ "rank":"재미로 보는 순위표예요. 내 띠(또는 내 일간)가 몇 위인지 찾아보세요.",
+}
+OUTRO={
+ "tip_term":"이 기운이 내 사주에도 있는지, 있다면 어느 자리에 있는지는 사람마다 달라요. 생년월일만 넣으면 가입 없이 무료로 내 사주 여덟 글자와 풀이를 볼 수 있어요.",
+ "tip_ddi":"띠 궁합은 태어난 해 하나만 본 큰 그림이에요. 실제 궁합은 태어난 날(일주)끼리의 관계가 더 중요해서, 두 사람 생년월일을 넣으면 훨씬 자세하게 볼 수 있어요.",
+ "why":"같은 상황에서도 반응이 다른 건 타고난 기운의 비율이 달라서예요. 내 사주에 어떤 기운이 많은지 생년월일만 넣으면 가입 없이 무료로 볼 수 있어요.",
+ "real":"사람마다 잘 맞는 방법은 타고난 기운에 따라 달라요. 내 사주에 어떤 기운이 많은지 생년월일만 넣으면 가입 없이 무료로 볼 수 있어요.",
+ "ilju":"내 일주가 무엇인지 모르겠다면 생년월일만 넣어 보세요. 가입 없이 무료로 내 일주와 사주 여덟 글자, 올해·내년 흐름까지 볼 수 있어요.",
+ "rank":"순위는 띠나 일간처럼 큰 묶음으로 본 재미예요. 같은 띠라도 태어난 달·날·시에 따라 꽤 달라요. 생년월일만 넣으면 무료로 내 사주를 볼 수 있어요.",
+}
+CTA2={
+ "tip_term":[("terms/","📖 사주 용어 사전 전체 보기"),("","🔮 내 사주 무료로 보기")],
+ "tip_ddi":[("gunghap.html","💞 두 사람 생년월일로 궁합 보기"),("gunghap-ddi/","🐾 12띠 궁합표 전체 보기"),("","🔮 내 사주 무료로 보기")],
+ "why":[("","🔮 내 타고난 기운 무료로 보기"),("gunghap.html","💞 그 사람과 궁합 보기")],
+ "real":[("","🔮 내 사주 무료로 보기"),("newyear.html","🎍 나만의 신년운세")],
+ "ilju":[("ilju/","🔮 60일주 풀이 전체 보기"),("","🔮 내 일주 무료로 찾기")],
+ "rank":[("today/","☀️ 오늘의 띠별 운세"),("","🔮 띠보다 정확한 내 사주")],
+}
+TOPIC=[("연애","연애심리"),("썸","썸"),("고백","고백"),("헤어","이별"),("돈","돈관리"),("월급","월급관리"),("퇴사","퇴사"),("회사","직장생활"),
+       ("답장","연락"),("거절","인간관계"),("부탁","인간관계"),("화나","감정표현"),("혼자","혼자만의시간"),("사주 볼 때","사주보는법")]
+DROP_TAGS={"공감","그럴만한이유","생활사주꿀팁","현실조언","생활꿀팁","깨알정보","사주깨알정보","궁합깨알정보","60일주시리즈"}
+
+def topic_tags(p,title):
+    k=sub_kind(p); c=core_title(title); t=[]
+    if k=="tip_ddi":
+        ns=ddi_names(title)
+        if len(ns)==2 and ns[0]==ns[1]: t+=[f"{ns[0]}띠궁합","같은띠궁합"]
+        elif len(ns)==2: t+=[f"{ns[0]}띠{ns[1]}띠궁합",f"{ns[0]}띠궁합",f"{ns[1]}띠궁합"]
+        t.append("띠궁합")
+    elif k=="tip_term":
+        w=c.replace(" 뜻","").strip(); t+=[w,f"{w}뜻"]
+    elif k=="ilju":
+        w=c.strip(); t+=[w,f"{w}성격","일주"]
+    else:
+        t+=[tg for kw,tg in TOPIC if kw in c]
+        if k=="why": t.append("심리")
+    return t
+
+def clean_body(body):
+    body=absolutize(body).replace(' class="bl-list"','')
+    body=re.sub(r"<p>(?:(?!</p>).)*naepalnaebon\.vercel\.app(?:(?!</p>).)*</p>","",body,flags=re.S)   # '📖 12띠 궁합표: 주소' 같은 인스타용 주소 줄
+    body=re.sub(r"<p>(?:(?!</p>).)*매주 (?:(?!</p>).)*</p>","",body,flags=re.S)
+    body=re.sub("<li>\\s*\\d️?⃣\\s*","<li>",body)                                            # 1️⃣ 같은 숫자 이모지(목록 점과 겹침)
+    return body.strip()
 
 def make(p,day):
     title,desc,body,tags=BL.parse(p)
-    nm,ic=BL.KIND[p["kind"]]
+    k=sub_kind(p); ct=core_title(title)
     url=f"{SITE}/blog/{p['slug']}.html"
-    imgs="".join(f'<p style="text-align:center"><img src="{SITE}/{x}" alt="{html.escape(title)} {k+1}" style="width:100%;max-width:540px;border-radius:14px"></p>' for k,x in enumerate(p["imgs"]))
-    body=absolutize(body).replace(' class="bl-list"','')
-    links=list(dict.fromkeys([(u,t) for u,t in BL.CTA[p["kind"]] if u]+[("","🔮 내팔내본에서 무료 사주 보기")]))
-    cta="".join(f'<li><a href="{SITE}/{u}" target="_blank">{html.escape(t)}</a></li>' for u,t in links)
-    more=extra(p,title)
-    tg=[t for t in tags if t!="내팔내본"]
-    alltags=list(dict.fromkeys(tg+BASE_TAGS))[:10]
-    t_title=blog_title(p,title)
-    h=f'''<p>{INTRO[p["kind"]]}</p>
-<h2>{ic} {html.escape(title)}</h2>
-{imgs}
-<h3>한눈에 정리</h3>
-{body}
-{f'<h2>조금 더 자세히</h2>{chr(10)}{more}' if more else ""}
-<h3>내 사주로 더 알아보기</h3>
-<p>위 내용은 띠나 일간처럼 큰 묶음으로 본 이야기예요. 같은 띠라도 태어난 달·날·시에 따라 사람마다 꽤 달라요. 생년월일만 넣으면 가입 없이 무료로 내 사주 여덟 글자와 올해·내년 흐름을 볼 수 있어요.</p>
-<ul>{cta}</ul>
-<p style="color:#888;font-size:13px">이 글은 내팔내본 <a href="{url}" target="_blank">읽을거리</a>를 블로그용으로 다시 정리한 글이에요. 사주는 재미와 참고로만 봐 주세요.</p>'''
-    return {"day":day.isoformat(),"slug":p["slug"],"kind":p["kind"],"title":t_title,"category":CATEGORY[p["kind"]],
+    # 카드 그림은 표지 한 장만: 뒤쪽 카드는 아래 글과 같은 내용이고, 마지막 장은 '프로필 링크·태그' 같은 인스타 전용 안내라서
+    cover=f'<p style="text-align:center"><img src="{SITE}/{p["imgs"][0]}" alt="{esc(ct)}" style="width:100%;max-width:540px;border-radius:14px"></p>'
+    body=clean_body(body)
+    summary=body; detail=""; lead=""
+    if k=="why":
+        it=find_item("why_texts.json",title,p["cap"])
+        if it:
+            lead=f'<p><b>{esc(it.get("sub",""))}</b></p>' if it.get("sub") else ""
+            summary="<ol>"+"".join(f'<li><b>{esc(t["name"])}</b></li>' for t in it.get("types",[]))+"</ol>"
+            detail='<p>아래는 카드뉴스에 담았던 말을 그대로 옮겼어요. 친구에게 말하듯 편하게 읽어 주세요.</p>'
+            for i,t in enumerate(it.get("types",[])):
+                detail+=f'<h3>{i+1}. {esc(t["name"])}</h3><blockquote><p>{esc(t["desc"])}</p><p>“{esc(t["say"])}”</p></blockquote>'
+            if it.get("saju"):
+                detail+="<h3>사주로 보면</h3><ul>"+"".join(f"<li><b>{esc(a)}</b> — {esc(b)}: {esc(c)}</li>" for a,b,c in it["saju"])+"</ul>"
+    elif k=="real":
+        it=find_item("real_texts.json",title,p["cap"])
+        if it:
+            sl=[(list(x)+["",[]])[:3] for x in it.get("slides",[])]
+            summary="<ol>"+"".join(f"<li><b>{esc(t)}</b></li>" for t,_,_ in sl)+"</ol>"
+            detail='<p>아래는 카드뉴스에 담았던 말을 그대로 옮겼어요. 친구에게 말하듯 편하게 읽어 주세요.</p>'
+            for t,sub,items in sl:
+                detail+=f"<h3>{esc(t)}</h3>"+(f"<p>{esc(sub)}</p>" if sub else "")+"<ul>"+"".join(f"<li>{esc(x)}</li>" for x in items)+"</ul>"
+    elif k in("tip_term","tip_ddi","ilju"):
+        urls=[u for u in BL.URL.findall(p["cap"]) if u and u.endswith(".html")]
+        rel=urls[0] if urls else (ddi_page(title) if k=="tip_ddi" else "")
+        first=strip(re.sub(r"<br>"," ",summary)).split("\n")[0]
+        sec=page_sections(rel,dup=first) if rel else ""
+        if sec: detail=sec+f'<p>👉 <a href="{SITE}{rel}" target="_blank">사이트에서 전체 풀이 보기</a></p>'
+        if k=="tip_ddi":
+            m=re.search(r"(\d+)점",ct)
+            if m: summary=f'<p><b>{esc(re.sub(r"\s*\d+점.*$","",ct))}</b>은 100점 만점에 <b>{m.group(1)}점</b>이에요.</p>'+summary
+    cta="".join(f'<li><a href="{SITE}/{u}" target="_blank">{esc(t)}</a></li>' for u,t in CTA2.get(k,BL.CTA.get(p["kind"],[])))
+    tg=[t for t in tags if t!="내팔내본" and t not in DROP_TAGS]
+    alltags=list(dict.fromkeys(topic_tags(p,title)+tg+BASE_TAGS))[:10]
+    parts=[f'<p>{INTRO2.get(k,INTRO.get(p["kind"],""))}</p>',cover,lead,"<h2>한눈에 정리</h2>",summary]
+    if detail: parts+=["<h2>조금 더 자세히</h2>",detail]
+    parts+=["<h2>내 사주로 더 알아보기</h2>",f"<p>{OUTRO.get(k,OUTRO['rank'])}</p>",f"<ul>{cta}</ul>",
+            f'<p style="color:#888;font-size:13px">이 글은 내팔내본 <a href="{url}" target="_blank">읽을거리</a>를 블로그용으로 다시 정리한 글이에요. 사주는 재미와 참고로만 봐 주세요.</p>']
+    h="\n".join(x for x in parts if x)
+    return {"day":day.isoformat(),"slug":p["slug"],"kind":p["kind"],"title":blog_title(p,title),"category":CATEGORY[p["kind"]],
             "tags":alltags,"html":h,"source":url}
 
 PAGE='''<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -246,7 +317,8 @@ def batch(n=BATCH_N):
     이미 정해진 날(plan.json)은 그대로 두고, 빈 날은 지금까지 나온 글 중 안 쓴 글을 고른다."""
     today=kst_today()
     hist=load(os.path.join(OUT,"batches.json"),[])
-    start=today+timedelta(days=1)
+    now=datetime.now(timezone.utc)+timedelta(hours=9)
+    start=today if now.hour<17 else today+timedelta(days=1)   # 오후 5시 전이면 오늘 저녁 글도 예약
     if hist: start=max(start,date.fromisoformat(hist[-1]["last"])+timedelta(days=1))
     days=next_days(start,n)
     allp=BL.posts(); by={q["slug"]:q for q in allp}
