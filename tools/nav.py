@@ -35,11 +35,13 @@ def where(path):
 def nav_html(path,up="",Y=None):
     Y=Y or year(); top,sub=where(path); home=up or "./"
     u=lambda h:(up+h.replace("{Y}",str(Y))) if h else home
-    big="".join(f'<a href="{u(h)}"{" aria-current=\"page\"" if k==top else ""}><span class="nav-ic" aria-hidden="true">{ic}</span>{t}</a>' for k,ic,t,h,_ in MENU)
+    CUR=' aria-current="page"'   # f-string 안에 역슬래시를 못 쓰는 파이썬 3.11(GitHub 자동 작업)용으로 밖에 둠 (2026-11-13)
+    big="".join(f'<a href="{u(h)}"{CUR if k==top else ""}><span class="nav-ic" aria-hidden="true">{ic}</span>{t}</a>' for k,ic,t,h,_ in MENU)
     out=f'<nav class="nav" aria-label="메뉴">{big}</nav>'
     subs=next((s for k,_,_,_,s in MENU if k==top),[])
     if subs:
-        out+='<nav class="subnav" aria-label="세부 메뉴">'+"".join(f'<a href="{u(h)}"{" class=\"on\" aria-current=\"page\"" if k==sub else ""}>{t.replace("{Y}",str(Y))}{"<i class=\"new\">N</i>" if n else ""}</a>' for k,t,h,n in subs)+'</nav>'
+        ON=' class="on" aria-current="page"'; NEW='<i class="new">N</i>'
+        out+='<nav class="subnav" aria-label="세부 메뉴">'+"".join(f'<a href="{u(h)}"{ON if k==sub else ""}>{t.replace("{Y}",str(Y))}{NEW if n else ""}</a>' for k,t,h,n in subs)+'</nav>'
     return out
 
 NAV_RE=re.compile(r'<nav class="nav" aria-label="메뉴">.*?</nav>(?:<nav class="subnav"[^>]*>.*?</nav>)?',re.S)
