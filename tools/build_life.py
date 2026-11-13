@@ -23,6 +23,16 @@ DATA=os.path.join(ROOT,"tools","data")
 WHY_START=date(2026,10,14); WHY_DAYS=(2,5)   # 수·토
 WEEK="월화수목금토일"
 WHITE=(255,255,255); PINK=(255,214,222)
+import re as _re
+def nohan(x):
+    """그림 글꼴(Pretendard)에 한자가 없어 네모로 깨짐 → 그림에 쓰는 글에서 괄호 속 한자와 남은 한자를 뺌 (2026-11-13 운영자 제보 '꿀팁 카드 한자 깨짐').
+    캡션(인스타 글)은 한자가 잘 보여서 원문 그대로 씀. 문자열·목록·사전 안까지 모두 바꾼 사본을 돌려줌"""
+    if isinstance(x,str):
+        t=_re.sub(r"\s?\([\u4e00-\u9fff·,\s]+\)","",x); return _re.sub(r"[\u4e00-\u9fff]","",t)
+    if isinstance(x,list): return [nohan(v) for v in x]
+    if isinstance(x,tuple): return tuple(nohan(v) for v in x)
+    if isinstance(x,dict): return {k:nohan(v) for k,v in x.items()}
+    return x
 
 def kst_today(): return (datetime.utcnow()+timedelta(hours=9)).date()
 def wrap(d,text,font,maxw):
@@ -74,7 +84,7 @@ def why_index(today):
     return max(0,n-1)
 def build_why(today):
     data=json.load(io.open(os.path.join(DATA,"why_texts.json"),encoding="utf-8"))["items"]
-    k=why_index(today); it=data[k%len(data)]; no=k+1; N=6
+    k=why_index(today); raw=data[k%len(data)]; it=nohan(raw); no=k+1; N=6
     files=[]
     # 1장 표지
     img,d=red_bg()
@@ -148,13 +158,13 @@ def build_why(today):
     d.text((W/2,1150),"저장해 두고, 생각나는 사람한테 보내 줘",font=BD(40),fill=WHITE,anchor="mm")
     footer(img,d,6,N,dark=True); files.append(img)
     names="\n".join(f"{n}️⃣ {t['name']}" for n,t in zip((1,2,3),it["types"]))
-    caption=f"""{it['hook']}
-{it['sub']}
+    caption=f"""{raw['hook']}
+{raw['sub']}
 
 {names}
 
 너는 몇 번이야? 댓글로 남겨 줘 💬
-{it['tag']} 있으면 태그해 봐 👇
+{raw['tag']} 있으면 태그해 봐 👇
 저장해 두고 생각날 때 꺼내 봐 📌
 
 내 타고난 기운이 궁금하면 프로필 링크에서 무료로 🔮
@@ -222,7 +232,7 @@ def counter(d,k,N):
     d.rounded_rectangle([W-X0-w,70,W-X0,124],radius=27,fill=(0,0,0)); d.text((W-X0-w/2,97),s,font=f,fill=WHITE,anchor="mm")
 def build_real(today):
     data=json.load(io.open(os.path.join(DATA,"real_texts.json"),encoding="utf-8"))["items"]
-    k=real_index(today); it=data[k%len(data)]; no=k+1; N=len(it["slides"])+2
+    k=real_index(today); raw=data[k%len(data)]; it=nohan(raw); no=k+1; N=len(it["slides"])+2
     pics=[]
     for q in it["photo"]: pics+=pexels(q,4)
     print("사진",len(pics),"장")
@@ -281,16 +291,16 @@ def build_real(today):
     d.rounded_rectangle([W/2-290,sy+sh+130,W/2+290,sy+sh+222],radius=46,fill=WHITE)
     d.text((W/2,sy+sh+176),"프로필 링크에서 무료로 →",font=EB(42),fill=K.ACC,anchor="mm")
     footer(img,d,N,N,dark=True); files.append(img)
-    heads="\n".join(f"{n}. {h}" for n,(h,_,__) in enumerate(it["slides"],1))
-    caption=f"""{it['hook'].replace(chr(10),' ')}
-{it['kicker']}
+    heads="\n".join(f"{n}. {h}" for n,(h,_,__) in enumerate(raw["slides"],1))
+    caption=f"""{raw['hook'].replace(chr(10),' ')}
+{raw['kicker']}
 
 {heads}
 
 도움 됐으면 저장해 두고 📌
-{it['tag']} 태그해 줘 👇
+{raw['tag']} 태그해 줘 👇
 
-{it['cta']} → 프로필 링크에서 무료로 🔮
+{raw['cta']} → 프로필 링크에서 무료로 🔮
 #생활꿀팁 #현실조언 #공감 #사주 #운세 #생활사주꿀팁 #내팔내본"""
     return f"{today.isoformat()}_real",files,caption
 
