@@ -1,24 +1,24 @@
-# 티스토리 자동 발행 지시문 (크롬에서 Claude가 실행)
+# 티스토리 예약 발행 지시문 (운영자 PC 크롬에서 Claude가 실행)
 
-운영자 크롬(티스토리에 로그인된 상태)에서 Claude 예약 작업으로 월·수·금 19:30쯤 실행한다.
-아래 `{블로그주소}`만 실제 주소(예: naepalnaebon)로 바꿔 예약 작업 내용에 그대로 붙여 넣는다.
+2026-11-13 운영자 결정: 여러 편을 한 번에 '예약 발행'으로 걸어 둔다. 묶음은 클라우드 세션이
+`python tools/build_tistory.py batch 12`로 만들어 배포하고(tistory/batch.json), 운영자 PC(브리지 환경)에
+새 세션을 띄워 아래 지시문을 보낸다. 블로그: https://naepalnaebon.tistory.com (카카오 계정, 운영자가 로그인 유지)
 
 ---
 
-내팔내본 티스토리 블로그에 오늘 글을 발행해 줘.
+내팔내본 티스토리(https://naepalnaebon.tistory.com)에 글 {N}편을 '예약 발행'으로 걸어 줘. 이 PC의 크롬(Claude in Chrome)으로 해 줘.
 
-1. https://naepalnaebon.vercel.app/tistory/latest.json 을 열어 내용을 읽어. (title·category·tags·html·day 항목)
-   - day가 오늘(한국 날짜)이 아니면 아무것도 하지 말고 "오늘은 올릴 글이 없어요"라고만 알려 줘.
-2. https://{블로그주소}.tistory.com/manage/posts 에서 같은 제목의 글이 이미 있으면 발행하지 말고 끝내. (두 번 올리기 방지)
-3. https://{블로그주소}.tistory.com/manage/newpost 를 열어.
-   - 로그인 화면이 나오면 멈추고 "티스토리 다시 로그인이 필요해요"라고 알려 줘. (비밀번호는 절대 입력하지 마)
-   - '작성 중인 글이 있습니다' 창이 뜨면 '취소'(새로 쓰기)를 눌러.
-4. 오른쪽 위 '기본모드' 메뉴를 눌러 'HTML'로 바꿔. (바꿀지 묻는 창이 뜨면 '확인')
-5. 카테고리에서 category 값과 같은 이름을 골라. 없으면 '사주 이야기'를 골라.
-6. 제목 칸에 title을 그대로 넣어.
-7. 본문 칸에 html 값을 그대로 붙여 넣어. 내용을 고치거나 줄이지 마.
-8. 아래 태그 칸에 tags를 하나씩 넣고 엔터.
-9. '완료' → 공개 설정 '공개' → '공개 발행'을 눌러.
-10. 발행된 글 주소를 알려 줘.
+1. 묶음 목록: https://naepalnaebon.vercel.app/tistory/batch.json (posts 배열: publish_at·title·category·tags·html)
+   한 편씩 하려면 https://naepalnaebon.vercel.app/tistory/posts/{날짜}.json 을 읽어도 돼(같은 내용).
+2. 먼저 https://naepalnaebon.tistory.com/manage/posts 에서 이미 있는 글(발행·예약 모두) 제목을 확인해. 같은 제목이 있으면 그 편은 건너뛰어.
+3. 한 편마다:
+   - https://naepalnaebon.tistory.com/manage/newpost 열기 ('작성 중인 글' 창이 뜨면 취소 = 새로 쓰기)
+   - 본문: 오른쪽 위 '기본모드'를 'HTML'로 바꾸고 html을 그대로 붙여 넣기 (고치거나 줄이지 말기).
+     붙여 넣기가 안 되면 javascript로 tinymce.activeEditor.setContent(html) 해도 돼.
+   - 제목: title 그대로 / 카테고리: category와 같은 이름 / 태그: tags를 하나씩 입력하고 엔터
+   - '완료' → 공개 범위 '공개' → 발행일 '예약' → 날짜·시간을 publish_at(한국 시간)으로 → '예약 발행'
+   - publish_at이 이미 지난 시각이면 그 편은 예약 대신 바로 '공개 발행'
+4. 다 끝나면 manage/posts에서 예약 글 목록(날짜·제목)을 다시 확인해.
+5. 로그인 화면·비밀번호·휴대폰 인증·로봇 확인이 나오면 멈추고 운영자에게 직접 해 달라고 알려 줘. 댓글·구독·다른 블로그 방문은 하지 마.
 
-주의: 댓글 달기·다른 블로그 방문·구독 같은 다른 행동은 하지 마. 글 하나 발행만 해.
+끝나면 mcp__claude-code-remote__send_message 로 {부모 세션} 에 결과를 보내 줘: 예약된 편 수, 날짜별 제목, 건너뛴 편과 이유, 막힌 점.
