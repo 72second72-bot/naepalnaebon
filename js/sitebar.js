@@ -4,13 +4,16 @@
 const IG_URL="https://www.instagram.com/naepalnaebon_official/";
 const TS_URL="https://naepalnaebon.tistory.com";
 const IG_SVG=`<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.3" fill="currentColor"/></svg>`;
+// 티스토리 블로그 바로가기 (2026-11-14 운영자 '인스타 버튼 옆에 블로그 버튼'): 펜으로 쓰는 글 모양
+const TS_SVG=`<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 4h9l5 5v11H5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M14 4v5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8.5 13h7M8.5 16.5h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
+const tsLink=(cls,label)=>`<a class="${cls}" href="${TS_URL}" target="_blank" rel="noopener" title="티스토리 블로그 · 사주 이야기" aria-label="티스토리 블로그">${TS_SVG}${label||""}</a>`;
 const igLink=(cls,label)=>`<a class="${cls}" href="${IG_URL}" target="_blank" rel="noopener" title="인스타그램 @naepalnaebon_official" aria-label="인스타그램 @naepalnaebon_official">${IG_SVG}${label||""}</a>`;
 function addInsta(top){
   const brand=top&&top.querySelector(".brand");   // 모바일: 로고 줄 오른쪽, 넓은 화면: 메뉴 맨 끝(CSS order)
-  if(brand&&!top.querySelector(".ig-ic")) brand.insertAdjacentHTML("afterend",igLink("ig-ic"));
+  if(brand&&!top.querySelector(".ig-ic")) brand.insertAdjacentHTML("afterend",tsLink("ts-ic")+igLink("ig-ic"));
   const foot=document.querySelector("footer .wrap")||document.querySelector("footer");
   if(foot&&!foot.querySelector(".ig-foot")){
-    const html=`<p class="ig-foot-wrap">${igLink("ig-foot","<span>인스타그램 <b>@naepalnaebon_official</b><small>매일 띠별 운세 · 릴스 · 깨알정보</small></span>")}</p>`;
+    const html=`<p class="ig-foot-wrap">${igLink("ig-foot","<span>인스타그램 <b>@naepalnaebon_official</b><small>매일 띠별 운세 · 릴스 · 깨알정보</small></span>")}${tsLink("ig-foot ts-foot-btn","<span>티스토리 <b>블로그</b><small>사주·궁합 이야기 읽기</small></span>")}</p>`;
     const links=foot.querySelector(".foot-links");
     links?links.insertAdjacentHTML("beforebegin",html):foot.insertAdjacentHTML("afterbegin",html);
   }
@@ -45,7 +48,7 @@ export function initSitebar(){
   bar.className="sitebar"; bar.setAttribute("aria-hidden","true");
   bar.innerHTML=`<div class="sb-in"><a class="sb-brand" href="#" title="맨 위로">내팔<b>내본</b></a><nav class="sb-nav">${
     nav?[...nav.querySelectorAll("a")].filter(a=>a.querySelector(".nav-ic")).map(a=>`<a href="${a.getAttribute("href")}" title="${a.textContent.trim()}"${a.hasAttribute("aria-current")?' class="on"':""}>${a.querySelector(".nav-ic").textContent}</a>`).join(""):""
-  }${igLink("sb-ig")}</nav></div>`;
+  }${tsLink("sb-ts")}${igLink("sb-ig")}</nav></div>`;
   document.body.appendChild(bar);
   bar.querySelector(".sb-brand").onclick=e=>{ e.preventDefault(); toTop(); };
   const update=()=>{
