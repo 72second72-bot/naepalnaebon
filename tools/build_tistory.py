@@ -208,12 +208,53 @@ def clean_body(body):
     body=re.sub("<li>\\s*\\d️?⃣\\s*","<li>",body)                                            # 1️⃣ 같은 숫자 이모지(목록 점과 겹침)
     return body.strip()
 
+# 사이트 실행 화면 (2026-11-13 운영자 '실행 화면도 같이 보여 줘야 흥미가 생기지'): img/blog/*.jpg = 휴대폰 화면 캡처(예시 '하늘·바다'), 글 주제에 맞게 1~2장
+SHOT={
+ "home":("사주 보기 첫 화면","이름과 생년월일만 넣으면 돼요. 가입도 앱 설치도 없어요.",""),
+ "saju_top":("사주 결과 첫 화면","사주 여덟 글자, 나의 사주 캐릭터, 이번 달 연애·일·건강 운이 한 장에 나와요.",""),
+ "saju_sinsal":("나의 신살 카드","내 사주에 있는 도화살·역마살·화개살 같은 특별한 기운이 어느 기둥에 있는지 카드로 보여 줘요.",""),
+ "saju_daeun":("인생 운 흐름 그래프","10년마다 바뀌는 큰 흐름(대운)을 그래프로 볼 수 있어요.",""),
+ "saju_month":("한눈에 보는 월별 운","이번 달부터 내년 12월까지 연애·일재물·건강 운을 달마다 색으로 보여 줘요.",""),
+ "gh_top":("궁합 결과 첫 화면","두 사람 생년월일로 궁합 점수, 커플 유형, 영역별 궁합이 나와요.","gunghap.html"),
+ "gh_chem":("두 사람 케미 그래프","성격·생활·대화·돈·감정·띠 여섯 가지 케미를 그래프로 보여 줘요.","gunghap.html"),
+ "gh_life":("생활 궁합 카드","대화 방식·돈 관리·감정 표현을 두 사람 유형으로 나눠 보여 줘요.","gunghap.html"),
+ "gh_date":("데이트하기 좋은 날","앞으로 한 달 반 중 두 사람에게 좋은 날을 골라 줘요.","gunghap.html"),
+ "group_top":("우리 모임 궁합","친구 3~8명을 넣으면 모임 점수와 찰떡·티격태격 콤비가 나와요.","group.html"),
+}
+SINSAL_WORDS=("살","귀인","백호","괴강","양인","현침","공망","고신","과숙")
+def pick_shots(p,title):
+    k=sub_kind(p); c=core_title(title)
+    if k=="tip_ddi": return ["gh_top","gh_chem"]
+    if k=="tip_term":
+        if any(w in c for w in SINSAL_WORDS): return ["saju_top","saju_sinsal"]
+        if "대운" in c or "세운" in c: return ["saju_top","saju_daeun"]
+        return ["saju_top","saju_month"]
+    if k=="ilju": return ["saju_top","saju_sinsal"]
+    if k=="why":
+        if any(w in c for w in ("연애","썸","고백","답장","연락")): return ["saju_top","gh_top"]
+        return ["saju_top","saju_sinsal"]
+    if k=="real":
+        if any(w in c for w in ("썸","연애","결혼","연락","고백")): return ["gh_top","gh_date"]
+        if any(w in c for w in ("돈","월급","퇴사","이사","계약","번아웃")): return ["saju_top","saju_month"]
+        return ["saju_top","saju_daeun"]
+    if k=="rank": return ["saju_top"]
+    return ["saju_top"]
+def shots_html(p,title):
+    out=[]
+    for n in pick_shots(p,title):
+        if not os.path.exists(os.path.join(ROOT,"img","blog",n+".jpg")): continue
+        t,d,u=SHOT[n]
+        out.append(f'<h3>{esc(t)}</h3><p>{esc(d)}</p><p style="text-align:center"><a href="{SITE}/{u}" target="_blank"><img src="{SITE}/img/blog/{n}.jpg" alt="내팔내본 {esc(t)} 화면" style="width:100%;max-width:420px;border-radius:18px"></a></p>')
+    if out: out.append('<p style="color:#888;font-size:13px">화면 속 이름(하늘·바다)과 생년월일은 예시예요.</p>')
+    return "\n".join(out)
+
 def make(p,day):
     title,desc,body,tags=BL.parse(p)
     k=sub_kind(p); ct=core_title(title)
     url=f"{SITE}/blog/{p['slug']}.html"
-    # 카드 그림은 표지 한 장만: 뒤쪽 카드는 아래 글과 같은 내용이고, 마지막 장은 '프로필 링크·태그' 같은 인스타 전용 안내라서
-    cover=f'<p style="text-align:center"><img src="{SITE}/{p["imgs"][0]}" alt="{esc(ct)}" style="width:100%;max-width:540px;border-radius:14px"></p>'
+    # 카드뉴스 그림 (2026-11-13 운영자 '표지에 넘겨 보라는데 한 장뿐'): 모든 장을 차례로, 마지막 장('프로필 링크·태그' 인스타 안내)만 뺌
+    cards=p["imgs"][:-1] if p["kind"]!="rank" and len(p["imgs"])>2 else p["imgs"]
+    cover="\n".join(f'<p style="text-align:center"><img src="{SITE}/{x}" alt="{esc(ct)} {i+1}" style="width:100%;max-width:540px;border-radius:14px"></p>' for i,x in enumerate(cards))
     body=clean_body(body)
     summary=body; detail=""; lead=""
     if k=="why":
@@ -250,6 +291,8 @@ def make(p,day):
     alltags=list(dict.fromkeys(topic_tags(p,title)+tg+BASE_TAGS))[:10]
     parts=[f'<p>{INTRO2.get(k,INTRO.get(p["kind"],""))}</p>',cover,lead,"<h2>한눈에 정리</h2>",summary]
     if detail: parts+=["<h2>조금 더 자세히</h2>",detail]
+    sh=shots_html(p,title)
+    if sh: parts+=["<h2>내팔내본에서 직접 보면 이렇게 나와요</h2>",sh]
     parts+=["<h2>내 사주로 더 알아보기</h2>",f"<p>{OUTRO.get(k,OUTRO['rank'])}</p>",f"<ul>{cta}</ul>",
             f'<p style="color:#888;font-size:13px">이 글은 내팔내본 <a href="{url}" target="_blank">읽을거리</a>를 블로그용으로 다시 정리한 글이에요. 사주는 재미와 참고로만 봐 주세요.</p>']
     h="\n".join(x for x in parts if x)
@@ -352,8 +395,25 @@ def batch(n=BATCH_N):
     for m in posts: print(" ",m["publish_at"],m["category"],"|",m["title"])
     return len(posts)
 
+def batch_rebuild():
+    """마지막 묶음(batches.json 끝)의 날짜·글은 그대로 두고 batch.json 본문만 지금 규칙으로 다시 만듦 (예약 글 고쳐 넣을 때)"""
+    hist=load(os.path.join(OUT,"batches.json"),[])
+    if not hist: print("묶음 기록 없음"); return 0
+    first,last=hist[-1]["first"],hist[-1]["last"]
+    plan=load(os.path.join(OUT,"plan.json"),[]); by={q["slug"]:q for q in BL.posts()}
+    posts=[]
+    for x in plan:
+        if first<=x["day"]<=last and x["slug"] in by:
+            m=make(by[x["slug"]],date.fromisoformat(x["day"])); m["publish_at"]=f'{m["day"]} {TIME}'; posts.append(m)
+    old=load(os.path.join(OUT,"batch.json"),{})
+    out={"made":old.get("made",first),"rebuilt":kst_today().isoformat(),"first":first,"last":last,"time":TIME,"count":len(posts),"posts":posts}
+    json.dump(out,io.open(os.path.join(OUT,"batch.json"),"w",encoding="utf-8"),ensure_ascii=False,indent=1)
+    run(); print("묶음 다시 만듦",len(posts),"편",first,"~",last); return len(posts)
+
 if __name__=="__main__":
-    if len(sys.argv)>1 and sys.argv[1]=="batch":
+    if len(sys.argv)>1 and sys.argv[1]=="batch-rebuild":
+        batch_rebuild()
+    elif len(sys.argv)>1 and sys.argv[1]=="batch":
         batch(int(sys.argv[2]) if len(sys.argv)>2 else BATCH_N)
     else:
         print("티스토리 글",run(),"편")
