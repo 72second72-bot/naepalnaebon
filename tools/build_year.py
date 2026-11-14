@@ -282,15 +282,26 @@ def make_og(Y):
     img.save(os.path.join(ROOT,f"og-{Y}.png"),optimize=True)
 
 def switch_links(Y):
-    """고정 HTML의 '띠별 운세' 링크·아이콘을 Y년으로 (첫 화면 배너는 2026-11-14에 없앰)"""
+    """고정 HTML의 연도를 Y년으로: 메뉴 '신년 운세'·바닥글 'Y 띠별 운세'·'이것도 해 보세요' 칸(대박 나는 띠·삼재띠·나의 신년운세)·newyear.html 머리
+    (2026-11-14: 칸·바닥글·newyear.html은 손으로 쓴 2027이 그대로 남던 것 → 맨 위 html 전부를 바꿈. 첫 화면 배너는 2026-11-14에 없앰)"""
     I=year_info(Y); ic=ICON[I["yb"]]
-    for f in ["index.html","gunghap.html","guide.html","privacy.html","manage.html","tarot.html"]:
+    for f in sorted(os.listdir(ROOT)):
+        if not f.endswith(".html"): continue
         p=os.path.join(ROOT,f)
-        if not os.path.exists(p): continue
-        s=io.open(p,encoding="utf-8").read()
+        s0=s=io.open(p,encoding="utf-8").read()
         s=re.sub(r'<a href="\d{4}/"><span class="nav-ic" aria-hidden="true">[^<]*</span>(?:띠별|신년) 운세</a>',f'<a href="{Y}/"><span class="nav-ic" aria-hidden="true">{ic}</span>신년 운세</a>',s)
-        s=re.sub(r'<a href="\d{4}/">\d{4} 띠별 운세</a>',f'<a href="{Y}/">{Y} 띠별 운세</a>',s)
-        io.open(p,"w",encoding="utf-8",newline="\n").write(s)
+        s=re.sub(r'<a href="(\./)?\d{4}/">\d{4} 띠별 운세</a>',lambda m:f'<a href="{m.group(1) or ""}{Y}/">{Y} 띠별 운세</a>',s)
+        s=re.sub(r'href="(\./)?\d{4}/(rank|samjae|tojeong)\.html"',lambda m:f'href="{m.group(1) or ""}{Y}/{m.group(2)}.html"',s)
+        s=re.sub(r'<small>\d{4} (내 사주로|12띠 순위)</small>',lambda m:f'<small>{Y} {m.group(1)}</small>',s)
+        if f=="newyear.html":
+            m=re.search(r'<h1>내 사주로 보는<br>(\d{4}) 신년운세</h1>',s)
+            if m and int(m.group(1))!=Y:
+                Y0=int(m.group(1)); I0=year_info(Y0)
+                for a,b in [(I0["hj"],I["hj"]),(I0["kr"],I["kr"]),(I0["nick"],I["nick"]),
+                            (f'<span>{I0["hj"][0]}</span><span>{I0["hj"][1]}</span>',f'<span>{I["hj"][0]}</span><span>{I["hj"][1]}</span>'),
+                            (f'img/ddi/{B.SLUG[I0["yb"]]}.png',f'img/ddi/{B.SLUG[I["yb"]]}.png'),(str(Y0),str(Y))]:
+                    s=s.replace(a,b)
+        if s!=s0: io.open(p,"w",encoding="utf-8",newline="\n").write(s)
     import nav; nav.run()   # 상단 메뉴(운세 작은 탭의 연도 링크)도 새해로
 
 if __name__=="__main__":

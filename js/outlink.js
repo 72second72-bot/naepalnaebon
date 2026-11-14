@@ -7,7 +7,7 @@ function adLog(a){
   try{
     if(localStorage.getItem("naepal_admin_dev")==="1"||/(^|[#&])adm=1(&|$)/.test(location.hash)) return;
     var seg=location.pathname.split("/").filter(Boolean), dir=seg.length>1?seg[0]:(seg[0]||"").replace(/\.html$/,"");
-    var place=AD_PLACE[dir]||dir||"기타";
+    var place=AD_PLACE[dir]||(/^\d{4}$/.test(dir)?"신년운세":"")||dir||"기타";
     if((dir===""||dir==="index"||dir==="gunghap")&&a.closest("#result,#gh,.result,[data-result]")) place+=" 결과";
     var sm=a.querySelector(".ls-tx small"), item=(sm?sm.textContent:a.textContent).replace(/[^\uAC00-\uD7A3a-zA-Z0-9 ]/g,"").trim().slice(0,12)||"?";
     var UA=navigator.userAgent, dev=matchMedia("(pointer:coarse)").matches||/Mobi|Android/i.test(UA)?"mobile":"pc";

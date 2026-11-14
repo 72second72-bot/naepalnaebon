@@ -1699,8 +1699,11 @@ section.life .lbox h3{display:flex;align-items:center;gap:8px;font-size:17px;mar
 .lk-chips{display:flex;flex-wrap:wrap;gap:6px}
 .lk-chip{font-size:13.5px;font-weight:700;padding:6px 11px;border-radius:99px;background:#EDF8F2;color:#1E6B4E;line-height:1.3}
 .lk-chip.no{background:var(--surface);color:var(--sub);text-decoration:line-through;text-decoration-color:rgba(214,48,75,.45)}
-.lk-more{display:contents}.lk-more>summary{list-style:none;cursor:pointer;font-size:13px;font-weight:800;padding:6px 11px;border-radius:99px;background:#fff;border:1px dashed var(--line);color:#C2185B}
-.lk-more>summary::-webkit-details-marker{display:none}.lk-more[open]>summary{display:none}
+.lk-chip.x{display:none}.lk-chips.open .lk-chip.x{display:inline-block}.lk-chips.open .lk-more{display:none}
+.lk-more{font:inherit;cursor:pointer;font-size:13px;font-weight:800;padding:6px 12px;border-radius:99px;background:#fff;border:1px dashed rgba(194,24,91,.4);color:#C2185B;line-height:1.3;-webkit-appearance:none;appearance:none}
+:root[data-theme="dark"] .lk-more{background:rgba(255,255,255,.06);border-color:rgba(255,143,163,.45);color:#FF8FA3}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .lk-more{background:rgba(255,255,255,.06);border-color:rgba(255,143,163,.45);color:#FF8FA3}}
+@media print{.lk-chip.x{display:inline-block!important}.lk-more{display:none!important}}
 .lk-note{margin:8px 0 0;font-size:13.5px;color:var(--sub);line-height:1.6}
 section.life .lg{gap:14px;align-items:start}
 :root[data-theme="dark"] .lk-chip{background:rgba(46,155,114,.15);color:#7FD9B0}
@@ -1774,6 +1777,8 @@ table.heat th{font-size:12px}
 .gh-bars .bar.zero .bl{opacity:.55}
 .eb-tag{font-style:normal;font-size:10.5px;font-weight:800;border-radius:99px;padding:1px 6px;margin-left:4px;vertical-align:1px}
 .eb-tag.hi{background:#D6304B;color:#fff}.eb-tag.lo{background:#fff;color:#8A91A0;border:1px solid #DDD}
+:root[data-theme="dark"] .eb-tag.lo{background:rgba(255,255,255,.07);color:#B9BECB;border-color:rgba(255,255,255,.22)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .eb-tag.lo{background:rgba(255,255,255,.07);color:#B9BECB;border-color:rgba(255,255,255,.22)}}
 .pd{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:1px}
 .pd-a{background:#D6304B}.pd-b{background:#2B3A67}
 #gh-flow .heat tr.together th.row{color:#C2185B;font-weight:900}

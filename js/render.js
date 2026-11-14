@@ -13,8 +13,9 @@ const SWATCH={초록:"#3BA55C",청록:"#1FA39A",빨강:"#E5484D",주황:"#F08A24
 const splitItems=arr=>[...new Set(arr.join(", ").replace(/그리고 /g,"").split(/,\s*/).map(x=>x.trim()).filter(Boolean))];
 function chipRow(ic,label,arr,bad){
   const items=splitItems(arr), SHOW=6, more=items.length-SHOW;
-  const chip=x=>`<span class="lk-chip${bad?" no":""}">${x}</span>`;
-  return `<div class="lk-cat"><p class="lk-cl">${ic} ${label}</p><div class="lk-chips">${items.slice(0,SHOW).map(chip).join("")}${more>0?`<details class="lk-more"><summary>+${more}</summary>${items.slice(SHOW).map(chip).join("")}</details>`:""}</div></div>`;
+  // 남은 칩은 같은 줄 안에 숨겨 두고 '+n'을 누르면 펼침 (2026-11-14: details display:contents가 아이폰 사파리에서 칩이 줄 따라 끊기던 것)
+  const chip=(x,i)=>`<span class="lk-chip${bad?" no":""}${i>=SHOW?" x":""}">${x}</span>`;
+  return `<div class="lk-cat"><p class="lk-cl">${ic} ${label}</p><div class="lk-chips">${items.map(chip).join("")}${more>0?`<button type="button" class="lk-more" onclick="this.parentNode.classList.add('open')" aria-label="${more}개 더 보기">+${more}</button>`:""}</div></div>`;
 }
 export function lifeHTML(ch,an,gender,nm){
   const le=lifeElements(ch,an);
