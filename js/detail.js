@@ -6,7 +6,7 @@ import {lifeElements} from "./interpret.js";
 import ILJU from "./ilju.js";
 import JOHU from "./johu.js";
 import PILLARS from "./pillars.js";
-import {TOP_GROUP_DEEP, SINSAL, SPOUSE, LOVE_TIP, WEALTH, WEALTH_STR, JOBSTYLE, HEALTH_BASE, HEALTH_EXCESS, HEALTH_MISSING, YEAR_GOD, DAEUN_GOD, ADVICE_EL, ADVICE_GROUP, CLOSING, PATTERNS} from "./detail_texts.js";
+import {TOP_GROUP_DEEP, SINSAL, SPOUSE, LOVE_TIP, WEALTH, WEALTH_STR, JOBSTYLE, HEALTH_BASE, HEALTH_EXCESS, HEALTH_MISSING, YEAR_GOD, yearGodText, DAEUN_GOD, ADVICE_EL, ADVICE_GROUP, CLOSING, PATTERNS} from "./detail_texts.js";
 
 const GOEGANG=["庚辰","庚戌","壬辰","壬戌","戊戌"];
 const BAEKHO=["甲辰","乙未","丙戌","丁丑","戊辰","壬戌","癸丑"];
@@ -127,8 +127,8 @@ export function detailHTML(ch,an,gender,nm,evals,cur){
     const yp=pillar(mod(Y-4,10),mod(Y-4,12));
     const sg=tenGod(ds,yp.s);
     const els=[STEM_EL[yp.s],BR_EL[yp.b]];
-    let t=YEAR_GOD[sg];
     const yAge=Y-ch.inp.y;
+    let t=yearGodText(sg,yAge);
     if(CHUNG(yp.b,dayB)) t+=` 한 해의 글자가 태어난 날과 부딪혀 ${yAge<16?"이사, 전학, 친구 관계 변화가":yAge>=60?"이사, 생활 환경, 관계 변화가":"이사, 이직, 관계 변화가"} 생기기 쉬워요. 미리 준비해 두면 좋은 변화로 바꿀 수 있어요.`;
     else if(isHap(yp.b,dayB)) t+=" 한 해의 글자가 태어난 날과 합을 이뤄 가정과 생활이 안정되기 좋아요.";
     else if(isWonjin(yp.b,dayB)) t+=" 한 해의 글자가 태어난 날과 원진이라 가까운 사람과 사소한 오해가 생기기 쉬우니 말을 아껴 주세요.";

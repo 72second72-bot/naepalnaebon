@@ -13,8 +13,12 @@ import {yearHTML, wireYear, targetYear} from "./year.js";
 
 const Y=targetYear();
 // 제목의 연도를 그해에 맞춤 (10월부터 다음 해)
-document.querySelectorAll(".hero h1, .hero .brand-kicker").forEach(el=>{ el.innerHTML=el.innerHTML.replace(/2027/g,Y); });
-if(Y!==2027) document.querySelector(".hero .brand-kicker").textContent=`${Y}년 신년운세`;
+// 페이지에 적힌 연도(매년 10월 build_year.switch_links가 바꿈)가 아직 지난해면 화면에서만 바꿔 보여 줌
+const Y0=+((document.querySelector(".hero h1")?.textContent.match(/\d{4}/))||[0])[0];
+if(Y0&&Y0!==Y){
+  document.querySelectorAll(".hero h1, .hero .lead").forEach(el=>{ el.innerHTML=el.innerHTML.replace(new RegExp(Y0,"g"),Y); });
+  const k=document.querySelector(".hero .brand-kicker"); if(k) k.textContent=`${Y}년 신년운세`;
+}
 
 const form=$("#person");
 form.innerHTML=personFormHTML("p-",{consent:true});
