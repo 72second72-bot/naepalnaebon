@@ -252,10 +252,20 @@ def shots_html(p,title):
 # 인라인 스타일만으로도 휴대폰에서 손가락으로 밀어 넘기는 줄(scroll-snap) + 스킨 CSS·JS(tools/data/tistory_skin.css·tistory_skin.js)가 있으면 PC 화살표·'1 / N' 표시
 SLIDE_BOX='display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding:4px 2px 12px;margin:0 0 6px'
 SLIDE_ONE='flex:0 0 86%;max-width:440px;scroll-snap-align:center;margin:0'
-def slide_html(cards,ct):
+# 카드 번호 가리기 (2026-11-14): 인스타 안내 마지막 장을 빼서 '8/9'로 끝나던 것 → 번호가 찍힌 띠만 잘라 보여 줌(그림 파일은 그대로)
+# 1080×1350 기준 잘라 낼 높이: 꿀팁(real)은 위 130(로고·번호), 그럴 만한 이유(why)는 아래 140(로고·번호), 깨알정보·일주·주간(build_weekly foot)은 아래 96(빨간 띠)
+CROP={"real":("t",130),"why":("b",140),"tip":("b",96),"ilju":("b",96),"week":("b",96)}
+def card_img(x,alt,kind):
+    c=CROP.get(kind)
+    if not c:
+        return f'<img src="{SITE}/{x}" alt="{alt}" style="width:100%;display:block;border-radius:14px">'
+    side,h=c; top=f"margin-top:-{h/1080*100:.3f}%;" if side=="t" else ""
+    return (f'<div style="overflow:hidden;border-radius:14px;aspect-ratio:1080/{1350-h}">'
+            f'<img src="{SITE}/{x}" alt="{alt}" style="width:100%;display:block;{top}"></div>')
+def slide_html(cards,ct,kind=""):
     if len(cards)<=1:
         return "\n".join(f'<p style="text-align:center"><img src="{SITE}/{x}" alt="{esc(ct)} {i+1}" style="width:100%;max-width:540px;border-radius:14px"></p>' for i,x in enumerate(cards))
-    items="".join(f'<div class="np-sl" style="{SLIDE_ONE}"><img src="{SITE}/{x}" alt="{esc(ct)} {i+1}/{len(cards)}" style="width:100%;display:block;border-radius:14px"></div>' for i,x in enumerate(cards))
+    items="".join(f'<div class="np-sl" style="{SLIDE_ONE}">{card_img(x,esc(ct)+" "+str(i+1)+"/"+str(len(cards)),kind)}</div>' for i,x in enumerate(cards))
     hint=f'<p class="np-slide-hint" style="text-align:center;color:#C2185B;font-weight:700;font-size:14px;margin:0 0 8px">👉 옆으로 넘겨 보세요</p>'
     return hint+f'<div class="np-slide" style="{SLIDE_BOX}">{items}</div>'
 
@@ -265,7 +275,7 @@ def make(p,day):
     url=f"{SITE}/blog/{p['slug']}.html"
     # 카드뉴스 그림 (2026-11-13 운영자 '표지에 넘겨 보라는데 한 장뿐'): 모든 장을 차례로, 마지막 장('프로필 링크·태그' 인스타 안내)만 뺌
     cards=p["imgs"][:-1] if p["kind"]!="rank" and len(p["imgs"])>2 else p["imgs"]
-    cover=slide_html(cards,ct)
+    cover=slide_html(cards,ct,p["kind"])
     body=clean_body(body)
     summary=body; detail=""; lead=""
     if k=="why":

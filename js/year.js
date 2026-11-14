@@ -3,7 +3,7 @@
 import {esc} from "./util.js";
 import {STEM_KR, BR_KR, STEM_EL, BR_EL, EL_HANJA, ANIMALS, SAMHAP, mod, pillar, tenGod, godOfBranch, CHUNG, isHap, isWonjin, monthlyRange, gzKr} from "./engine.js";
 import {evalMonth, lifeElements} from "./interpret.js";
-import {YEAR_GOD} from "./detail_texts.js";
+import {YEAR_GOD, yearGodText} from "./detail_texts.js";
 import {track} from "./stats.js";
 
 // 10월부터는 다음 해를 보여 줌 (신년운세 시즌)
@@ -51,7 +51,7 @@ export function yearData(f,ch,an,Y=targetYear()){
   const age=Y-f.solarDate.y;
   const di=ch.daeun.findIndex((d,i)=>age>=d.age&&(i===ch.daeun.length-1||age<ch.daeun[i+1].age));
   const dn=di>=0?ch.daeun[di]:null, change=ch.daeun.find(d=>d.age===age);
-  let text=YEAR_GOD[sg];
+  let text=yearGodText(sg,age);
   if(CHUNG(yp.b,dayB)) text+=` 한 해의 글자가 태어난 날과 부딪혀 ${age<16?"이사, 전학, 친구 관계 변화가":age>=60?"이사, 생활 환경, 관계 변화가":"이사, 이직, 관계 변화가"} 생기기 쉬워요. 미리 준비하면 좋은 변화로 바꿀 수 있어요.`;
   else if(isHap(yp.b,dayB)) text+=" 한 해의 글자가 태어난 날과 합을 이뤄 가정과 생활이 안정되기 좋아요.";
   else if(isWonjin(yp.b,dayB)) text+=" 한 해의 글자가 태어난 날과 원진이라 가까운 사람과 사소한 오해가 생기기 쉬우니 말을 아껴 주세요.";

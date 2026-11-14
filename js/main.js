@@ -1,4 +1,4 @@
-import {$, esc} from "./util.js";
+import {$, esc, manAge} from "./util.js";
 import {computeChart, analyze, gzName, gzKr, ANIMALS, ELS, EL_HANJA, STEMS, STEM_KR} from "./engine.js";
 import {render} from "./render.js";
 import {personFormHTML, initPerson, readPerson, fillPerson, chartInput, periodMonths, pastMonths, encodeShare, decodeShare, shareLink} from "./person.js";
@@ -287,8 +287,8 @@ function organize(res){
 function addAskAI(res,f){
   const ch=computeChart(chartInput(f)), an=analyze(ch);
   const P=[["년주",ch.yearP],["월주",ch.monthP],["일주",ch.dayP],["시주",ch.hourP]].filter(x=>x[1]).map(([k,p])=>`${k} ${gzName(p)}(${gzKr(p)})`).join(", ");
-  const sd=f.solarDate, nowY=new Date().getFullYear();
-  const cur=ch.daeun.filter(d=>nowY-sd.y>=d.age).pop();
+  const sd=f.solarDate;
+  const cur=ch.daeun.filter(d=>manAge(sd)>=d.age).pop();
   const text=`아래는 '내팔내본(naepalnaebon.vercel.app)'에서 절기와 진태양시를 반영해 정확히 계산한 내 사주야. 이 계산 결과는 그대로 믿고, 다시 계산하지 말고 풀이만 해 줘.
 - 성별: ${f.gender==="M"?"남성":"여성"} / 양력 ${sd.y}년 ${sd.m}월 ${sd.d}일${f.unknownTime?" (태어난 시간 모름)":` ${String(f.hh).padStart(2,"0")}:${String(f.mi).padStart(2,"0")}`} / ${ANIMALS[ch.yearP.b]}띠
 - 사주: ${P}
