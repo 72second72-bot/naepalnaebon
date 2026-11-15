@@ -99,7 +99,8 @@ body{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFo
 /* ===== 카드뉴스 넘겨 보기 (2026-11-14) — 글 본문 .np-slide (build_tistory.py slide_html). 인라인 스타일이 지워져도 같은 모양 ===== */
 .contents_style .np-slide{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding:4px 2px 12px;margin:0 0 6px;scrollbar-width:thin}
 .contents_style .np-sl{flex:0 0 86%;max-width:440px;scroll-snap-align:center;margin:0}
-.contents_style .np-sl img{width:100%;display:block;border-radius:14px;margin:0!important}
+/* 2026-11-15: margin-top은 비워 둠 — 본문 카드가 margin-top:-n%로 번호 띠를 잘라 냄(build_tistory.py card_img) */
+.contents_style .np-sl img{width:100%;display:block;border-radius:14px;margin-left:0!important;margin-right:0!important;margin-bottom:0!important}
 .contents_style .np-slide-hint{text-align:center;color:var(--np-g2);font-weight:700;font-size:14px;margin:0 0 8px}
 .np-slide-wrap{position:relative}
 .np-slide-btn{position:absolute;top:calc(50% - 22px);width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.95);color:var(--np-g2);font-size:22px;font-weight:900;line-height:40px;text-align:center;box-shadow:0 4px 14px rgba(28,36,56,.18);cursor:pointer;z-index:2;padding:0}
