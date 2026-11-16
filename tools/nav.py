@@ -18,6 +18,12 @@ MENU=[("saju","🔮","사주","",[("home","사주 보기","",0),("newyear","나�
       ("tarot","🃏","타로","tarot.html",[]),
       ("read","📚","읽을거리","blog/",[("blog","읽을거리","blog/",0),("guide","이용 안내","guide.html",0)])]
 
+# 새 기능 'N' 표시를 이 날(한국 시간)부터 빼고 만듦 — 2026-11-16 민수님 작업판 답변 '12월 1일에 끄기'. js/sitebar.js NEW_UNTIL과 같은 날짜(그 전에 만든 페이지는 sitebar.js가 화면에서 숨김)
+NEW_UNTIL="2026-12-01"
+def show_new():
+    from datetime import datetime, timedelta
+    return (datetime.utcnow()+timedelta(hours=9)).strftime("%Y-%m-%d")<NEW_UNTIL
+
 def where(path):
     """페이지 주소 → (큰 메뉴 키, 작은 탭 키)"""
     p=(path or "").lstrip("./")
@@ -40,7 +46,7 @@ def nav_html(path,up="",Y=None):
     out=f'<nav class="nav" aria-label="메뉴">{big}</nav>'
     subs=next((s for k,_,_,_,s in MENU if k==top),[])
     if subs:
-        ON=' class="on" aria-current="page"'; NEW='<i class="new">N</i>'
+        ON=' class="on" aria-current="page"'; NEW='<i class="new">N</i>' if show_new() else ''
         out+='<nav class="subnav" aria-label="세부 메뉴">'+"".join(f'<a href="{u(h)}"{ON if k==sub else ""}>{t.replace("{Y}",str(Y))}{NEW if n else ""}</a>' for k,t,h,n in subs)+'</nav>'
     return out
 
