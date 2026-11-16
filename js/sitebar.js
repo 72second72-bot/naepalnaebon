@@ -37,7 +37,13 @@ function prefetchLinks(){
     document.head.appendChild(s);
   }catch(e){}
 }
+// 새 기능 'N' 표시는 이 날(한국 시간)부터 숨김 — 2026-11-16 민수님 작업판 답변 '12월 1일에 끄기'. tools/nav.py NEW_UNTIL과 같은 날짜
+const NEW_UNTIL="2026-12-01";
+function hideNewBadges(){
+  if(new Date(Date.now()+9*3600000).toISOString().slice(0,10)>=NEW_UNTIL) document.querySelectorAll(".subnav .new").forEach(e=>e.remove());
+}
 export function initSitebar(){
+  hideNewBadges();
   prefetchLinks();
   const top=document.querySelector(".topbar"); addInsta(top);
   const on=document.querySelector(".subnav a.on");   // 휴대폰: 지금 보는 작은 탭이 오른쪽에 가려져 있으면 보이게 밀기
