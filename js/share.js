@@ -69,7 +69,7 @@ function loadH2C(){
 // ① 어두운 화면이어도 이미지는 밝은 화면(브랜드 색)으로 ② 접기(details)·바로 가기·버튼은 빼기 — html2canvas는 접힌 내용도 그려서 겹쳐 보였음
 function prepClone(doc){
   doc.documentElement.setAttribute("data-theme","light");
-  doc.querySelectorAll(".capturing details,.capturing .sum-go-t,.capturing .sum-go,.capturing button:not(.term),.capturing .gh-pct").forEach(e=>e.remove());
+  doc.querySelectorAll(".capturing details,.capturing .sum-go-t,.capturing .sum-go,.capturing button:not(.term),.capturing .gh-pct,.capturing .mx-why").forEach(e=>e.remove());
   doc.querySelectorAll(".capturing .tc-pil .glyph.meglyph").forEach(g=>{ g.style.border="3px solid #D6304B"; });   // '나' 칸 빨간 테두리(바깥 그림자 고리는 html2canvas가 안 그림)
   fixPaint(doc,doc.querySelector(".capturing"));
 }

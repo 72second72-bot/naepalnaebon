@@ -2283,3 +2283,44 @@ html{scrollbar-gutter:stable}
 /* 입력 폼은 JS가 채워서 처음 한순간 비어 있다가 아래 버튼이 밀려 내려갔음 → 빈 동안 실제 높이만큼 자리를 잡아 둠 */
 #person:empty,#personA:empty{min-height:345px}#personB:empty{min-height:298px}
 @media (max-width:600px){#person:empty,#personA:empty{min-height:454px}#personB:empty{min-height:396px}}
+
+/* ===== MBTI × 사주 싱크로율 풀이 (2026-11-21 민수님 '왜 이 점수인지 마우스 올리거나 누르면') ===== */
+.mx-sync{position:relative}
+.mx-lab{display:inline-flex;align-items:center;gap:6px;height:26px;font-size:13px;font-weight:800;color:#5A6478}
+.mx-q{font:inherit;font-size:11.5px;font-weight:800;color:#C2185B;background:#FDEFF1;border:1px solid #F7C9D3;border-radius:99px;padding:2px 9px;cursor:pointer;line-height:1.5}
+.mx-q:hover,.mx-qw.open .mx-q{background:#C2185B;color:#fff;border-color:#C2185B}
+.mx-why{display:none;position:absolute;left:50%;top:46px;transform:translateX(-50%);width:min(340px,calc(100vw - 40px));z-index:8;background:#fff;border:1px solid #F3D2DA;border-radius:16px;box-shadow:0 14px 34px rgba(28,36,56,.18);padding:14px 16px 12px;text-align:left;color:#1C2438;font-weight:500;letter-spacing:0;white-space:normal}
+.mx-why::before{content:"";position:absolute;left:0;right:0;top:-6px;height:6px}
+.mx-qw.open .mx-why{display:block}
+@media (hover:hover){.mx-qw:hover .mx-why{display:block}}
+.mx-sync .mx-why p{margin:0;font-size:13px;line-height:1.55;color:#3A4358}
+.mx-sync .mx-why .mx-wt{font-size:15px;font-weight:900;color:#C2185B;margin-bottom:4px}
+.mx-wl{list-style:none;margin:10px 0 8px;padding:0;display:grid;gap:4px}
+.mx-wl li{display:grid;grid-template-columns:1fr 66px 62px 34px;align-items:center;gap:6px;font-size:13px;background:#FFF6F8;border-radius:10px;padding:6px 10px}
+.mx-wl li.hd{background:none;padding:0 10px;font-size:11px;font-weight:700;color:#8A92A3}
+.mx-wl li span{font-weight:700}.mx-wl li em{font-style:normal;font-weight:800;letter-spacing:.02em}
+.mx-wl li i{font-style:normal;font-size:12px;color:#5A6478}.mx-wl li i u{text-decoration:none;color:#E5484D;margin-right:3px;letter-spacing:-1px}
+.mx-wl li b{text-align:right;font-weight:900}
+.mx-wl li.same b{color:#D6304B}.mx-wl li.diff b,.mx-wl li.free b{color:#A0A7B5}
+.mx-wl li.diff{background:#F6F7F9}.mx-wl li.free{background:#F6F7F9;color:#7A8293}
+.mx-wl li.hd>*{font-size:11px!important;font-weight:700!important;color:#8A92A3!important}
+.mx-sync .mx-why .mx-wf{font-size:14px;font-weight:700;color:#1C2438;text-align:right}.mx-why .mx-wf b{color:#D6304B}
+.story-card .mx-q,.story-card .mx-why{display:none!important}
+:root[data-theme="dark"] .mx-why{background:#232A3B;border-color:rgba(255,255,255,.12);box-shadow:0 14px 34px rgba(0,0,0,.45);color:#E6E8EE}
+:root[data-theme="dark"] .mx-sync .mx-why p{color:#C9CEDA}:root[data-theme="dark"] .mx-sync .mx-why .mx-wt{color:#FF8FA6}
+:root[data-theme="dark"] .mx-sync .mx-why .mx-wf{color:#E6E8EE}:root[data-theme="dark"] .mx-why .mx-wf b,:root[data-theme="dark"] .mx-wl li.same b{color:#FF8FA6}
+:root[data-theme="dark"] .mx-wl li{background:rgba(255,143,166,.1)}:root[data-theme="dark"] .mx-wl li.diff,:root[data-theme="dark"] .mx-wl li.free{background:rgba(255,255,255,.05);color:#AEB4C2}
+:root[data-theme="dark"] .mx-wl li.hd{background:none;color:#8A92A3}:root[data-theme="dark"] .mx-wl li i{color:#AEB4C2}
+:root[data-theme="dark"] .mx-q{background:rgba(255,143,166,.14);border-color:rgba(255,143,166,.35);color:#FF8FA6}
+:root[data-theme="dark"] .mx-q:hover,:root[data-theme="dark"] .mx-qw.open .mx-q{background:#C2185B;color:#fff}
+:root[data-theme="dark"] .mx-lab{color:#AEB4C2}
+@media (prefers-color-scheme:dark){
+:root:not([data-theme="light"]) .mx-why{background:#232A3B;border-color:rgba(255,255,255,.12);box-shadow:0 14px 34px rgba(0,0,0,.45);color:#E6E8EE}
+:root:not([data-theme="light"]) .mx-sync .mx-why p{color:#C9CEDA}:root:not([data-theme="light"]) .mx-sync .mx-why .mx-wt{color:#FF8FA6}
+:root:not([data-theme="light"]) .mx-sync .mx-why .mx-wf{color:#E6E8EE}:root:not([data-theme="light"]) .mx-why .mx-wf b,:root:not([data-theme="light"]) .mx-wl li.same b{color:#FF8FA6}
+:root:not([data-theme="light"]) .mx-wl li{background:rgba(255,143,166,.1)}:root:not([data-theme="light"]) .mx-wl li.diff,:root:not([data-theme="light"]) .mx-wl li.free{background:rgba(255,255,255,.05);color:#AEB4C2}
+:root:not([data-theme="light"]) .mx-wl li.hd{background:none;color:#8A92A3}:root:not([data-theme="light"]) .mx-wl li i{color:#AEB4C2}
+:root:not([data-theme="light"]) .mx-q{background:rgba(255,143,166,.14);border-color:rgba(255,143,166,.35);color:#FF8FA6}
+:root:not([data-theme="light"]) .mx-q:hover,:root:not([data-theme="light"]) .mx-qw.open .mx-q{background:#C2185B;color:#fff}
+:root:not([data-theme="light"]) .mx-lab{color:#AEB4C2}
+}
