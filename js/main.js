@@ -1,23 +1,23 @@
 import {$, esc, manAge} from "./util.js";
 import {computeChart, analyze, gzName, gzKr, ANIMALS, ELS, EL_HANJA, STEMS, STEM_KR} from "./engine.js";
-import {render} from "./render.js";
 import {personFormHTML, initPerson, readPerson, fillPerson, chartInput, periodMonths, pastMonths, encodeShare, decodeShare, shareLink} from "./person.js";
 import {initTheme} from "./theme.js";
-import {shareCardHTML, wireShareCard, scrollToResult} from "./share.js";
-import {buildNav} from "./resultnav.js";
-import {markTerms, glossarySection, initTermTips} from "./glossary.js";
-import {emphasize} from "./emph.js";
 import {showLoading} from "./loading.js";
-import {myDayHTML, myDay} from "./myday.js";
-import ILJU from "./ilju.js";
-import {matchHTML} from "./match.js";
 import {track, trackVisit, personInfo} from "./stats.js";
 import {PLACES} from "./person.js";
 import {saveSaju, renderHistory, lastMe} from "./history.js";
-import {yearHTML, wireYear, targetYear} from "./year.js";
-import {charHTML, wireChar} from "./character.js";
-import {sinsalHTML} from "./sinsal.js";
 
+// 첫 화면 빠르게 (2026-11-21 민수님 '첫 화면 빠르게 하자'): 결과를 그리는 파일(풀이 문장·그래프 등 약 30개)은 첫 화면에서 받지 않고
+// '사주 보기'를 누를 때(분석 중 화면이 도는 동안) 또는 첫 화면이 다 뜬 뒤 쉬는 틈에 미리 받음. 입력칸이 뜨는 데 필요한 파일만 먼저.
+let render,shareCardHTML,wireShareCard,scrollToResult,buildNav,markTerms,glossarySection,initTermTips,emphasize,myDayHTML,myDay,ILJU,matchHTML,yearHTML,wireYear,targetYear,charHTML,wireChar,sinsalHTML;
+let resultMods=null;
+function loadResult(){
+  return resultMods||(resultMods=Promise.all([import("./render.js"),import("./share.js"),import("./resultnav.js"),import("./glossary.js"),import("./emph.js"),import("./myday.js"),import("./ilju.js"),import("./match.js"),import("./year.js"),import("./character.js"),import("./sinsal.js")])
+    .then(([r,sh,nav,gl,em,md,il,mt,yr,cr,ss])=>{
+      ({render}=r); ({shareCardHTML,wireShareCard,scrollToResult}=sh); ({buildNav}=nav); ({markTerms,glossarySection,initTermTips}=gl); ({emphasize}=em);
+      ({myDayHTML,myDay}=md); ILJU=il.default; ({matchHTML}=mt); ({yearHTML,wireYear,targetYear}=yr); ({charHTML,wireChar}=cr); ({sinsalHTML}=ss);
+    }).catch(e=>{ resultMods=null; throw e; }));
+}
 const form=$("#person");
 
 let busy=false;
@@ -31,7 +31,9 @@ async function run(fromLink){
   const ch=computeChart(chartInput(f));
   const data={...f,ch,an:analyze(ch),months:periodMonths(),past:pastMonths(3)};
   if(!fromLink) track("saju",{page:"index",...personInfo(f,ch,data.an,f.consent,PLACES)}); // 공유 링크로 연 결과는 실행으로 세지 않음
-  await showLoading(fromLink?3000:6000); // 공유 링크로 들어온 경우는 짧게
+  const ready=loadResult(), shown=showLoading(fromLink?3000:6000);   // 결과 파일은 분석 중 화면이 도는 동안 받음 (공유 링크로 들어온 경우는 짧게)
+  try{ await ready; }catch(e){ await shown; $("#err").textContent="결과를 불러오지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요."; busy=false; $("#go").disabled=false; return; }
+  await shown;
   render(data);
   if(!/[&#]adm=1/.test(location.hash)){ saveSaju(f.raw); renderHistory($("#hist")); }   // 최근 본 결과 (이 기기에만)
   decorate(f);
@@ -104,6 +106,8 @@ const shared=decodeShare(location.hash);
 if(shared){ fillPerson(form,shared); run(true); }
 else { const me=lastMe(); if(me) fillPerson(form,me); }   // 지난번에 넣은 정보 미리 채우기
 renderHistory($("#hist"));
+// 첫 화면이 다 뜬 뒤 쉬는 틈에 결과 파일을 미리 받아 둠 (누르면 바로 결과)
+(window.requestIdleCallback||(f=>setTimeout(f,1200)))(()=>loadResult().catch(()=>{}),{timeout:4000});
 
 // 30초 요약 (2026-10-20): 나를 설명하는 한 문장 · 돋보이는 능력 두 가지 · 오늘 해 볼 일 하나 + 관심 분야로 바로 가기
 const firstSentence=t=>(t||"").split(/(?<=[.!?])\s+/)[0]||"";
