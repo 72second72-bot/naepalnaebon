@@ -40,6 +40,7 @@
 - 프로필(블로그 아이콘) https://naepalnaebon.vercel.app/img/blog/profile.jpg (500×500, 인스타와 같은 로고) — 저장소 img/blog/profile.jpg
 - 머리 그림(커버) https://naepalnaebon.vercel.app/img/blog/header.jpg (1920×640, 가운데 약 400px만 보임 → 글은 가운데에) — 저장소 img/blog/header.jpg
 - 휴대폰 커버 https://naepalnaebon.vercel.app/img/blog/header_m.jpg (1080×600, 제목 두 줄 크게) — 767px 이하에서 CSS로 바꿔 보여 줌
+- 2026-11-21 커버 바꾸는 법(브리지 세션 확인): PC 커버는 티스토리에 올린 그림 → 꾸미기 → 배너 섹션 이미지(두 번째 input[type=file])에 다시 올림. 휴대폰 커버는 CSS의 header_m.jpg 주소 끝 ?v=숫자를 올림. 커버 전체 링크는 스킨 HTML </body> 앞 .np-cover-link script(tools/data/tistory_skin.js). 스킨 html 편집기는 HTML·CSS 탭 모두 Monaco(monaco.editor.getEditors()) — CodeMirror 아님
 - 스킨 CSS: 저장소 tools/data/tistory_skin.css (tools/는 배포 안 됨 → 클라우드 세션이 메시지로 내용 전달). 꾸미기 → 스킨 편집 → html 편집 → CSS 탭, 원래 CSS 백업 후 @import는 맨 처음·나머지는 맨 끝. [B] np-이름 선택자는 Odyssey 실제 클래스로 바꿔서
 - 색: 강조 #D6304B, 그라데이션 #E5484D→#C2185B, 글자 남색 #1C2438, 연분홍 바탕 #FDEFF1
 
