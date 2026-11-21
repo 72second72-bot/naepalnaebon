@@ -358,22 +358,32 @@ async function loadRecords(){
   try{ d=await call("get_records",{d_from:range()===0?null:String(stats.from).slice(0,10),d_to:null,kinds:kindSel,lim:PAGE_SIZE,off:page*PAGE_SIZE,q:query||null,trash:false}); }
   catch(e){ box.innerHTML=`<p class="err">${esc(e.message)}</p>`; return; }
   const pages=Math.max(1,Math.ceil(d.total/PAGE_SIZE));
+  // 2026-11-21 민수님 '표 가로가 길어 보기 불편' → 13칸 표 대신 한 건씩 세 묶음(사람 / 결과 / 언제·어디서)으로, 좁은 화면은 위아래로 쌓임
   const rows=d.rows.map(r=>{
-    const pt=r.partner;
-    return `<tr><td><input type="checkbox" class="sel" value="${r.id}" aria-label="선택"></td><td>${kst(r.created_at)}</td><td>${r.kind==="saju"?"사주":`궁합${r.page&&ghInfo(r).rel!=="lover"?` <span class="small">${esc(REL_NAME[ghInfo(r).rel]||"")}</span>`:""}${scoreText(r)}`}</td>
-      <td>${esc(r.name||"")}${r.consent?"":' <span class="small">(가림)</span>'}</td><td>${g(r.gender)}</td><td>${birth(r)}</td><td>${esc(r.place||"")}</td>
-      <td class="hanja">${esc(r.ilju||"")}</td><td>${esc(r.strength||"")}</td>
-      <td>${pt?`${esc(pt.name||"")} ${g(pt.gender)} ${birth(pt)} <span class="hanja">${esc(pt.ilju||"")}</span>`:""}</td>
-      <td>${esc(SRC[r.src]||r.src||"")}</td><td>${esc([r.os,r.browser].filter(Boolean).join(" · "))}</td>
-      <td>${resultUrl(r)?`<a class="mini" href="${resultUrl(r)}" target="_blank" rel="noopener">결과 보기</a> `:""}<button class="mini danger" data-del="${r.id}">삭제</button></td></tr>`;
+    const pt=r.partner, gi=r.kind==="saju"?null:ghInfo(r);
+    const rel=gi&&gi.rel?REL_NAME[gi.rel]||"":"";
+    const who=[g(r.gender),birth(r),r.place].filter(Boolean).map(esc).join(" · ");
+    const res=r.kind==="saju"
+      ?`<span class="rec-k saju">사주</span>${r.ilju?`<span class="hanja rec-ilju">${esc(r.ilju)}</span>`:""}${r.strength?`<span class="rec-st">${esc(r.strength)}</span>`:""}`
+      :`<span class="rec-k gh">궁합${rel?" · "+esc(rel):""}</span>${r.ilju?`<span class="hanja rec-ilju">${esc(r.ilju)}</span>`:""}<span class="rec-sc">${scoreText(r)}</span>`;
+    const partner=pt?`<span class="l2">💞 ${esc(pt.name||"상대")} · ${[g(pt.gender),birth(pt)].filter(Boolean).map(esc).join(" · ")}${pt.ilju?` · <span class="hanja">${esc(pt.ilju)}</span>`:""}</span>`:"";
+    return `<div class="rec" data-i="${d.rows.indexOf(r)}">
+      <input type="checkbox" class="sel" value="${r.id}" aria-label="선택">
+      <div class="rec-main">
+        <div class="rec-c"><span class="l1">${esc(r.name||"(이름 없음)")}${r.consent?"":' <span class="small">(가림)</span>'}</span><span class="l2">${who}</span></div>
+        <div class="rec-c"><span class="l1 rec-res">${res}</span>${partner}</div>
+        <div class="rec-c"><span class="l1 rec-t">${kst(r.created_at)}</span><span class="l2">${esc(SRC[r.src]||r.src||"")}${r.os||r.browser?" · "+esc([r.os,r.browser].filter(Boolean).join(" · ")):""}</span></div>
+      </div>
+      <div class="rec-act">${resultUrl(r)?`<a class="mini" href="${resultUrl(r)}" target="_blank" rel="noopener">결과 보기</a>`:""}<button class="mini danger" data-del="${r.id}">삭제</button></div>
+    </div>`;
   }).join("");
   box.innerHTML=`
     <div class="ad-tools"><label class="small"><input type="checkbox" id="selAll"> 이 쪽 전체 선택</label>
       <button class="btn line danger" id="delSel">선택한 기록 삭제</button><span class="small" id="recMsg">${query?`“${esc(query)}” 검색 결과 `:""}${fmt(d.total)}건</span></div>
-    <div class="ad-table"><table>
-      <thead><tr><th></th><th>시각</th><th>종류</th><th>이름</th><th>성별</th><th>생년월일시</th><th>출생지</th><th>일주</th><th>강약</th><th>궁합 상대</th><th>유입</th><th>기기</th><th></th></tr></thead>
-      <tbody>${rows||'<tr><td colspan="13" class="small">조건에 맞는 기록이 없어요.</td></tr>'}</tbody>
-    </table></div>
+    <div class="rec-list">
+      <div class="rec rec-h" aria-hidden="true"><span></span><div class="rec-main"><span>사람</span><span>본 결과</span><span>언제 · 어디서</span></div><span></span></div>
+      ${rows||'<p class="small rec-empty">조건에 맞는 기록이 없어요.</p>'}
+    </div>
     <div class="ad-pager">
       <button class="btn line" id="prev" ${page===0?"disabled":""}>이전</button>
       <span class="small">${fmt(d.total)}건 중 ${fmt(d.total?page*PAGE_SIZE+1:0)}~${fmt(Math.min(d.total,(page+1)*PAGE_SIZE))} · ${page+1}/${pages}쪽</span>
@@ -384,8 +394,8 @@ async function loadRecords(){
   wireSelect(box,"#selAll");
   box.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>trash([+b.dataset.del]));
   // 줄을 누르면 결과 화면을 새 탭으로 (체크박스·버튼·링크를 누른 건 제외)
-  box.querySelectorAll("tbody tr").forEach((tr,i)=>{
-    const u=d.rows[i]&&resultUrl(d.rows[i]); if(!u) return;
+  box.querySelectorAll(".rec[data-i]").forEach(tr=>{
+    const u=d.rows[+tr.dataset.i]&&resultUrl(d.rows[+tr.dataset.i]); if(!u) return;
     tr.classList.add("ad-click"); tr.title="누르면 이 사람의 결과 화면이 새 탭으로 열려요";
     tr.onclick=e=>{ if(e.target.closest("input,button,a,label")) return; window.open(u,"_blank","noopener"); };
   });
