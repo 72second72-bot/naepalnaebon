@@ -97,7 +97,7 @@ async function run(fromLink=false){
       <div class="st-foot"><p class="st-ask">태그하고 올리면 스토리에서 소개해 드려요 💕</p><span class="st-ig">@naepalnaebon_official</span><p class="st-url">나도 해 보기 · naepalnaebon.vercel.app/mbti.html</p></div>`;
     document.body.appendChild(box); return box;
   };
-  wireShareCard($("#mxShare"),{url,storyEl,title:`${R.type} × ${R.stem.kr} = ${R.name}`,kakaoDesc:`운명 싱크로율 ${R.pct}% · ${R.mixTitle}`,imageEl:$("#mxCap"),fileName:"mbti_saju",onShare:k=>track("share",{page:"mbti·"+k})});
+  wireShareCard($("#mxShare"),{url,storyEl,title:`${R.type} × ${R.stem.kr} = ${R.name}`,kakaoDesc:`운명 싱크로율 ${R.pct}% · ${R.mixTitle}`,ogImage:location.origin+"/og-mbti.png",imageEl:$("#mxCap"),fileName:"mbti_saju",onShare:k=>track("share",{page:"mbti·"+k})});
   busy=false; $("#mxGo").disabled=false; scrollToResult(res);
 }
 $("#mxGo").onclick=()=>run();

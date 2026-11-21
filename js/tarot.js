@@ -246,7 +246,7 @@ function wireTarotShare(T){
       <div class="st-foot"><p class="st-ask">태그하고 올리면 스토리에서 소개해 드려요 💕</p><span class="st-ig">@naepalnaebon_official</span><p class="st-url">나도 타로 뽑기 · naepalnaebon.vercel.app/tarot.html</p></div>`;
     document.body.appendChild(box); return box;
   };
-  wireShareCard($("#trShare"),{url,storyEl,priv,imageEl:cap,ogImage:location.origin+"/og.png",
+  wireShareCard($("#trShare"),{url,storyEl,priv,imageEl:cap,ogImage:location.origin+"/og-tarot.png",
     get title(){ return `${!priv.hide&&cur.p.name?cur.p.name+"님의 ":""}타로 · ${T.label}`; },
     get kakaoDesc(){ return cur.cards.map(x=>CARDS[x.i].name+(x.rev?"(역)":"")).join(" · ")+" — 나도 타로 뽑아 보기"; },
     get fileName(){ return "tarot_"+topic; },onShare:m=>track("share",{page:"tarot·"+m})});
