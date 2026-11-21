@@ -19,3 +19,17 @@
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",run); else run();
 })();
 </script>
+<!-- 내팔내본: 커버(머리 그림)를 누르면 사이트로 (2026-11-21 민수님 '블로그 배너에서 주소보다 바로가기 링크 버튼'). 그림 속 '무료 사주 보러 가기' 버튼뿐 아니라 커버 어디를 눌러도 이동. 위 넘겨 보기 script 바로 다음(</body> 바로 앞)에 붙임 -->
+<script>
+(function(){
+  function run(){
+    var c=document.querySelector(".area-promotion"); if(!c||c.querySelector(".np-cover-link")) return;
+    if(getComputedStyle(c).position==="static") c.style.position="relative";
+    var a=document.createElement("a"); a.className="np-cover-link"; a.href="https://naepalnaebon.vercel.app/";
+    a.setAttribute("aria-label","내팔내본에서 무료 사주 보기"); a.title="내팔내본에서 무료 사주 보기";
+    a.style.cssText="position:absolute;top:0;right:0;bottom:0;left:0;z-index:5;display:block;cursor:pointer";
+    c.appendChild(a);
+  }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",run); else run();
+})();
+</script>
