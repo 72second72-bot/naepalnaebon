@@ -40,6 +40,25 @@ function read(){
 }
 
 // ---------- 결과 ----------
+// 싱크로율 풀이 (2026-11-21 민수님 '왜 지금 점수가 나왔는지 마우스 올리거나 누르면'): 글자마다 무게(뚜렷 2점·약함 1점·자유 칸 0점) → 같은 글자 점수 ÷ 전체 점수
+const DOTS=["","●","●●"];
+function whyHTML(R){
+  const s=R.stem, tot=R.axes.reduce((a,x)=>a+x.w,0), got=R.axes.reduce((a,x)=>a+(x.st==="same"?x.w:0),0), free=R.axes.some(a=>a.st==="free");
+  const rows=R.axes.map(a=>a.st==="free"
+    ?`<li class="free"><span>${a.name}</span><em>· / ${a.mbti}</em><i>자유 칸</i><b>–</b></li>`
+    :`<li class="${a.st}"><span>${a.name}</span><em>${a.saju} / ${a.mbti}</em><i><u>${DOTS[a.w]}</u>${a.w}점</i><b>${a.st==="same"?"+"+a.w:"0"}</b></li>`).join("");
+  return `<div class="mx-why" id="mxWhy" role="tooltip"><p class="mx-wt">왜 ${R.pct}%일까?</p>
+    <p class="mx-wd">${s.kr}(${s.h}${EL_HANJA[s.el]})의 기운은 글자마다 무게가 달라요. 뚜렷한 성향은 <b>2점</b>, 약한 성향은 <b>1점</b>이에요.${free?" 어느 쪽도 괜찮은 자유 칸은 점수에 넣지 않아요.":""} 사주와 MBTI가 같은 글자의 점수만 더해요.</p>
+    <ul class="mx-wl"><li class="hd"><span>글자</span><em>사주 / MBTI</em><i>무게</i><b>점수</b></li>${rows}</ul>
+    <p class="mx-wf">같은 글자 <b>${got}점</b> ÷ 전체 <b>${tot}점</b> = <b>${R.pct}%</b></p></div>`;
+}
+function wireWhy(root){
+  const w=root.querySelector(".mx-qw"), b=w?.querySelector(".mx-q"); if(!b) return;
+  const set=on=>{ w.classList.toggle("open",on); b.setAttribute("aria-expanded",on?"true":"false"); };
+  b.onclick=e=>{ e.stopPropagation(); set(!w.classList.contains("open")); };
+  document.addEventListener("click",e=>{ if(!w.contains(e.target)) set(false); });
+  document.addEventListener("keydown",e=>{ if(e.key==="Escape") set(false); });
+}
 const tile=s=>`<span class="mx-stem el-${EL_IMG[s.el]}"><img src="img/el/${EL_IMG[s.el]}.png" alt="" width="34" height="34"><b>${s.h}</b><small>${s.kr}</small></span>`;
 function resultHTML(R,ch,name){
   const s=R.stem, c=CHARS[ch], nm=name?esc(name)+"님":"나";
@@ -49,7 +68,7 @@ function resultHTML(R,ch,name){
     <div class="mx-pair">${tile(s)}<span class="mx-x">×</span><span class="mx-type"><b>${R.type}</b><small>${R.tempName}</small></span></div>
     <h2 class="mx-name">${esc(R.name)}</h2>
     <p class="mx-one">타고난 <b>${s.img}(${s.h}${EL_HANJA[s.el]})</b>의 기운에 <b>${R.type}</b>의 방식으로 살고 있어요.</p>
-    <div class="mx-sync"><span>운명 싱크로율</span><b>${R.pct}<small>%</small></b><div class="mx-bar"><i style="width:${R.pct}%"></i></div><p><b>${R.level}</b></p></div>
+    <div class="mx-sync"><span class="mx-lab">운명 싱크로율<span class="mx-qw"><button type="button" class="mx-q" aria-expanded="false" aria-controls="mxWhy">왜 ${R.pct}%?</button>${whyHTML(R)}</span></span><b>${R.pct}<small>%</small></b><div class="mx-bar"><i style="width:${R.pct}%"></i></div><p><b>${R.level}</b></p></div>
     <div class="mx-grid">
       <div class="mx-box"><h3>네 글자 비교 <small>사주 기운 · 내 MBTI</small></h3><ul class="mx-axes">${ax}</ul>
         <p class="small mx-note">사주로 본 기운은 <b>${R.sajuType.replace(/\?/g,"·")}</b> 쪽이에요.${R.sajuType.includes("?")?" (·은 어느 쪽도 괜찮은 자유 칸)":""}</p></div>
@@ -76,7 +95,7 @@ async function run(fromLink=false){
   const R=mix(ch.dayP.s,t), key=charKey(ch,analyze(ch));
   if(!fromLink) track("visit",{page:`mbti·실행·${t}·${STEMS[R.si].h}`,new_today:false});
   await showLoading(fromLink?1800:3500,["태어난 날의 기운을 찾는 중",`${t}의 네 글자를 펼치는 중`,"두 결과를 겹쳐 보는 중"]);
-  const res=$("#result"); res.innerHTML=resultHTML(R,key,n); res.hidden=false;
+  const res=$("#result"); res.innerHTML=resultHTML(R,key,n); res.hidden=false; wireWhy(res);
   $("#mxFull").href="./#"+encodeShare({s:{n,g,c,lp,y,m,d,t:"",p:"126.98"}});
   const url=location.origin+location.pathname+"#m="+encode([n,y,m,d,c,lp,t,g]);
   history.replaceState(null,"","#m="+encode([n,y,m,d,c,lp,t,g]));
