@@ -33,7 +33,9 @@ function prefetchLinks(){
   try{
     if(!(HTMLScriptElement.supports&&HTMLScriptElement.supports("speculationrules"))||document.querySelector('script[type="speculationrules"]')) return;
     const s=document.createElement("script"); s.type="speculationrules";
-    s.textContent=JSON.stringify({prefetch:[{where:{and:[{href_matches:"/*"},{not:{href_matches:"/manage.html"}}]},eagerness:"moderate"}]});
+    // 2026-11-21 민수님 '탭 전환이 뚝뚝 끊기는 느낌' → prefetch(파일만 받아 둠)에서 prerender(화면까지 미리 그려 둠)로. 통계는 stats.js가 실제로 열릴 때만 셈
+    const where={and:[{href_matches:"/*"},{not:{href_matches:"/manage.html"}}]};
+    s.textContent=JSON.stringify({prerender:[{where,eagerness:"moderate"}],prefetch:[{where,eagerness:"moderate"}]});
     document.head.appendChild(s);
   }catch(e){}
 }

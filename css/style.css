@@ -1265,9 +1265,16 @@ table.ddi-big td a{display:block;color:inherit;text-decoration:none}
 
 /* 페이지 넘어갈 때 깜빡임 대신 부드럽게 (2026-11-08): 같은 사이트 안 이동은 브라우저 화면 전환(View Transitions), 위 메뉴는 제자리에 두고 내용만 살짝 바뀜. 지원 안 하는 브라우저는 예전처럼 */
 @view-transition{navigation:auto}
-/* .topbar view-transition-name은 2026-11-21에 뺌: 효과 없이 한 번에 바꾸니 메뉴만 따로 남겨 둘 필요가 없고, 한 프레임 예전 작은 탭이 남아 보였음 */
-/* 2026-11-21 민수님 '버튼들이 전체적으로 깜빡깜빡': 0.22초 겹쳐 사라지는 효과 때문에 예전·새 화면 버튼이 반투명하게 겹쳐 보였음 → 효과 없이 새 화면이 준비되면 한 번에 바꿈(하얀 화면 깜빡임은 계속 막아 줌) */
-::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none}
+/* 페이지 전환 (2026-11-21 민수님 '깜빡깜빡'·'뚝뚝 끊김' 둘 다): 예전 0.22초 겹침(크로스페이드)은 두 화면 버튼이 반투명하게 겹쳐 보였고, 효과를 끄니 뚝 끊겼음
+   → 위 메뉴(.topbar)는 제자리에 그대로 두고(바로 새 메뉴), 내용만 예전 화면이 0.09초에 사라진 뒤 새 화면이 0.18초에 떠오름(겹치지 않음) */
+.topbar{view-transition-name:topbar}
+::view-transition-group(topbar){animation:none}
+::view-transition-old(topbar){display:none}
+::view-transition-new(topbar){animation:none}
+@keyframes np-vt-out{to{opacity:0}}
+@keyframes np-vt-in{from{opacity:0;transform:translateY(6px)}}
+::view-transition-old(root){animation:np-vt-out .09s ease-out both}
+::view-transition-new(root){animation:np-vt-in .18s ease-out .09s both}
 @media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
 
 /* 입력 폼 정리 (2026-11-08 운영자 '입력란이 어수선'): 양력·음력과 '시간을 몰라요'는 이름표 줄 오른쪽에 작게, 년·월·일 단위는 칸 안에, 동의 문구 짧게 */
@@ -2271,3 +2278,8 @@ table.heat td.sep,table.heat th.sep{box-shadow:none!important;background:none!im
 /* 생년월일을 넣기 전에도 빈 분홍 띠가 보이던 것(.peek의 display:flex가 hidden을 덮음) */
 .peek[hidden]{display:none!important}
 /* 궁합·모임 큰 점수 오른쪽 끝 잘림 (2026-11-21 민수님 제보): 글자 사이를 좁힌(-.05em) 마지막 숫자가 글자 칸 밖으로 나가 그라데이션이 안 칠해져 잘려 보였음 → b에 오른쪽 여백 .07em(위 규칙) */
+/* 탭을 옮길 때 화면이 오른쪽으로 살짝 갔다 오던 것 (2026-11-21 민수님): 새 화면이 처음엔 짧아 오른쪽 스크롤 막대가 없다가 생기며 가운데가 움직였음 → 막대 자리를 늘 비워 둠 */
+html{scrollbar-gutter:stable}
+/* 입력 폼은 JS가 채워서 처음 한순간 비어 있다가 아래 버튼이 밀려 내려갔음 → 빈 동안 실제 높이만큼 자리를 잡아 둠 */
+#person:empty,#personA:empty{min-height:345px}#personB:empty{min-height:298px}
+@media (max-width:600px){#person:empty,#personA:empty{min-height:454px}#personB:empty{min-height:396px}}

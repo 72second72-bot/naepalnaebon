@@ -42,14 +42,19 @@ function context(){
 // 기록 실패는 화면에 영향이 없도록 조용히 무시
 // 관리자 페이지에서 '결과 보기'로 연 화면(#…&adm=1)은 방문·실행·공유 모두 세지 않음
 const ADMIN_VIEW=/(^|[#&])adm=1(&|$)/.test(location.hash);
+// 링크에 손을 올리면 다음 화면을 미리 그려 둠(sitebar.js prefetchLinks, 2026-11-21) → 미리 그리는 중엔 기록하지 않고, 실제로 화면이 열릴 때 기록
+const prerendering=()=>!!document.prerendering;
+const whenShown=fn=>document.addEventListener("prerenderingchange",fn,{once:true});
 export function track(kind,data={}){
   if(!statsOn()||ADMIN_VIEW) return;
+  if(prerendering()){ whenShown(()=>track(kind,data)); return; }
   try{ rpc("log_event",{p:{kind,...context(),...data}},{keepalive:true}).catch(()=>{}); }catch(e){}
 }
 
 // 페이지 방문: 오늘 첫 방문인지만 기기에 날짜로 기억
 export function trackVisit(page){
   if(ADMIN_VIEW) return;
+  if(prerendering()){ whenShown(()=>trackVisit(page)); return; }
   let first=true;
   try{
     const today=new Date(Date.now()+9*3600000).toISOString().slice(0,10);
