@@ -52,8 +52,8 @@ function resultHTML(R,ch,name){
     <div class="mx-sync"><span>운명 싱크로율</span><b>${R.pct}<small>%</small></b><div class="mx-bar"><i style="width:${R.pct}%"></i></div><p><b>${R.level}</b></p></div>
     <div class="mx-grid">
       <div class="mx-box"><h3>네 글자 비교 <small>사주 기운 · 내 MBTI</small></h3><ul class="mx-axes">${ax}</ul>
-        <p class="small mx-note">사주로 본 기운은 <b>${R.sajuType.replace(/\?/g,"·")}</b> 쪽이에요. (·은 어느 쪽도 괜찮은 자유 칸)</p></div>
-      <div class="mx-box"><h3>🤝 둘이 같은 말을 하는 곳</h3><p class="mx-mt">${esc(R.mixTitle)}</p><p>${esc(R.mixText)}</p>
+        <p class="small mx-note">사주로 본 기운은 <b>${R.sajuType.replace(/\?/g,"·")}</b> 쪽이에요.${R.sajuType.includes("?")?" (·은 어느 쪽도 괜찮은 자유 칸)":""}</p></div>
+      <div class="mx-box"><h3>🤝 ${R.same.length?"둘이 같은 말을 하는 곳":"두 기운이 만나는 곳"}</h3><p class="mx-mt">${esc(R.mixTitle)}</p><p>${esc(R.mixText)}</p>
         ${R.same.length?`<ul class="mx-same">${R.same.map(x=>`<li>✓ ${esc(x)}</li>`).join("")}</ul>`:""}</div>
     </div></div></div></section>
   <section><div class="wrap"><h2>🎭 숨은 모습</h2>
