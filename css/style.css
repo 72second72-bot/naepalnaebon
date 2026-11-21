@@ -2324,3 +2324,5 @@ html{scrollbar-gutter:stable}
 :root:not([data-theme="light"]) .mx-q:hover,:root:not([data-theme="light"]) .mx-qw.open .mx-q{background:#C2185B;color:#fff}
 :root:not([data-theme="light"]) .mx-lab{color:#AEB4C2}
 }
+/* 버튼 줄 글자 세로 가운데 (2026-11-21 민수님 '버튼 안에 글자가 올라가 있다'): 한 줄에 .btn(위아래 14px)과 .btn.line(10px)이 섞이면 같은 높이로 늘어나며 line 버튼 글자가 위로 붙던 것 */
+.mx-btns .btn,.ny-btns .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px}
