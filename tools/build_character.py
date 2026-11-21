@@ -37,7 +37,7 @@ def run():
 <div class="seo-cta"><p><b>내 캐릭터가 궁금하다면</b> 생년월일만 넣고 무료로 확인해 보세요.</p><a class="seo-btn" href="./?utm_source=character">🎭 내 사주 캐릭터 찾기</a><a class="seo-btn line" href="group.html">👥 우리 모임 궁합</a></div>
 {"".join(secs)}
 <div class="seo-cta"><p><b>친구는 어떤 캐릭터일까?</b> 우리 모임 궁합으로 모임 사람들의 역할과 케미를 한 번에 볼 수 있어요.</p><a class="seo-btn" href="./?utm_source=character-end">🎭 내 캐릭터 찾기</a><a class="seo-btn line" href="group.html">👥 우리 모임 궁합 보기</a></div>'''
-    B.write("character.html",B.page("character.html","사주 캐릭터 30가지 - 나는 어떤 유형? 일간별 성격·연애·찰떡 캐릭터 | 내팔내본","갑목부터 계수까지 10가지 일간과 기운 세기로 나눈 사주 캐릭터 30가지. 성격 키워드, 연애 스타일, 찰떡 캐릭터를 확인하고 내 캐릭터도 무료로 찾아보세요.",body,depth=0))
+    B.write("character.html",B.page("character.html","사주 캐릭터 30가지 - 나는 어떤 유형? 일간별 성격·연애·찰떡 캐릭터 | 내팔내본","갑목부터 계수까지 10가지 일간과 기운 세기로 나눈 사주 캐릭터 30가지. 성격 키워드, 연애 스타일, 찰떡 캐릭터를 확인하고 내 캐릭터도 무료로 찾아보세요.",body,og="og-character.png",depth=0))
     return len(C)
 
 if __name__=="__main__":

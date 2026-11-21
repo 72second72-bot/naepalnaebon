@@ -181,7 +181,7 @@ async function run(fromLink){
       <div class="st-foot"><p class="st-ask">태그하고 올리면 스토리에서 소개해 드려요 💕</p><span class="st-ig">@naepalnaebon_official</span><p class="st-url">우리 모임도 보기 · naepalnaebon.vercel.app</p></div>`;
     document.body.appendChild(box); return box;
   };
-  wireShareCard($("#gShare"),{url,storyEl,title:`${title||"우리 모임"} 케미 지도 ${G.avg}점`,kakaoDesc:`${GROUP_TYPE[G.top][1]} · 찰떡 콤비 ${ps[G.pairs[0].i].name}×${ps[G.pairs[0].j].name}`,imageEl:$("#gCap"),fileName:"group_chemi",onShare:m=>track("share",{page:"group·"+m})});
+  wireShareCard($("#gShare"),{url,storyEl,title:`${title||"우리 모임"} 케미 지도 ${G.avg}점`,kakaoDesc:`${GROUP_TYPE[G.top][1]} · 찰떡 콤비 ${ps[G.pairs[0].i].name}×${ps[G.pairs[0].j].name}`,ogImage:location.origin+"/og-group.png",imageEl:$("#gCap"),fileName:"group_chemi",onShare:m=>track("share",{page:"group·"+m})});
   busy=false; $("#gGo").disabled=false;
   scrollToResult(res);
 }

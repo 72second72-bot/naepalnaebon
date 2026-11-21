@@ -1,6 +1,7 @@
 <!doctype html><html lang="ko"><meta charset="utf-8">
 <!-- 링크 미리보기 og.png (2026-11-13 운영자 '홈페이지·티스토리 미리보기도 새 커버 디자인으로'): 티스토리 커버(img/blog/header.jpg)와 같은 디자인
-     만드는 법: 저장소 맨 위에서 python -m http.server 5173 → tools/og_shot.sh (1200x630 캡처). 주소 끝 #blog 면 티스토리 블로그용(img/blog/og_blog.jpg) -->
+     만드는 법: 저장소 맨 위에서 python -m http.server 5173 → tools/og_shot.sh (1200x630 캡처). 주소 끝 #blog 면 티스토리 블로그용(img/blog/og_blog.jpg)
+     #mbti·#group·#character·#tarot 이면 그 페이지용 og-이름.png (tools/og_pages.sh) -->
 <style>
 @font-face{font-family:P;src:url(/tools/fonts/Pretendard-Regular.ttf);font-weight:400}
 @font-face{font-family:P;src:url(/tools/fonts/Pretendard-Bold.ttf);font-weight:700 900}
@@ -35,8 +36,18 @@ p{margin:20px 0 0;font-size:36px;color:#4A5268;font-weight:700;letter-spacing:-1
 <div class="phone"><img src="/tools/data/og_saju_top.jpg"></div>
 <div class="url" id="u">naepalnaebon.vercel.app</div>
 <script>
-if(location.hash==="#blog"){document.getElementById("k").textContent="· 사주·궁합·운세 이야기";
- document.getElementById("d").textContent="카드뉴스로 쉽게 읽는 사주 이야기";
- document.getElementById("u").textContent="naepalnaebon.tistory.com";}
+// 페이지별 미리보기 (2026-11-21 민수님 'MBTI × 사주 링크인데 궁합 그림이 나와 안 맞음'): 주소 끝 #이름 → og-이름.png
+// [알약 글, 제목(두 줄, <b>는 빨강), 설명, 앞 휴대폰, 뒤 휴대폰, 주소 알약]
+const V={
+ blog:["· 사주·궁합·운세 이야기",null,"카드뉴스로 쉽게 읽는 사주 이야기",null,null,"naepalnaebon.tistory.com"],
+ mbti:["· MBTI × 사주","내 MBTI와<br><b>사주 싱크로율</b>","생년월일 + MBTI로 보는 160가지 조합","og_mbti.jpg","og_character.jpg","naepalnaebon.vercel.app/mbti"],
+ group:["· 우리 모임 궁합","우리 모임<br><b>케미 지도</b>","3~8명 생년월일로 보는 모임 궁합","og_group.jpg","og_gh_top.jpg","naepalnaebon.vercel.app/group"],
+ character:["· 사주 캐릭터 30가지","나의 사주<br><b>캐릭터는?</b>","생년월일만 넣으면 나와 찰떡 캐릭터까지","og_character.jpg","og_saju_top.jpg","naepalnaebon.vercel.app/character"],
+ tarot:["· 무료 타로","오늘의<br><b>타로 한 장</b>","오늘의 카드 · 이번 주 연애·일·재물","og_tarot1.jpg","og_tarot3.jpg","naepalnaebon.vercel.app/tarot"]
+}[location.hash.slice(1)];
+if(V){const $=id=>document.getElementById(id);
+ $("k").textContent=V[0]; if(V[1]) document.querySelector("h1").innerHTML=V[1]; $("d").textContent=V[2];
+ if(V[3]) document.querySelector(".phone img").src="/tools/data/"+V[3]; if(V[4]) document.querySelector(".phone2 img").src="/tools/data/"+V[4];
+ $("u").textContent=V[5];}
 </script>
 </body></html>
