@@ -8,7 +8,7 @@ import {CARDS} from "./tarot_cards.js";
 initTheme();
 const fmt=n=>Number(n||0).toLocaleString("ko-KR");
 const pct=(n,t)=>t?Math.round(n/t*100):0;
-let pw="", stats=null, page=0, tpage=0, query="", kindSel="runs", curTab="sum";
+let pw="", stats=null, page=0, tpage=0, query="", curTab="sum";
 const PAGE_SIZE=50;
 try{ pw=sessionStorage.getItem("adminPw")||""; }catch(e){}
 
@@ -92,13 +92,37 @@ function columns(title,rows,{note="",every=1}={}){
 }
 
 // 가로 막대 목록 (값은 숫자와 %로도 표시)
-function barList(title,obj,labelMap={},order){
+// 2026-11-21 민수님 '유입·기기, 사람·결과가 너무 길고 여백이 많음' → 순위 목록(order 없음)은 위 5개만, 나머지는 '더 보기'로 펼침
+function barList(title,obj,labelMap={},order,top=5){
   const entries=Object.entries(obj||{});
   if(order) entries.sort((a,b)=>{const ia=order.indexOf(a[0]), ib=order.indexOf(b[0]); return (ia<0?99:ia)-(ib<0?99:ib);}); else entries.sort((a,b)=>b[1]-a[1]);
   const total=entries.reduce((s,[,n])=>s+n,0), max=Math.max(1,...entries.map(([,n])=>n));
-  const rows=entries.map(([k,n])=>{const l=labelMap[k]??k; return `<div class="ad-hb" title="${esc(l)} ${fmt(n)}건 (${pct(n,total)}%)">
-    <span class="ad-hl">${esc(l)}</span><span class="ad-ht"><i style="width:${n/max*100}%"></i></span><span class="ad-hv">${fmt(n)} <small>${pct(n,total)}%</small></span></div>`;}).join("");
-  return `<div class="ad-card"><h3>${title}</h3>${rows||'<p class="small">아직 데이터가 없어요.</p>'}</div>`;
+  const row=([k,n])=>{const l=labelMap[k]??k; return `<div class="ad-hb" title="${esc(l)} ${fmt(n)}건 (${pct(n,total)}%)">
+    <span class="ad-hl">${esc(l)}</span><span class="ad-ht"><i style="width:${n/max*100}%"></i></span><span class="ad-hv">${fmt(n)} <small>${pct(n,total)}%</small></span></div>`;};
+  const cut=order||entries.length<=top+1?entries.length:top;
+  const rest=entries.slice(cut);
+  return `<div class="ad-card"><h3>${title}</h3>${entries.slice(0,cut).map(row).join("")||'<p class="small">아직 데이터가 없어요.</p>'}${rest.length?`<details class="ad-more"><summary>나머지 ${rest.length}개 더 보기</summary>${rest.map(row).join("")}</details>`:""}</div>`;
+}
+// 두세 칸짜리 비율(성별·양음력·공유 링크 등)은 상자 하나에 한 줄 막대로 모음 (2026-11-21, 작은 상자가 큰 그래프 옆에 빈자리를 만들던 것)
+function splitCard(title,items){
+  const C=["#E5484D","#2F3C7E","#E9A23C","#1D8257","#8A92A3"];
+  const rows=items.map(([name,obj,lm={},order])=>{
+    const e=Object.entries(obj||{}).filter(([,n])=>n>0);
+    if(order) e.sort((a,b)=>{const ia=order.indexOf(a[0]), ib=order.indexOf(b[0]); return (ia<0?99:ia)-(ib<0?99:ib);}); else e.sort((a,b)=>b[1]-a[1]);
+    const tot=e.reduce((x,[,n])=>x+n,0);
+    if(!tot) return `<div class="ad-split"><div class="ad-sp-h"><span>${name}</span></div><p class="small">아직 데이터가 없어요.</p></div>`;
+    const lab=k=>lm[k]??k;
+    return `<div class="ad-split"><div class="ad-sp-h"><span>${name}</span><small>${fmt(tot)}건</small></div>
+      <div class="ad-sp-bar">${e.map(([k,n],i)=>`<i style="width:${n/tot*100}%;background:${C[i%C.length]}" title="${esc(lab(k))} ${fmt(n)}건 (${pct(n,tot)}%)"></i>`).join("")}</div>
+      <div class="ad-sp-lg">${e.map(([k,n],i)=>`<span><b style="background:${C[i%C.length]}"></b>${esc(lab(k))} <em>${pct(n,tot)}%</em></span>`).join("")}</div></div>`;
+  }).join("");
+  return `<div class="ad-card ad-split-card"><h3>${title}</h3>${rows}</div>`;
+}
+// 순서가 정해진 긴 분포(나이·달·시간대·띠·일간)는 가로 막대 줄 대신 작은 세로 막대 하나로
+function colList(title,obj,keys,short,full){
+  const rows=keys.map(k=>({label:short(k),v:+((obj||{})[k]||0),tip:full(k)}));
+  const total=rows.reduce((a,r)=>a+r.v,0), top=rows.reduce((a,r)=>r.v>a.v?r:a,{v:-1});
+  return columns(title,rows,{note:total?`가장 많음: ${esc(top.tip)} ${fmt(top.v)}건 (${pct(top.v,total)}%)`:"아직 데이터가 없어요."});
 }
 
 // ---------- 이름표 ----------
@@ -149,7 +173,7 @@ function render(s){
       ${tile("페이지 열람",pv,adN||errN?`새로고침·재접속 모두 · ${[adN?`광고 클릭 ${fmt(adN)}`:"",errN?`오류 기록 ${fmt(errN)}`:""].filter(Boolean).join("·")} 뺌`:"새로고침·재접속 모두")}
       ${tile("방문자 (하루 1번)",p.uniques,(range()===1?"같은 기기는 하루 1번":`오늘 ${fmt(t.uniques)} · 같은 기기 하루 1번`))}
       ${tile("처음 온 기기 (누적 1번)",firstDev,"같은 기기는 처음 한 번만")}
-      ${tile("사주 보기 실행",p.saju,range()===1?"":`오늘 ${fmt(t.saju)}`)}
+      ${tile("사주 보기 실행",p.saju,(range()===1?"":`오늘 ${fmt(t.saju)} · `)+"신년운세 포함")}
       ${tile("궁합 보기 실행",p.gunghap,range()===1?"":`오늘 ${fmt(t.gunghap)}`)}
       ${tile("공유 버튼",p.shares,runs?`실행의 ${pct(p.shares,runs)}%`:"")}
       ${tile("이름 저장 동의",p.consent,runs?`실행의 ${pct(p.consent,runs)}%`:"")}
@@ -165,15 +189,13 @@ function render(s){
     <p class="small">하루 첫 방문을 기준으로 셌어요.</p>
     <div class="ad-grid3">
       ${barList("어디서 들어왔나",s.src,SRC)}
-      ${barList("들어온 사이트 (상위 10)",s.referrer)}
-      ${barList("공유 링크로 들어옴",s.via_share,YN,["true","false","?"])}
-      ${barList("예전에 와 본 기기",s.revisit,YN,["true","false","?"])}
+      ${barList("들어온 사이트",s.referrer)}
+      ${splitCard("한눈에 보는 비율",[["기기",s.device,{mobile:"휴대폰",pc:"PC"}],["공유 링크로 들어옴",s.via_share,YN,["true","false","?"]],["예전에 와 본 기기",s.revisit,YN,["true","false","?"]]])}
       ${barList("페이지별 열람",Object.fromEntries(Object.entries(s.pages||{}).filter(([k])=>!k.startsWith("ad·")&&!k.startsWith("err·"))),PAGE)}
     </div>
 
     <h2 class="ad-h2">기기 · 브라우저</h2>
     <div class="ad-grid3">
-      ${barList("기기",s.device,{mobile:"휴대폰",pc:"PC"})}
       ${barList("운영체제",s.os)}
       ${barList("브라우저 (앱 안 브라우저 포함)",s.browser)}
       ${barList("화면 너비",s.screen,{"~399":"399px 이하 (작은 폰)","400~767":"400~767px (폰)","768~1279":"768~1279px (태블릿·작은 PC)","1280~":"1280px 이상 (PC)"},["~399","400~767","768~1279","1280~"])}
@@ -183,24 +205,21 @@ function render(s){
     <h2 class="ad-h2">사주를 본 사람들</h2>
     <p class="small">궁합의 두 사람을 모두 포함해 ${fmt(s.people)}명이에요.</p>
     <div class="ad-grid3">
-      ${barList("성별",s.gender,{M:"남성",F:"여성","?":"모름"})}
-      ${barList("연령대",s.age,AGE,Object.keys(AGE).concat("?"))}
-      ${barList("출생 연도 (5년 단위)",Object.fromEntries(Object.entries(s.birth_year||{}).map(([k,n])=>[k+"~"+(+k+4),n])),{},Object.keys(s.birth_year||{}).sort().map(k=>k+"~"+(+k+4)))}
-      ${barList("태어난 달 (입력 기준)",s.birth_month,Object.fromEntries([...Array(12)].map((_,i)=>[String(i+1),(i+1)+"월"])),[...Array(12)].map((_,i)=>String(i+1)))}
-      ${barList("태어난 시간대",s.birth_hour,Object.fromEntries(SIJI.map((l,i)=>[String(i),l])),SIJI.map((_,i)=>String(i)))}
-      ${barList("양력 / 음력",s.cal,{s:"양력",l:"음력"})}
-      ${barList("태어난 시간을 아는지",s.time,{true:"알고 있음",false:"모름"})}
+      ${splitCard("한눈에 보는 비율",[["성별",s.gender,{M:"남성",F:"여성","?":"모름"}],["양력 / 음력",s.cal,{s:"양력",l:"음력"}],["태어난 시간을 아는지",s.time,{true:"알고 있음",false:"모름"}],["기운의 세기",s.strength,{신강:"신강",중화:"중화",신약:"신약"},["신강","중화","신약"]]])}
+      ${colList("연령대",s.age,Object.keys(AGE).filter(k=>(s.age||{})[k]||+k>=10&&+k<=60),k=>k==="0"?"~9":k+"대",k=>AGE[k])}
+      ${colList("출생 연도 (5년 단위)",s.birth_year,Object.keys(s.birth_year||{}).sort(),k=>"\u2019"+String(k).slice(2),k=>k+"~"+(+k+4)+"년생")}
+      ${colList("태어난 달 (입력 기준)",s.birth_month,[...Array(12)].map((_,i)=>String(i+1)),k=>k,k=>k+"월")}
+      ${colList("태어난 시간대",s.birth_hour,SIJI.map((_,i)=>String(i)),k=>SIJI[k].slice(0,1),k=>SIJI[k])}
       ${barList("출생 지역",s.place)}
     </div>
 
     <h2 class="ad-h2">사주 결과 분포</h2>
     <div class="ad-grid3">
-      ${barList("일간 (나를 뜻하는 기운)",s.ilgan,ILGAN,Object.keys(ILGAN))}
-      ${barList("띠",s.ddi,{},DDI)}
-      ${barList("신강 / 신약",s.strength,{신강:"신강 (기운이 강함)",신약:"신약 (기운이 약함)",중화:"중화 (균형)"},["신강","중화","신약"])}
+      ${colList("일간 (나를 뜻하는 기운)",s.ilgan,Object.keys(ILGAN),k=>k,k=>ILGAN[k])}
+      ${colList("띠",s.ddi,DDI,k=>k==="원숭이"?"원숭":k,k=>k+"띠")}
       ${barList("많은 오행",s.el_many,{},EL5)}
       ${barList("없는 오행",s.el_few,{},EL5)}
-      ${barList("많이 나온 일주 (상위 12)",s.ilju)}
+      ${barList("많이 나온 일주",s.ilju)}
       ${barList("궁합 점수대",s.score,Object.fromEntries([50,60,70,80,90].map(n=>[String(n),n+"점대"])),["50","60","70","80","90"])}
     </div>
 
@@ -210,10 +229,10 @@ function render(s){
 
   `)+panel("tarot",tarotPanel(s))+panel("ads",adsPanel(s))+panel("errors",errorsPanel(s))+panel("records",`
     <h2 class="ad-h2">실행 기록</h2>
-    <p class="small">선택한 기간의 사주·궁합 실행이에요. 이름 저장에 동의하지 않은 사람은 이름이 가려져 있어요. 지운 기록은 삭제함으로 가요.</p>
+    <p class="small">선택한 기간에 사주·신년운세·궁합·MBTI × 사주·타로·우리 모임을 본 기록이에요. 이름 저장에 동의하지 않은 사람은 이름이 가려져 있어요. 줄을 누르면 그 결과 화면이 열리고, 지운 기록은 삭제함으로 가요. (MBTI × 사주·우리 모임은 2026-11-21부터 기록)</p>
+    <div class="rc-chips" id="recChips"></div>
     <div class="ad-search">
       <input type="search" id="q" placeholder="이름, 생년월일(2005-03-14), 출생지, 일주(甲子)로 검색" value="${esc(query)}">
-      <select id="kindSel" aria-label="종류"><option value="runs">사주+궁합</option><option value="saju">사주</option><option value="gunghap">궁합</option></select>
       <button class="btn line" id="doSearch">검색</button>
     </div>
     <div id="records"></div>`)+panel("trash",`
@@ -238,8 +257,7 @@ function render(s){
         <span class="small" id="purgeMsg"></span>
       </div>
     </div>`);
-  $("#kindSel").value=kindSel;
-  $("#doSearch").onclick=()=>{query=$("#q").value.trim(); kindSel=$("#kindSel").value; page=0; loadRecords();};
+  $("#doSearch").onclick=()=>{query=$("#q").value.trim(); page=0; loadRecords(false);};
   $("#q").onkeydown=e=>{ if(e.key==="Enter") $("#doSearch").click(); };
   $("#dlRuns").onclick=()=>backup("runs");
   $("#dlAll").onclick=()=>backup("all");
@@ -382,53 +400,93 @@ async function loadGhDetail(){
 }
 
 // ---------- 기록 목록 (페이지 나눔) ----------
-async function loadRecords(){
+// ---------- 실행 기록 (2026-11-21 민수님: 종류별로 골라 보기 · 줄 높이 줄여 더 많이) ----------
+// 사주·궁합(+신년운세: kind saju·page newyear)은 실행 기록, MBTI × 사주·우리 모임은 방문 기록의 place 표시('MBTI×사주'·'우리 모임', 2026-11-21부터),
+// 타로는 saju.tarot 표(get_tarot). 기간 안 기록을 한꺼번에 받아 브라우저에서 종류·검색·쪽 나눔
+const REC_KIND={all:"전체",saju:"사주",newyear:"신년운세",gunghap:"궁합",mbti:"MBTI × 사주",tarot:"타로",group:"우리 모임"};
+const REC_LIM=2000;
+let recData=null, recKind="all";
+const TAROT_T={today:"오늘의 카드",love:"이번 주 연애",work:"이번 주 일·공부",money:"이번 주 재물"};
+const b64u=s=>btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+function recUrl(x){
+  const r=x.r;
+  if(x._t==="saju"||x._t==="gunghap") return resultUrl(r);
+  if(x._t==="newyear") return "./newyear.html#"+encodeShare({s:rawOf(r)})+"&adm=1";
+  if(x._t==="mbti"){ const t=String(r.page||"").split("·")[2]; if(!/^[EI][SN][TF][JP]$/.test(t||"")||!r.birth_y) return null;
+    return "./mbti.html#m="+b64u(JSON.stringify([r.name&&!/\*/.test(r.name)?r.name:"",r.birth_y,r.birth_m,r.birth_d,r.cal||"s",0,t,r.gender||"F"]))+"&adm=1"; }
+  if(x._t==="tarot"&&Array.isArray(r.cards)) return "./tarot.html#r="+b64u(JSON.stringify([r.topic,r.d,r.cards.map(([i,rev])=>i*2+(rev?1:0)),""]))+"&adm=1";
+  return null;
+}
+async function fetchRecords(){
+  const d_from=range()===0?null:String(stats.from).slice(0,10), q=(qq,kinds)=>call("get_records",{d_from,d_to:null,kinds,lim:REC_LIM,off:0,q:qq,trash:false});
+  const [runs,mb,gr,tr]=await Promise.all([q(null,"runs"),q("MBTI×사주","visit").catch(()=>({rows:[]})),q("우리 모임","visit").catch(()=>({rows:[]})),call("get_tarot",{d_from,lim:REC_LIM}).catch(()=>[])]);
+  const rows=[];
+  (runs.rows||[]).forEach(r=>rows.push({_t:r.kind==="gunghap"?"gunghap":r.page==="newyear"?"newyear":"saju",at:r.created_at,id:r.id,r}));
+  (mb.rows||[]).filter(r=>String(r.page||"").startsWith("mbti·")).forEach(r=>rows.push({_t:"mbti",at:r.created_at,id:r.id,r}));
+  (gr.rows||[]).filter(r=>String(r.page||"").startsWith("group·")).forEach(r=>rows.push({_t:"group",at:r.created_at,id:r.id,r}));
+  (Array.isArray(tr)?tr:[]).forEach(r=>rows.push({_t:"tarot",at:r.created_at,id:null,r}));
+  rows.sort((a,b)=>a.at<b.at?1:-1);
+  const capped=(runs.rows||[]).length>=REC_LIM||(Array.isArray(tr)&&tr.length>=REC_LIM);
+  return {rows,capped};
+}
+function recMatch(x,qs){
+  if(!qs) return true;
+  const r=x.r, pt=r.partner||{}, bd=o=>o.birth_y?[`${o.birth_y}-${String(o.birth_m).padStart(2,"0")}-${String(o.birth_d).padStart(2,"0")}`,`${o.birth_y}${String(o.birth_m).padStart(2,"0")}${String(o.birth_d).padStart(2,"0")}`,`${o.birth_y}.${o.birth_m}.${o.birth_d}`]:[];
+  const hay=[r.name,pt.name,r.place,r.ilju,pt.ilju,r.page,TAROT_T[r.topic],...bd(r),...bd(pt)].filter(Boolean).join(" ").toLowerCase();
+  return qs.toLowerCase().replace(/[./]/g,"-").split(/\s+/).every(w=>hay.includes(w)||hay.replace(/-/g,"").includes(w.replace(/-/g,"")));
+}
+const short=r=>[g(r.gender),birth(r)].filter(Boolean).join(" · ");
+function recRow(x,i){
+  const r=x.r, t=x._t, url=recUrl(x);
+  let who, res;
+  if(t==="group"){ who=`<span class="rw-n">우리 모임</span><span class="rw-s">${esc(String(r.page).split("·")[2]||"")}</span>`; res=`<span class="rw-r">이름·생년월일은 저장 안 함</span>`; }
+  else{
+    who=`<span class="rw-n">${esc(r.name||"(이름 없음)")}</span><span class="rw-s">${esc(short(r))}${t!=="tarot"&&r.place&&!/MBTI|모임/.test(r.place)?" · "+esc(r.place):""}</span>`;
+    if(t==="gunghap"){ const gi=ghInfo(r), rel=gi&&gi.rel?REL_NAME[gi.rel]||"":""; const pt=r.partner;
+      res=`<span class="rw-r">${rel?esc(rel)+" · ":""}<b>${scoreText(r)}</b></span>${pt?`<span class="rw-p">💞 ${esc(pt.name||"상대")} · ${esc(short(pt))}</span>`:""}`; }
+    else if(t==="tarot") res=`<span class="rw-r">${esc(TAROT_T[r.topic]||r.topic||"")} · ${(r.cards||[]).map(([c,rev])=>esc((CARDS[c]?.name||c)+(rev?"(역)":""))).join(", ")}</span>`;
+    else if(t==="mbti"){ const [, ,ty,stem]=String(r.page||"").split("·"); res=`<span class="rw-r"><b>${esc(ty||"")}</b> × <span class="hanja">${esc(stem||"")}</span>${r.ilju?` · <span class="hanja">${esc(r.ilju)}</span>`:""}</span>`; }
+    else res=`<span class="rw-r">${r.ilju?`<span class="hanja">${esc(r.ilju)}</span>`:""}${r.strength?` · ${esc(r.strength)}`:""}${r.consent?"":' <span class="rw-m">이름 가림</span>'}</span>`;
+  }
+  const when=`<span class="rw-t">${kst(x.at)}</span><span class="rw-s">${esc(SRC[r.src]||r.src||"")}${r.os||r.browser?" · "+esc([r.os,r.browser].filter(Boolean).join(" ")):r.device?" · "+(r.device==="mobile"?"휴대폰":"PC"):""}</span>`;
+  return `<div class="rw${url?" ad-click":""}" data-i="${i}">
+    ${x.id?`<input type="checkbox" class="sel" value="${x.id}" aria-label="선택">`:'<span></span>'}
+    <span class="rw-k k-${t}">${REC_KIND[t]}</span>
+    <div class="rw-who">${who}</div><div class="rw-res">${res}</div><div class="rw-when">${when}</div>
+    <div class="rw-act">${url?`<a class="rw-b" href="${url}" target="_blank" rel="noopener" title="결과 보기">보기</a>`:""}${x.id?`<button class="rw-b del" data-del="${x.id}" title="삭제함으로">삭제</button>`:""}</div></div>`;
+}
+async function loadRecords(refetch=true){
   const box=$("#records"); if(!box||!stats) return;
-  box.innerHTML='<p class="small">불러오는 중…</p>';
-  let d;
-  try{ d=await call("get_records",{d_from:range()===0?null:String(stats.from).slice(0,10),d_to:null,kinds:kindSel,lim:PAGE_SIZE,off:page*PAGE_SIZE,q:query||null,trash:false}); }
-  catch(e){ box.innerHTML=`<p class="err">${esc(e.message)}</p>`; return; }
-  const pages=Math.max(1,Math.ceil(d.total/PAGE_SIZE));
-  // 2026-11-21 민수님 '표 가로가 길어 보기 불편' → 13칸 표 대신 한 건씩 세 묶음(사람 / 결과 / 언제·어디서)으로, 좁은 화면은 위아래로 쌓임
-  const rows=d.rows.map(r=>{
-    const pt=r.partner, gi=r.kind==="saju"?null:ghInfo(r);
-    const rel=gi&&gi.rel?REL_NAME[gi.rel]||"":"";
-    const who=[g(r.gender),birth(r),r.place].filter(Boolean).map(esc).join(" · ");
-    const res=r.kind==="saju"
-      ?`<span class="rec-k saju">사주</span>${r.ilju?`<span class="hanja rec-ilju">${esc(r.ilju)}</span>`:""}${r.strength?`<span class="rec-st">${esc(r.strength)}</span>`:""}`
-      :`<span class="rec-k gh">궁합${rel?" · "+esc(rel):""}</span>${r.ilju?`<span class="hanja rec-ilju">${esc(r.ilju)}</span>`:""}<span class="rec-sc">${scoreText(r)}</span>`;
-    const partner=pt?`<span class="l2">💞 ${esc(pt.name||"상대")} · ${[g(pt.gender),birth(pt)].filter(Boolean).map(esc).join(" · ")}${pt.ilju?` · <span class="hanja">${esc(pt.ilju)}</span>`:""}</span>`:"";
-    return `<div class="rec" data-i="${d.rows.indexOf(r)}">
-      <input type="checkbox" class="sel" value="${r.id}" aria-label="선택">
-      <div class="rec-main">
-        <div class="rec-c"><span class="l1">${esc(r.name||"(이름 없음)")}${r.consent?"":' <span class="small">(가림)</span>'}</span><span class="l2">${who}</span></div>
-        <div class="rec-c"><span class="l1 rec-res">${res}</span>${partner}</div>
-        <div class="rec-c"><span class="l1 rec-t">${kst(r.created_at)}</span><span class="l2">${esc(SRC[r.src]||r.src||"")}${r.os||r.browser?" · "+esc([r.os,r.browser].filter(Boolean).join(" · ")):""}</span></div>
-      </div>
-      <div class="rec-act">${resultUrl(r)?`<a class="mini" href="${resultUrl(r)}" target="_blank" rel="noopener">결과 보기</a>`:""}<button class="mini danger" data-del="${r.id}">삭제</button></div>
-    </div>`;
-  }).join("");
+  if(refetch||!recData){ box.innerHTML='<p class="small">불러오는 중…</p>';
+    try{ recData=await fetchRecords(); }catch(e){ box.innerHTML=`<p class="err">${esc(e.message)}</p>`; return; } }
+  const all=recData.rows.filter(x=>recMatch(x,query));
+  const cnt={all:all.length}; all.forEach(x=>cnt[x._t]=(cnt[x._t]||0)+1);
+  const list=recKind==="all"?all:all.filter(x=>x._t===recKind);
+  const pages=Math.max(1,Math.ceil(list.length/PAGE_SIZE)); if(page>=pages) page=pages-1;
+  const view=list.slice(page*PAGE_SIZE,(page+1)*PAGE_SIZE);
+  $("#recChips").innerHTML=Object.entries(REC_KIND).map(([k,l])=>`<button type="button" class="rc-chip${k===recKind?" on":""}" data-k="${k}">${l} <b>${fmt(cnt[k]||0)}</b></button>`).join("");
+  $("#recChips").querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{ recKind=b.dataset.k; page=0; loadRecords(false); });
   box.innerHTML=`
     <div class="ad-tools"><label class="small"><input type="checkbox" id="selAll"> 이 쪽 전체 선택</label>
-      <button class="btn line danger" id="delSel">선택한 기록 삭제</button><span class="small" id="recMsg">${query?`“${esc(query)}” 검색 결과 `:""}${fmt(d.total)}건</span></div>
-    <div class="rec-list">
-      <div class="rec rec-h" aria-hidden="true"><span></span><div class="rec-main"><span>사람</span><span>본 결과</span><span>언제 · 어디서</span></div><span></span></div>
-      ${rows||'<p class="small rec-empty">조건에 맞는 기록이 없어요.</p>'}
+      <button class="btn line danger" id="delSel">선택한 기록 삭제</button><span class="small" id="recMsg">${query?`“${esc(query)}” 검색 결과 `:""}${fmt(list.length)}건${recData.capped?" · 기록이 많아 최근 2,000건까지만 받았어요":""}</span></div>
+    <div class="rw-list">
+      <div class="rw rw-h" aria-hidden="true"><span></span><span>종류</span><span>사람</span><span>본 결과</span><span>언제 · 어디서</span><span></span></div>
+      ${view.map((x,i)=>recRow(x,page*PAGE_SIZE+i)).join("")||'<p class="small rec-empty">조건에 맞는 기록이 없어요.</p>'}
     </div>
     <div class="ad-pager">
       <button class="btn line" id="prev" ${page===0?"disabled":""}>이전</button>
-      <span class="small">${fmt(d.total)}건 중 ${fmt(d.total?page*PAGE_SIZE+1:0)}~${fmt(Math.min(d.total,(page+1)*PAGE_SIZE))} · ${page+1}/${pages}쪽</span>
+      <span class="small">${fmt(list.length)}건 중 ${fmt(list.length?page*PAGE_SIZE+1:0)}~${fmt(Math.min(list.length,(page+1)*PAGE_SIZE))} · ${page+1}/${pages}쪽</span>
       <button class="btn line" id="next" ${page>=pages-1?"disabled":""}>다음</button>
     </div>`;
-  $("#prev").onclick=()=>{page--; loadRecords();};
-  $("#next").onclick=()=>{page++; loadRecords();};
+  $("#prev").onclick=()=>{page--; loadRecords(false);};
+  $("#next").onclick=()=>{page++; loadRecords(false);};
   wireSelect(box,"#selAll");
   box.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>trash([+b.dataset.del]));
   // 줄을 누르면 결과 화면을 새 탭으로 (체크박스·버튼·링크를 누른 건 제외)
-  box.querySelectorAll(".rec[data-i]").forEach(tr=>{
-    const u=d.rows[+tr.dataset.i]&&resultUrl(d.rows[+tr.dataset.i]); if(!u) return;
-    tr.classList.add("ad-click"); tr.title="누르면 이 사람의 결과 화면이 새 탭으로 열려요";
-    tr.onclick=e=>{ if(e.target.closest("input,button,a,label")) return; window.open(u,"_blank","noopener"); };
+  box.querySelectorAll(".rw.ad-click").forEach(el=>{
+    const u=recUrl(list[+el.dataset.i]); if(!u) return;
+    el.title="누르면 이 사람의 결과 화면이 새 탭으로 열려요";
+    el.onclick=e=>{ if(e.target.closest("input,button,a,label")) return; window.open(u,"_blank","noopener"); };
   });
   $("#delSel").onclick=()=>{ const ids=selected(box); if(!ids.length){$("#recMsg").textContent="삭제할 기록을 선택하세요."; return;} trash(ids); };
 }

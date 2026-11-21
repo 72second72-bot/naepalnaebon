@@ -156,7 +156,7 @@ async function run(fromLink){
   const ps=[]; for(let i=0;i<vs.length;i++){ const p=toPerson(vs[i],i); if(typeof p==="string"){ $("#gErr").textContent=p; return; } ps.push(p); }
   busy=true; $("#gGo").disabled=true;
   const title=$("#gTitle").value.trim().slice(0,20);
-  if(!fromLink) track("visit",{page:`group·실행·${ps.length}명`,new_today:false});
+  if(!fromLink) track("visit",{page:`group·실행·${ps.length}명`,new_today:false,place:"우리 모임"});   // place 표시 = 관리자 '실행 기록'의 '우리 모임'(2026-11-21). 생년월일은 여전히 안 보냄
   await showLoading(fromLink?2000:4000,["모두의 사주 여덟 글자를 세우는 중","두 사람씩 궁합을 맞춰 보는 중","모임 속 역할을 정하는 중","케미 지도를 그리는 중"]);
   const G=analyzeGroup(ps), res=$("#result");
   res.innerHTML=resultHTML(G,title); res.hidden=false;

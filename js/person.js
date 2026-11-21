@@ -8,6 +8,9 @@ export const PLACES=[["126.98","서울"],["126.70","인천"],["127.01","경기"]
 
 // px: 같은 화면에 폼이 여러 개일 때 라디오 이름이 겹치지 않게 붙이는 접두어
 // consent: 통계용 이름·생년월일시 제공 동의 체크박스를 보일지 (본인이 입력하는 첫 번째 폼에만)
+// 입력란 정리 (2026-11-21 민수님 '정보 입력란이 아직 난잡'): 8자리 안내는 이름표 줄 오른쪽 대신 생년월일 아래 미리 보기 칸에서 먼저 보여 주고(날짜를 넣으면 띠·일간 미리 보기로 바뀜),
+// '시간을 몰라요'는 이름표 줄의 작은 체크 대신 시·분 옆 같은 높이의 '시간 모름' 버튼으로
+const PEEK_HINT='<span class="ph-ic" aria-hidden="true">💡</span><span>20050314처럼 8자리로 한 번에 써도 돼요</span>';
 export function personFormHTML(px,{consent=false}={}){
   const opt=PLACES.map(([v,n])=>`<option value="${v}">${n}</option>`).join("");
   return `
@@ -18,25 +21,24 @@ export function personFormHTML(px,{consent=false}={}){
         <label><input type="radio" name="${px}g" value="M"><span>남성</span></label>
         <label><input type="radio" name="${px}g" value="F"><span>여성</span></label>
       </div></div>
-    <div class="field full"><div class="t-row"><span class="t">생년월일</span>
+    <div class="field full f-date"><div class="t-row"><span class="t">생년월일</span>
         <div class="seg seg-sm" role="radiogroup" aria-label="양력 음력">
           <label><input type="radio" name="${px}cal" value="solar" checked><span>양력</span></label>
           <label><input type="radio" name="${px}cal" value="lunar"><span>음력</span></label>
         </div>
-        <label class="check mini" data-f="leapWrap" hidden><input type="checkbox" data-f="leap"> 윤달</label>
-        <span class="t-hint">20050314처럼 한 번에 써도 돼요</span></div>
+        <label class="check mini" data-f="leapWrap" hidden><input type="checkbox" data-f="leap"> 윤달</label></div>
       <div class="row3 units">
         <label class="unit"><input type="number" data-f="y" placeholder="2005" inputmode="numeric" aria-label="태어난 해"><em>년</em></label>
         <label class="unit"><input type="number" data-f="m" placeholder="3" inputmode="numeric" aria-label="태어난 월"><em>월</em></label>
         <label class="unit"><input type="number" data-f="d" placeholder="14" inputmode="numeric" aria-label="태어난 일"><em>일</em></label>
       </div>
-      <p class="peek" data-f="peek" hidden aria-live="polite"></p></div>
-    <div class="field"><div class="t-row"><label class="t" for="${px}hh">태어난 시간</label>
-      <label class="check mini"><input type="checkbox" data-f="unk"> 시간을 몰라요</label></div>
-      <div class="row2"><select id="${px}hh" data-f="hh" aria-label="시"></select><select data-f="mi" aria-label="분"></select></div></div>
-    <div class="field"><div class="t-row"><label class="t" for="${px}place">태어난 곳</label></div>
+      <p class="peek peek-hint" data-f="peek" aria-live="polite">${PEEK_HINT}</p></div>
+    <div class="field f-time"><label class="t" for="${px}hh">태어난 시간</label>
+      <div class="time-row"><select id="${px}hh" data-f="hh" aria-label="시"></select><select data-f="mi" aria-label="분"></select>
+        <label class="unk-tog"><input type="checkbox" data-f="unk"><span>시간 모름</span></label></div></div>
+    <div class="field f-place"><label class="t" for="${px}place">태어난 곳</label>
       <select id="${px}place" data-f="place">${opt}</select></div>
-    ${consent&&statsOn()?`<div class="field full"><label class="check consent"><input type="checkbox" data-f="consent"> <span>(선택) 이름을 그대로 저장하는 데 동의해요. 안 하면 김*늘처럼 가려서 저장돼요. <a href="privacy.html#consent" target="_blank">자세히</a></span></label></div>`:""}
+    ${consent&&statsOn()?`<div class="field full f-consent"><label class="check consent"><input type="checkbox" data-f="consent"> <span>(선택) 이름을 그대로 저장하는 데 동의해요. 안 하면 김*늘처럼 가려서 저장돼요. <a href="privacy.html#consent" target="_blank">자세히</a></span></label></div>`:""}
   </div>`;
 }
 
@@ -130,15 +132,15 @@ export function updatePeek(root){
     if(lunar) sol=lunarToSolar(y,m,d,leap);
     else if(new Date(Date.UTC(y,m-1,d)).getUTCMonth()===m-1) sol={y,m,d};
   }
-  if(!sol){ el.hidden=true; return; }
+  if(!sol){ el.className="peek peek-hint"; el.innerHTML=PEEK_HINT; el.hidden=false; return; }   // 날짜를 다 넣기 전엔 8자리 안내
   try{
     const c=computeChart({y:sol.y,m:sol.m,d:sol.d,hh:12,mi:0,unknownTime:true,lon:127,gender:"M",useDst:null});
     const yp=c.yearP, ds=c.dayP.s, ani=ANIMALS[yp.b], e=STEM_EL[ds];
     const ipchun=c.sajuYear!==sol.y?` <small>(입춘 전이라 ${c.sajuYear}년 띠)</small>`:"";
     const solTxt=lunar?` <small>· 양력 ${sol.y}.${sol.m}.${sol.d}</small>`:"";
     el.innerHTML=`<img src="img/ddi/${ANI_SLUG[yp.b]}.png" alt="" width="34" height="34"><span><b>${STEM_KR[yp.s]}${BR_KR[yp.b]}생 ${ani}띠</b>${ipchun}${solTxt}<br>태어난 날의 기운 <b class="el-${e}">${STEM_KR[ds]}${e}(${STEMS[ds]}${EL_HANJA[e]})</b></span>`;
-    el.hidden=false;
-  }catch(err){ el.hidden=true; }
+    el.className="peek"; el.hidden=false;
+  }catch(err){ el.className="peek peek-hint"; el.innerHTML=PEEK_HINT; el.hidden=false; }
 }
 
 // ===== 공유 링크: 주소의 # 뒤에 담는다 (# 뒷부분은 서버로 전송되지 않음) =====

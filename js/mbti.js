@@ -6,7 +6,7 @@ import {computeChart, analyze, lunarToSolar} from "./engine.js";
 import {initTheme} from "./theme.js";
 import {shareCardHTML, wireShareCard, scrollToResult} from "./share.js";
 import {showLoading} from "./loading.js";
-import {track, trackVisit} from "./stats.js";
+import {track, trackVisit, personInfo} from "./stats.js";
 import {lastMe} from "./history.js";
 import {encodeShare} from "./person.js";
 import {CHARS} from "./character_data.js";
@@ -93,7 +93,10 @@ async function run(fromLink=false){
   busy=true; $("#mxGo").disabled=true;
   const [n,y,m,d,c,lp,t,g]=r.v, ch=computeChart({y:r.sol.y,m:r.sol.m,d:r.sol.d,hh:12,mi:0,unknownTime:true,lon:126.98,gender:g,useDst:null});
   const R=mix(ch.dayP.s,t), key=charKey(ch,analyze(ch));
-  if(!fromLink) track("visit",{page:`mbti·실행·${t}·${STEMS[R.si].h}`,new_today:false});
+  // 실행 기록 (2026-11-21 민수님 '관리자 실행 기록에서 MBTI × 사주도 보이게'): 방문 기록(new_today=false)에 사주 실행과 같은 사람 정보를 담고 place='MBTI×사주'로 표시
+  //   → 관리자 '실행 기록'의 'MBTI × 사주'에 나옴. 이름은 가려서(동의 칸이 없어서), 태어난 시간·곳은 넣지 않으니 모름·서울로 계산
+  if(!fromLink) track("visit",{page:`mbti·실행·${t}·${STEMS[R.si].h}`,new_today:false,
+    ...personInfo({name:n,gender:g,solarDate:r.sol,unknownTime:true,raw:{c,y,m,d,t:"",p:"126.98"}},ch,analyze(ch),false,[]),place:"MBTI×사주"});
   await showLoading(fromLink?1800:3500,["태어난 날의 기운을 찾는 중",`${t}의 네 글자를 펼치는 중`,"두 결과를 겹쳐 보는 중"]);
   const res=$("#result"); res.innerHTML=resultHTML(R,key,n); res.hidden=false; wireWhy(res);
   $("#mxFull").href="./#"+encodeShare({s:{n,g,c,lp,y,m,d,t:"",p:"126.98"}});
