@@ -83,3 +83,51 @@ export function personInfo(f,ch,an,consent,PLACES){
     strength:an.strength, el_many:an.excess.join("·"), el_few:an.missing.join("·")
   };
 }
+
+// ===== 화면 오류 모으기 (2026-11-21 민수님 '오류 모으기 하자') =====
+// 방문자 화면에서 난 자바스크립트 오류를 방문 기록(kind=visit, new_today=false)에 남김 — DB 변경 없음
+//   page='err·파일:줄'(30자), place='JS오류'(관리자 '오류' 탭이 이 글자로 찾음), referrer=오류 내용 앞 80자, src='@페이지 주소'
+//   유입·기기·브라우저 집계는 new_today=true만 세서 영향 없음. 관리자 '페이지 열람'·'페이지별 열람'에서는 err·를 뺌
+// 이름·생년월일은 담지 않음(오류 글 속 주소는 #·? 뒤를 지움). 다른 사이트(확장 프로그램·카카오·CDN) 오류와 인터넷 끊김은 뺌
+// 같은 오류는 한 화면에서 한 번, 한 화면에 최대 5개, 한 기기 하루 최대 20개. 관리자 페이지(manage.html)는 세지 않음
+const ERR_SEEN=new Set(); let errN=0;
+const ERR_NOISE=/ResizeObserver loop|Failed to fetch|Load failed|NetworkError|network error|The operation was aborted|AbortError|^Script error\.?$/i;
+const errClean=s=>String(s||"").replace(/(https?:\/\/|blob:|data:)[^\s)'"]+/g,u=>{ try{ const x=new URL(u); return (x.origin===location.origin?"":x.hostname)+x.pathname; }catch(e){ return ""; } }).replace(/[#?][^\s)'"]*/g,"").replace(/\s+/g," ").trim();
+const errBase=f=>{ try{ const u=new URL(f,location.href); return u.origin===location.origin?(u.pathname.split("/").pop()||"index.html"):null; }catch(e){ return null; } };
+function errStack(st){   // 스택에서 우리 사이트 파일의 첫 줄 찾기
+  for(const m of String(st||"").matchAll(/((?:https?:)?\/\/[^\s)]+?|\/[^\s)]+?):(\d+):\d+/g)){ const f=errBase(m[1]); if(f) return [f,m[2]]; }
+  return null;
+}
+function errDayOK(){
+  try{ const d=new Date(Date.now()+9*3600000).toISOString().slice(0,10), o=JSON.parse(localStorage.getItem("naepal_err")||"{}");
+    if(o.d!==d){ o.d=d; o.n=0; } if(o.n>=20) return false; o.n++; localStorage.setItem("naepal_err",JSON.stringify(o)); }catch(e){}
+  return true;
+}
+export function logError(where,msg){
+  if(!statsOn()||ADMIN_VIEW||/manage\.html$/.test(location.pathname)) return;
+  msg=errClean(msg).replace(/^Uncaught\s+/,""); if(!msg||ERR_NOISE.test(msg)) return;
+  const sig=String(where).slice(0,26), key=sig+"|"+msg;
+  if(ERR_SEEN.has(key)||errN>=5) return; ERR_SEEN.add(key); errN++;
+  if(!errDayOK()) return;
+  track("visit",{page:"err·"+sig,new_today:false,place:"JS오류",referrer:msg.slice(0,80),src:("@"+location.pathname).slice(0,30)});   // src = 오류가 난 페이지 주소(오류 기록에서만)
+}
+addEventListener("error",e=>{
+  const t=e.target;
+  if(t&&t!==window&&t.tagName){   // 파일을 못 불러온 경우: 우리 사이트의 js·css만
+    if(t.tagName==="SCRIPT"||(t.tagName==="LINK"&&/stylesheet|modulepreload/.test(t.rel))){ const f=errBase(t.src||t.href); if(f) logError("load:"+f,"파일을 불러오지 못함 "+f); }
+    return;
+  }
+  let f=e.filename?errBase(e.filename):null, line=e.lineno;
+  if(!f&&e.error&&e.error.stack){ const s=errStack(e.error.stack); if(s) [f,line]=s; }
+  if(!f) return;
+  const nm=e.error&&e.error.name, m=String(e.message||"");
+  logError(f+":"+line,(nm&&!m.includes(nm)?nm+": ":"")+m);
+},true);
+addEventListener("unhandledrejection",e=>{
+  const r=e.reason, s=r&&errStack(r.stack); if(!s) return;
+  logError(s[0]+":"+s[1],"(promise) "+(r.name&&r.message?r.name+": "+r.message:String(r)));
+});
+// 음력 달력(Intl dangi)을 못 쓰는 브라우저: 음력 입력이 안 됨 → 기기마다 한 번만 기록 (음력 변환 예비 장치를 만들지 판단용)
+try{ if(!localStorage.getItem("naepal_dangi")){ let ok=false;
+  try{ ok=new Intl.DateTimeFormat("en-u-ca-dangi",{timeZone:"UTC"}).resolvedOptions().calendar==="dangi"; }catch(e){}
+  localStorage.setItem("naepal_dangi",ok?"1":"0"); if(!ok) setTimeout(()=>logError("음력 달력 없음","이 브라우저는 음력(dangi) 달력을 지원하지 않음"),0); } }catch(e){}

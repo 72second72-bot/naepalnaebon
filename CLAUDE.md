@@ -73,6 +73,7 @@ js/person.js        한 사람 입력 폼(재사용), 입력 검증, 공유 링�
 js/theme.js         테마 선택 + 숨은 관리자 입구(맨 아래 '화면' 글자를 3초 안에 5번 누르면 manage.html, 2026-10-16). 관리자 로그인한 기기는 localStorage naepal_admin_dev=1 → 바닥글 오른쪽 아래 작은 '관리' 링크, manage.html 맨 아래 '이 기기 등록 해제'
 js/loading.js       분석 중 화면 (기본 6초, 공유 링크로 들어오면 3초)
 js/gunghap.js       궁합 계산·화면 (일간 관계 / 일지 / 년지 띠 / 오행 보완 → 53~98점)
+js/gunghap_page.js  궁합 보기 페이지 입력 폼·실행 (2026-11-21 첫 화면 빠르게: gunghap.html이 이 파일만 처음 받고, gunghap.js(계산·결과)는 '궁합 보기'를 누를 때·첫 화면이 다 뜬 뒤 쉬는 틈에 import)
 js/gh_score.js      궁합 점수 공식 공용(일간·지지 관계, W_CDF, scoreFromPct) — gunghap.js와 match.js가 같이 씀 (2026-10-20 분리, 분리 전후 점수 같음 확인)
 js/match.js         나와 찰떡인 사람 (2026-10-20 운영자 승인, 사주 결과 맨 아래 '찰떡' 탭): 내 나이 ±7년(만 15세 이상) 모든 날짜를 궁합 공식으로 계산 → 상대 일주별 평균 TOP5(같은 일지는 2개까지, 예시 생일 3개 → 궁합 보기 링크) · 잘 맞는 띠(삼합 4·8살 차이 > 육합, 충 6살 차이는 노력형) · 찰떡인 사람 특징(EL_TRAIT 성격·분위기·데이트) · 재미로 보는 인연 힌트(연애운 높은 달 2개, 필요한 오행의 장소). 시간은 점수에 거의 영향 없어 '모름'으로 계산. 콕 집는 장소·외모 예언은 하지 않음
 js/gunghap_texts.js 궁합 문장 (관계 유형·띠·점수 등급)
@@ -83,7 +84,7 @@ js/glossary.js      용어 풀이 (용어 56개: 점선 밑줄 + 누르면 말�
 js/charts.js        그래프 부품 (육각형 레이더·꺾은선·반원 게이지 SVG). 사주: 나의 능력치·이번 달 게이지·인생 운 흐름 / 궁합: 케미 그래프
 js/resultnav.js     결과 화면 위쪽 항목 바로가기 탭 (sticky, 읽는 위치 따라 강조)
 js/share.js         공유 카드: 링크 복사·공유하기·이미지로 저장(html2canvas, 요약 카드)·PDF로 저장(인쇄 CSS)
-js/stats.js         통계 기록 (Supabase URL·공개 키 설정 위치, 비어 있으면 통계 꺼짐)
+js/stats.js         통계 기록 (Supabase URL·공개 키 설정 위치, 비어 있으면 통계 꺼짐). 화면 오류 모으기(2026-11-21 민수님 '오류 모으기', DB 변경 없음): logError + window error·unhandledrejection → 방문 기록 kind=visit·new_today=false에 page='err·파일:줄'·place='JS오류'·referrer=오류 내용 80자·src='@페이지 주소'(유입·기기 집계는 new_today만 세서 영향 없음). 주소의 #·? 뒤는 지움, 다른 사이트 오류·인터넷 끊김(Failed to fetch 등)은 뺌, 같은 오류 한 화면 한 번·한 화면 5개·한 기기 하루 20개, manage.html 제외. 음력 달력(Intl dangi) 없는 브라우저는 기기마다 한 번 'err·음력 달력 없음'. 관리자 '오류' 탭(admin.js errorsPanel·loadErrors: get_records kinds=visit q=JS오류로 오류별 묶음·횟수·마지막 시각·페이지·브라우저·기기), '페이지 열람'·'페이지별 열람'에서 err· 뺌. privacy.html 표에 '화면 오류 기록'
 js/admin.js, manage.html  관리자 통계 페이지 (2026-10-08 admin.html에서 주소 변경, robots.txt에는 적지 않음) (비밀번호는 Supabase saju.admin에 bcrypt로 저장)
 supabase/saju_setup.sql  최초 설정 (saju 스키마, events/admin 테이블, log_event/get_stats) — 2026-10-07 실행 완료
 supabase/saju_update_2.sql  2차 확장 (deleted_at 삭제함, get_records 검색·삭제함 보기, trash/restore/destroy_records, empty_trash) — 2026-10-07 실행 완료 (get_stats는 DB 안에서 해당 줄만 치환해 적용, 결과는 파일과 동일)
@@ -166,7 +167,7 @@ HMS Solution Center는 사내 업무용 플랫폼이므로 데이터·권한이 
 ## 알려진 개선 과제
 - ~~연애운 의미 안내 한 줄~~ (2026-11-14 완료: render.js '한눈에 보는 월별 운' 아래 .heat-note — 인연의 별(남 재성·여 관성)·도화·배우자 자리로 본 '새 인연을 만날 기회와 매력', 잘 맞는지는 궁합 보기 링크)
 - ~~현재 대운 판단 근사치~~ (2026-11-14 완료: util.js manAge(오늘 한국 시간 기준 만 나이)로 render.js 지금 대운·main.js AI 복사 문장. 신년운세(year.js)의 그해 나이는 '그해 − 출생년' 그대로)
-- 음력 변환은 브라우저 `Intl` dangi 달력 의존 → 미지원 브라우저 대비 필요할 수 있음
+- 음력 변환은 브라우저 `Intl` dangi 달력 의존 → 미지원 브라우저 대비 필요할 수 있음 (2026-11-21부터 관리자 '오류' 탭의 '음력 달력 없음'으로 몇 대인지 보임 — 늘면 1900~2100 음력 표를 넣기)
 
 ## 작업 원칙
 - 운영자가 비개발자이므로 각 단계마다 무엇을 왜 하는지 짧게 설명하고, 키 발급·대시보드 설정 등 사람이 해야 하는 일은 클릭 단위로 안내
@@ -174,6 +175,7 @@ HMS Solution Center는 사내 업무용 플랫폼이므로 데이터·권한이 
 - HMS Solution Center 관련 리소스는 읽기만 하고 변경 전 반드시 확인 받기
 - 계산 엔진이나 문장을 바꾼 뒤에는 tests/test.html을 통과하는지 확인
 - 상단 메뉴 B안 (2026-11-08 운영자 결정): 큰 메뉴 5개(🔮사주·💞궁합·☀️운세→today/·🃏타로·📚읽을거리→blog/) + 아래 줄 작은 탭(.subnav, 휴대폰은 옆으로 밀기). 사주=사주 보기·나의 신년운세·사주 캐릭터·60일주·용어 사전 / 궁합=궁합 보기·단톡방 궁합·띠 궁합표 / 운세=오늘의 운세·{연도} 띠별·대박 나는 띠·삼재띠·토정비결 / 읽을거리=읽을거리·이용 안내 / 타로는 작은 탭 없음. 메뉴는 tools/nav.py MENU 한 곳(build_pages.page()가 씀, 손으로 쓴 HTML은 `python tools/nav.py`로 다시 씀, 새해 build_year.switch_links가 nav.run 호출). 새 기능 N 표시(사주 캐릭터·MBTI × 사주·우리 모임 궁합)는 2026-12-01부터 끔(2026-11-16 민수님 작업판 답변 '12월 1일에 끄기'): js/sitebar.js hideNewBadges가 그날부터 화면에서 지우고, tools/nav.py NEW_UNTIL이 그 뒤 만드는 페이지엔 N을 안 넣음. 12/1 이후 build_pages·nav.py를 한 번 다시 돌려 남은 N 글자를 지우면 끝. 다음 새 기능 N은 MENU 1과 NEW_UNTIL 날짜를 새로
+- 첫 화면 빠르게 (2026-11-21 민수님 '첫 화면 빠르게 하자'): 느린 휴대폰 인터넷 흉내(지연 150ms·1.6Mbps, brotli)에서 입력칸이 뜨기까지 사주 2.5초→1.0초, 궁합 2.5초→1.0초(첫 글자 표시는 약 0.08초 늦어짐). ① main.js: 결과 전용 모듈 11개(render·share·resultnav·glossary·emph·myday·ilju·match·year·character·sinsal → 그 아래 약 25개)를 loadResult()로 나중에 import — '사주 보기'를 누르면 분석 중 화면과 같이 받고, 첫 화면이 다 뜬 뒤 requestIdleCallback으로 미리 받아 둠, 못 받으면 '결과를 불러오지 못했어요' 안내. 처음 받는 파일 34개 378KB → 9개 76KB ② 궁합은 gunghap.js의 입력 폼·run을 js/gunghap_page.js로 옮기고 gunghap.js(compute·renderResult·elementBars — group.js도 씀)는 같은 방식으로 나중에 ③ tools/preload.py: 손으로 쓴 맨 위 페이지(index·gunghap·tarot·newyear·mbti·group) <head>에 처음 받는 모듈 전체를 <link rel=modulepreload>로(받는 단계 2~3번 → 1번). js import를 바꾸거나 새 파일을 더하면 `python tools/preload.py` 다시 실행. 결과 화면에서 새 모듈을 쓰면 main.js loadResult에 넣기(정적 import로 넣으면 첫 화면이 다시 무거워짐)
 - 페이지 전환 (2026-11-08 운영자 요청 '깜빡임 말고 자연스럽게', 2026-11-21 다시 다듬음 — 아래 '다듬기 (2026-11-21)' ⑤): css @view-transition(navigation:auto, .topbar는 view-transition-name으로 제자리) + sitebar.js prefetchLinks()가 speculationrules prerender+prefetch(moderate: 링크에 손가락·마우스 올리면 미리 그려 둠, 통계는 stats.js가 실제로 열릴 때만 셈, manage.html 제외). 크롬·엣지·사파리 18.2+만, 나머지는 예전처럼. build_pages.page()는 depth=0일 때 up='./'(전엔 빈 칸이라 character.html의 js 모듈이 안 불려 인스타 버튼·통계가 빠졌음)
 - 신뢰 칩(🙅 앱·가입·결제 없음 / ✨ 재미는 완전 있음)은 사주(index.html)에만 (2026-11-08 운영자 '다 똑같아 지루함'). 궁합·단톡방·신년운세는 뺌, 타로는 '🗓️ 오늘의 카드 하루 1번 · 이번 주 카드 한 주 1번' 한 개만(자물쇠 아이콘 안 어울림)
 - 입력 폼 정리 (2026-11-08 운영자 '어수선'): person.js — 양력·음력(.seg-sm)과 '시간을 몰라요'(.check.mini)는 이름표 줄(.t-row) 오른쪽에 작게, 윤달은 음력일 때만(.check[hidden] 고침: 전엔 늘 보였음), 년·월·일 단위는 칸 안(.unit em, 숫자 화살표 숨김), 8자리 안내는 이름표 줄 오른쪽 작은 글씨(휴대폰은 숨김), 동의 문구 한 줄로. 휴대폰은 이름·성별 한 줄(.f-pair). 단톡방 궁합 장식(.gdeco)은 세 원 삼각형 + 원마다 흰 사람 모양 + 가운데 하트

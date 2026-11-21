@@ -2326,3 +2326,11 @@ html{scrollbar-gutter:stable}
 }
 /* 버튼 줄 글자 세로 가운데 (2026-11-21 민수님 '버튼 안에 글자가 올라가 있다'): 한 줄에 .btn(위아래 14px)과 .btn.line(10px)이 섞이면 같은 높이로 늘어나며 line 버튼 글자가 위로 붙던 것 */
 .mx-btns .btn,.ny-btns .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+/* 관리자 '오류' 탭 (2026-11-21) */
+.err-list{display:grid;gap:8px;margin:8px 0}
+.err-row{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.err-h{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.err-h code{font-size:13px;font-weight:700;background:rgba(127,127,127,.16);border-radius:6px;padding:2px 7px;word-break:break-all}
+.err-n{color:var(--accent);font-size:15px}
+.err-msg{margin:6px 0 4px;font-size:14px;line-height:1.5;word-break:break-all}
+.err-meta{margin:0;color:var(--sub,#6B7385)}

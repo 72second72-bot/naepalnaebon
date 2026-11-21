@@ -38,7 +38,7 @@ async function load(){
   try{ sessionStorage.setItem("adminPw",pw); localStorage.setItem("naepal_admin_dev","1"); }catch(e){}   // 이 기기 등록: 사이트 맨 아래에 "관리" 글자
   $("#login").hidden=true; $("#dash").hidden=false;
   render(stats);
-  page=0; loadRecords(); loadTrash(); loadGhDetail(); loadEngage(); loadTarot();
+  page=0; loadRecords(); loadTrash(); loadGhDetail(); loadEngage(); loadTarot(); loadErrors();
 }
 
 // ---------- 궁합 기록 풀어 읽기 ----------
@@ -139,13 +139,14 @@ function render(s){
   const runs=(p.saju||0)+(p.gunghap||0);
   // 방문 세 가지 (2026-10-16): 페이지 열람(광고 클릭 기록은 뺌) / 하루 1번(new_today) / 누적 1번(하루 첫 방문 중 revisit=false = 그 기기 첫 방문)
   const adN=Object.entries(s.pages||{}).filter(([k])=>k.startsWith("ad·")).reduce((a,[,n])=>a+n,0);
-  const pv=Math.max(0,(p.visits||0)-adN), firstDev=(s.revisit||{})["false"]||0;
+  const errN=Object.entries(s.pages||{}).filter(([k])=>k.startsWith("err·")).reduce((a,[,n])=>a+n,0);   // 화면 오류 기록(2026-11-21)도 열람에서 뺌
+  const pv=Math.max(0,(p.visits||0)-adN-errN), firstDev=(s.revisit||{})["false"]||0;
   const from=s.from?String(s.from).slice(0,10):"";
   const panel=(id,html)=>`<section class="ad-panel" data-panel="${id}"${id===curTab?"":" hidden"}>${html}</section>`;
   $("#out").innerHTML=panel("sum",`
     <p class="small ad-range-note">${RANGE_NAME[range()]} (${from} 00시 ~ 지금, 한국 시간)</p>
     <div class="ad-tiles">
-      ${tile("페이지 열람",pv,adN?`새로고침·재접속 모두 · 광고 클릭 ${fmt(adN)} 뺌`:"새로고침·재접속 모두")}
+      ${tile("페이지 열람",pv,adN||errN?`새로고침·재접속 모두 · ${[adN?`광고 클릭 ${fmt(adN)}`:"",errN?`오류 기록 ${fmt(errN)}`:""].filter(Boolean).join("·")} 뺌`:"새로고침·재접속 모두")}
       ${tile("방문자 (하루 1번)",p.uniques,(range()===1?"같은 기기는 하루 1번":`오늘 ${fmt(t.uniques)} · 같은 기기 하루 1번`))}
       ${tile("처음 온 기기 (누적 1번)",firstDev,"같은 기기는 처음 한 번만")}
       ${tile("사주 보기 실행",p.saju,range()===1?"":`오늘 ${fmt(t.saju)}`)}
@@ -167,7 +168,7 @@ function render(s){
       ${barList("들어온 사이트 (상위 10)",s.referrer)}
       ${barList("공유 링크로 들어옴",s.via_share,YN,["true","false","?"])}
       ${barList("예전에 와 본 기기",s.revisit,YN,["true","false","?"])}
-      ${barList("페이지별 열람",Object.fromEntries(Object.entries(s.pages||{}).filter(([k])=>!k.startsWith("ad·"))),PAGE)}
+      ${barList("페이지별 열람",Object.fromEntries(Object.entries(s.pages||{}).filter(([k])=>!k.startsWith("ad·")&&!k.startsWith("err·"))),PAGE)}
     </div>
 
     <h2 class="ad-h2">기기 · 브라우저</h2>
@@ -207,7 +208,7 @@ function render(s){
     <p class="small">사주 궁합 점수(보너스 뺀 점수)와 '사귀는 중' 보너스를 나눠 셌어요. 최종 점수 = 사주 궁합 점수 + 보너스(최대 100점).</p>
     <div id="ghDetail"><p class="small">불러오는 중…</p></div>
 
-  `)+panel("tarot",tarotPanel(s))+panel("ads",adsPanel(s))+panel("records",`
+  `)+panel("tarot",tarotPanel(s))+panel("ads",adsPanel(s))+panel("errors",errorsPanel(s))+panel("records",`
     <h2 class="ad-h2">실행 기록</h2>
     <p class="small">선택한 기간의 사주·궁합 실행이에요. 이름 저장에 동의하지 않은 사람은 이름이 가려져 있어요. 지운 기록은 삭제함으로 가요.</p>
     <div class="ad-search">
@@ -257,6 +258,36 @@ function adsPanel(s){
     <div class="ad-tiles">${tile("클릭 수",total,visitors?`방문자 100명당 ${(total/visitors*100).toFixed(1)}번`:"")}${tile("가장 많이 누른 자리",total?top(place)[1]:0,total?top(place)[0]:"")}${tile("가장 인기 물건",total?top(item)[1]:0,total?top(item)[0]:"")}</div>
     <div class="ad-grid3">${barList("자리별 클릭",place)}${barList("물건별 클릭",item)}</div>
     <p class="small"><a href="https://partners.coupang.com/" target="_blank" rel="noopener">쿠팡 파트너스 리포트 열기 →</a></p>`;
+}
+
+// ---------- 화면 오류 (2026-11-21 민수님 '오류 모으기'): stats.js logError가 방문 기록에 page='err·파일:줄', place='JS오류', referrer=오류 내용, src='@페이지'로 남김 ----------
+function errorsPanel(s){
+  const P=Object.entries(s.pages||{}).filter(([k])=>k.startsWith("err·"));
+  const total=P.reduce((a,[,n])=>a+n,0), visitors=s.period?.uniques||0;
+  const top=P.sort((a,b)=>b[1]-a[1])[0];
+  return `<h2 class="ad-h2">화면 오류</h2>
+    <p class="small">${RANGE_NAME[range()]} 기준, 방문자 화면에서 난 자바스크립트 오류예요. 같은 오류는 한 화면에서 한 번만, 한 기기 하루 20개까지 세요. 다른 사이트(확장 프로그램·카카오)의 오류와 인터넷 끊김은 빼요. 이름·생년월일은 담지 않아요. (2026-11-21부터 기록)</p>
+    <div class="ad-tiles">${tile("오류 기록",total,visitors?`방문자 100명당 ${(total/visitors*100).toFixed(1)}번`:"")}${tile("오류 종류",P.length)}${tile("가장 많은 오류",top?top[1]:0,top?top[0].slice(4):"없음")}</div>
+    <div id="errDetail"><p class="small">불러오는 중…</p></div>`;
+}
+async function loadErrors(){
+  const box=$("#errDetail"); if(!box||!stats) return;
+  let d;
+  try{ d=await call("get_records",{d_from:range()===0?null:String(stats.from).slice(0,10),d_to:null,kinds:"visit",lim:2000,off:0,q:"JS오류",trash:false}); }
+  catch(e){ box.innerHTML=`<p class="err">${esc(e.message)}</p>`; return; }
+  const rows=(d.rows||[]).filter(r=>String(r.page||"").startsWith("err·"));
+  if(!rows.length){ box.innerHTML='<div class="ad-card"><p class="small">이 기간에는 기록된 오류가 없어요. 👍</p></div>'; return; }
+  const G={}, add=(o,k)=>{ if(k) o[k]=(o[k]||0)+1; };
+  rows.forEach(r=>{ const k=r.page+"|"+(r.referrer||""); const g=G[k]||(G[k]={where:r.page.slice(4),msg:r.referrer||"",n:0,last:r.created_at,first:r.created_at,pages:{},br:{},dev:{}});
+    g.n++; if(r.created_at>g.last) g.last=r.created_at; if(r.created_at<g.first) g.first=r.created_at;
+    add(g.pages,String(r.src||"").replace(/^@/,"")||"?"); add(g.br,[r.browser,r.os].filter(Boolean).join(" · ")); add(g.dev,r.device==="mobile"?"휴대폰":r.device==="pc"?"PC":""); });
+  const list=(o,n=3)=>Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,n).map(([k,v])=>`${esc(k)}${v>1?` ${v}`:""}`).join(", ");
+  const groups=Object.values(G).sort((a,b)=>b.n-a.n||(b.last>a.last?1:-1));
+  box.innerHTML=`<div class="ad-card"><h3>오류별 (${groups.length}종류 · ${rows.length}건${rows.length>=2000?" · 최근 2,000건만":""})</h3><div class="err-list">${groups.map(g=>`
+    <div class="err-row"><div class="err-h"><b class="err-n">${g.n}건</b><code>${esc(g.where)}</code><span class="small">마지막 ${kst(g.last)}${g.n>1?` · 처음 ${kst(g.first)}`:""}</span></div>
+      <p class="err-msg">${esc(g.msg)}</p>
+      <p class="small err-meta">📄 ${list(g.pages)} &nbsp; 🌐 ${list(g.br)} &nbsp; 📱 ${list(g.dev)}</p></div>`).join("")}</div>
+    <p class="small">위치(파일:줄)와 오류 내용을 Claude에게 알려 주면 고칠 수 있어요. '음력 달력 없음'은 음력 입력이 안 되는 브라우저 수예요.</p></div>`;
 }
 
 // ---------- 타로 (방문 기록의 page: tarot = 화면 열기, tarot·뽑기·질문 = 카드 뽑기) ----------
@@ -413,7 +444,7 @@ async function trash(ids){
 }
 async function refreshAfterChange(){ // 통계 숫자도 바뀌므로 다시 불러오기
   try{ stats=await call("get_stats",{days:range()}); render(stats); }catch(e){}
-  loadRecords(); loadTrash(); loadGhDetail(); loadTarot();
+  loadRecords(); loadTrash(); loadGhDetail(); loadTarot(); loadErrors();
 }
 
 // ---------- 삭제함 ----------
