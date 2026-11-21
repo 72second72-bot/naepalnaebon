@@ -1524,7 +1524,7 @@ section.advice h2{font-size:21px}
 /* 궁합 점수: 아주 큰 숫자 + 상위% 도장 + 하트 5개 + 눈금 막대 (2026-11-11 운영자 C+A안) */
 .gh-sv{display:block!important;text-align:center;margin:4px 0 18px!important}
 .sv-num{position:relative;display:inline-flex;align-items:flex-end;justify-content:center;gap:4px;padding:0 10px}
-.sv-num>b{font-size:120px;font-weight:900;line-height:.92;letter-spacing:-.05em;background:linear-gradient(135deg,#E5484D,#C2185B);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 8px 18px rgba(194,24,91,.22))}
+.sv-num>b{font-size:120px;font-weight:900;line-height:.92;letter-spacing:-.05em;padding:0 .07em 0 .02em;background:linear-gradient(135deg,#E5484D,#C2185B);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 8px 18px rgba(194,24,91,.22))}
 .sv-num>small{font-size:32px;font-weight:900;color:#C2185B;margin-bottom:12px}
 .sv-stamp{position:absolute;right:-78px;top:4px;transform:rotate(12deg);padding:6px 10px;border:3px solid #D6304B;border-radius:12px;color:#D6304B;font-weight:900;font-size:13px;line-height:1.15;background:rgba(255,255,255,.75)}
 .sv-stamp b{display:block;font-size:22px}
@@ -2270,3 +2270,4 @@ table.heat td.sep,table.heat th.sep{box-shadow:none!important;background:none!im
 #go{padding:16px 24px;font-size:18.5px;border-radius:14px}
 /* 생년월일을 넣기 전에도 빈 분홍 띠가 보이던 것(.peek의 display:flex가 hidden을 덮음) */
 .peek[hidden]{display:none!important}
+/* 궁합·모임 큰 점수 오른쪽 끝 잘림 (2026-11-21 민수님 제보): 글자 사이를 좁힌(-.05em) 마지막 숫자가 글자 칸 밖으로 나가 그라데이션이 안 칠해져 잘려 보였음 → b에 오른쪽 여백 .07em(위 규칙) */
