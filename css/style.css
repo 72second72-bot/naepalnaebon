@@ -1265,8 +1265,9 @@ table.ddi-big td a{display:block;color:inherit;text-decoration:none}
 
 /* 페이지 넘어갈 때 깜빡임 대신 부드럽게 (2026-11-08): 같은 사이트 안 이동은 브라우저 화면 전환(View Transitions), 위 메뉴는 제자리에 두고 내용만 살짝 바뀜. 지원 안 하는 브라우저는 예전처럼 */
 @view-transition{navigation:auto}
-.topbar{view-transition-name:topbar}
-::view-transition-old(root),::view-transition-new(root){animation-duration:.22s}
+/* .topbar view-transition-name은 2026-11-21에 뺌: 효과 없이 한 번에 바꾸니 메뉴만 따로 남겨 둘 필요가 없고, 한 프레임 예전 작은 탭이 남아 보였음 */
+/* 2026-11-21 민수님 '버튼들이 전체적으로 깜빡깜빡': 0.22초 겹쳐 사라지는 효과 때문에 예전·새 화면 버튼이 반투명하게 겹쳐 보였음 → 효과 없이 새 화면이 준비되면 한 번에 바꿈(하얀 화면 깜빡임은 계속 막아 줌) */
+::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none}
 @media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
 
 /* 입력 폼 정리 (2026-11-08 운영자 '입력란이 어수선'): 양력·음력과 '시간을 몰라요'는 이름표 줄 오른쪽에 작게, 년·월·일 단위는 칸 안에, 동의 문구 짧게 */
@@ -2220,3 +2221,52 @@ table.heat td.sep,table.heat th.sep{box-shadow:none!important;background:none!im
 /* 연애운 안내 한 줄 (2026-11-14, 한눈에 보는 월별 운 아래) */
 .heat-note{font-size:13px;line-height:1.6;color:var(--sub);margin:10px 0 0;padding:10px 12px;border-radius:12px;background:var(--tint)}
 .heat-note b{color:var(--ink)}.heat-note a{color:var(--accent);font-weight:800}
+/* 관리자 실행 기록 (2026-11-21 민수님 '표 가로가 길어 보기 불편'): 한 건 = 체크 · [사람 | 본 결과 | 언제·어디서] · 버튼, 좁은 화면은 세 묶음을 위아래로 */
+.rec-list{border-top:1px solid var(--line)}
+.rec{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:8px 12px;align-items:start;padding:11px 8px;border-bottom:1px solid var(--line)}
+.rec>input{margin:4px 0 0}
+.rec-main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1.25fr) minmax(0,1fr);gap:4px 18px;min-width:0}
+.rec-c{display:flex;flex-direction:column;gap:3px;min-width:0}
+.rec-c .l1{font-size:14.5px;font-weight:800;line-height:1.4;overflow-wrap:anywhere}
+.rec-c .l2{font-size:13px;color:var(--sub);line-height:1.45;overflow-wrap:anywhere}
+.rec-res{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-weight:700}
+.rec-k{font-size:12px;font-weight:800;border-radius:99px;padding:1px 9px;white-space:nowrap}
+.rec-k.saju{background:var(--tint);color:var(--accent)}
+.rec-k.gh{background:#EEF1FB;color:#2F4A8A}
+.rec-ilju{font-size:15px}
+.rec-st{font-size:13px;color:var(--sub);font-weight:700}
+.rec-sc{font-size:13.5px}
+.rec-t{font-variant-numeric:tabular-nums;font-weight:700!important;font-size:13.5px!important}
+.rec-act{display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.rec-act .mini{text-align:center;white-space:nowrap}
+.rec-h{padding:8px;border-bottom:1px solid var(--line)}
+.rec-h .rec-main span{font-size:12.5px;font-weight:800;color:var(--sub)}
+.rec-empty{padding:14px 8px}
+.rec.ad-click{cursor:pointer}
+@media (hover:hover){.rec.ad-click:hover{background:var(--surface)}}
+@media (max-width:760px){.rec-main{grid-template-columns:minmax(0,1fr)}.rec-h{display:none}.rec{padding:12px 4px}.rec-act{flex-direction:row;grid-column:2/-1;justify-content:flex-start}.rec{grid-template-columns:20px minmax(0,1fr)}}
+:root[data-theme="dark"] .rec-k.gh{background:rgba(120,150,255,.16);color:#A9BBFF}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .rec-k.gh{background:rgba(120,150,255,.16);color:#A9BBFF}}
+/* ===== 입력 폼 다듬기 (2026-11-21 민수님 '정보 입력란 정렬·크기·배치 깔끔하게') ===== */
+/* 이름표 줄 높이를 모두 30px로 맞춤 → 왼쪽·오른쪽 칸의 입력창이 같은 높이에서 시작 */
+.grid .field>.t{display:flex;align-items:center;min-height:30px;margin:0 0 8px}
+.grid .t-row{min-height:30px;margin-bottom:8px;gap:8px}
+.grid .seg.seg-sm span{padding:3px 11px;font-size:12.5px}
+/* '시간을 몰라요'·'윤달': 관리자 화면용 .mini 버튼 모양(네모 상자)이 섞여 들어가 있던 것 → 작은 알약, 켜면 빨강 */
+.check.mini{border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:4px 11px 4px 9px;font-size:12.5px;font-weight:700;color:var(--sub);gap:6px;line-height:1.2}
+.check.mini:has(input:checked){border-color:var(--accent);color:var(--accent);background:var(--tint)}
+.check.mini input{width:14px;height:14px;margin:0;accent-color:var(--accent)}
+/* 입력칸·고르기 칸·성별 버튼 높이를 48px로 통일, 모서리 12px */
+.grid .field input[type=text],.grid .field input[type=number],.grid .field select{height:48px;padding-top:0;padding-bottom:0;border-radius:12px}
+.grid .field .seg:not(.seg-sm){height:48px;border-radius:12px;align-items:stretch}
+.grid .field .seg:not(.seg-sm) label{display:flex}
+.grid .field .seg:not(.seg-sm) span{display:flex;align-items:center;justify-content:center;width:100%;padding:0 6px;border-radius:9px}
+/* 태어난 날 미리 보기: 입력칸과 같은 모서리·여백 */
+.grid .peek{border-radius:12px;padding:10px 14px}
+/* 이름 저장 동의: 체크 상자를 입력칸 왼쪽 끝에 맞추고 글자 줄 간격 정리 */
+.grid .check.consent{margin:0;gap:8px;line-height:1.55}
+.grid .check.consent input{margin:2px 0 0}
+/* 사주 보기·궁합 보기 버튼: 조금 낮고 단단하게 */
+#go{padding:16px 24px;font-size:18.5px;border-radius:14px}
+/* 생년월일을 넣기 전에도 빈 분홍 띠가 보이던 것(.peek의 display:flex가 hidden을 덮음) */
+.peek[hidden]{display:none!important}

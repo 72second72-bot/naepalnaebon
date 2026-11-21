@@ -38,19 +38,26 @@ def where(path):
         return "un",{"rank.html":"rank","samjae.html":"samjae","tojeong.html":"tojeong"}.get(rest,"ddi")
     return "",""
 
+# 블로그·인스타 동그라미 버튼 (2026-11-21 민수님 '탭 전환 때 블로그·인스타 버튼이 잠깐 사라졌다 나타남'):
+# 예전엔 js/sitebar.js addInsta가 페이지를 그린 뒤 붙여서 첫 화면에 없었음 → 메뉴와 함께 HTML에 바로 넣음(sitebar.js는 이미 있으면 다시 안 붙임). 모양은 sitebar.js tsLink·igLink와 똑같이
+TS_SVG='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.3 7.6h3.3a2.2 2.2 0 0 1 0 4.4H9.3zM9.3 12h3.8a2.3 2.3 0 0 1 0 4.6H9.3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>'
+IG_SVG='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.3" fill="currentColor"/></svg>'
+ICONS=('<a class="ts-ic" href="https://naepalnaebon.tistory.com" target="_blank" rel="noopener" title="티스토리 블로그 · 사주 이야기" aria-label="티스토리 블로그">'+TS_SVG+'</a>'
+       '<a class="ig-ic" href="https://www.instagram.com/naepalnaebon_official/" target="_blank" rel="noopener" title="인스타그램 @naepalnaebon_official" aria-label="인스타그램 @naepalnaebon_official">'+IG_SVG+'</a>')
+
 def nav_html(path,up="",Y=None):
     Y=Y or year(); top,sub=where(path); home=up or "./"
     u=lambda h:(up+h.replace("{Y}",str(Y))) if h else home
     CUR=' aria-current="page"'   # f-string 안에 역슬래시를 못 쓰는 파이썬 3.11(GitHub 자동 작업)용으로 밖에 둠 (2026-11-13)
     big="".join(f'<a href="{u(h)}"{CUR if k==top else ""}><span class="nav-ic" aria-hidden="true">{ic}</span>{t}</a>' for k,ic,t,h,_ in MENU)
-    out=f'<nav class="nav" aria-label="메뉴">{big}</nav>'
+    out=ICONS+f'<nav class="nav" aria-label="메뉴">{big}</nav>'
     subs=next((s for k,_,_,_,s in MENU if k==top),[])
     if subs:
         ON=' class="on" aria-current="page"'; NEW='<i class="new">N</i>' if show_new() else ''
         out+='<nav class="subnav" aria-label="세부 메뉴">'+"".join(f'<a href="{u(h)}"{ON if k==sub else ""}>{t.replace("{Y}",str(Y))}{NEW if n else ""}</a>' for k,t,h,n in subs)+'</nav>'
     return out
 
-NAV_RE=re.compile(r'<nav class="nav" aria-label="메뉴">.*?</nav>(?:<nav class="subnav"[^>]*>.*?</nav>)?',re.S)
+NAV_RE=re.compile(r'(?:<a class="ts-ic"[^>]*>.*?</a>)?(?:<a class="ig-ic"[^>]*>.*?</a>)?<nav class="nav" aria-label="메뉴">.*?</nav>(?:<nav class="subnav"[^>]*>.*?</nav>)?',re.S)
 PAGES=["index.html","gunghap.html","tarot.html","newyear.html","group.html","mbti.html","guide.html","privacy.html"]
 
 def run():
