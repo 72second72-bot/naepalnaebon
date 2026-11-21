@@ -462,6 +462,16 @@ async function loadRecords(refetch=true){
   const all=recData.rows.filter(x=>recMatch(x,query));
   const cnt={all:all.length}; all.forEach(x=>cnt[x._t]=(cnt[x._t]||0)+1);
   const list=recKind==="all"?all:all.filter(x=>x._t===recKind);
+  // MBTI × 사주·우리 모임은 2026-11-21 저녁 배포 전엔 사람별 기록 없이 횟수(방문 기록 page 'mbti·실행·유형·일간'·'group·실행·N명')만 남음
+  // → 그 기간의 횟수는 통계(pages)에서 세어 칩 숫자에 더하고, 목록 위에 '횟수만 남은 기록'으로 보여 줌 (민수님 'MBTI × 사주가 0이야')
+  const old={};
+  if(!query) for(const [t,pre] of [["mbti","mbti·실행·"],["group","group·실행·"]]){
+    const P=Object.entries(stats.pages||{}).filter(([k])=>k.startsWith(pre)), tot=P.reduce((a,[,n])=>a+n,0), extra=tot-(cnt[t]||0);
+    if(extra>0){ const by={}; P.forEach(([k,n])=>{ const kk=k.split("·")[2]; by[kk]=(by[kk]||0)+n; });
+      recData.rows.filter(x=>x._t===t).forEach(x=>{ const kk=String(x.r.page||"").split("·")[2]; if(by[kk]) by[kk]--; });   // 이미 목록에 있는 건 빼고
+      old[t]={n:extra,by:Object.entries(by).filter(([,n])=>n>0).sort((a,b)=>b[1]-a[1])}; cnt[t]=(cnt[t]||0)+extra; cnt.all+=extra; }
+  }
+  const oldNote=Object.entries(old).filter(([t])=>recKind==="all"||recKind===t).map(([t,o])=>`<div class="rw-old"><b>${REC_KIND[t]} ${fmt(o.n)}건은 횟수만 남아 있어요.</b> 2026년 11월 21일 저녁 전에 본 것이라 누가 봤는지는 기록되지 않았어요. 지금부터는 한 건씩 목록에 남아요.<br><span class="small">${t==="mbti"?"유형별":"인원별"}: ${o.by.slice(0,12).map(([k,n])=>`${esc(k)} ${fmt(n)}`).join(" · ")}</span></div>`).join("");
   const pages=Math.max(1,Math.ceil(list.length/PAGE_SIZE)); if(page>=pages) page=pages-1;
   const view=list.slice(page*PAGE_SIZE,(page+1)*PAGE_SIZE);
   $("#recChips").innerHTML=Object.entries(REC_KIND).map(([k,l])=>`<button type="button" class="rc-chip${k===recKind?" on":""}" data-k="${k}">${l} <b>${fmt(cnt[k]||0)}</b></button>`).join("");
@@ -469,7 +479,7 @@ async function loadRecords(refetch=true){
   box.innerHTML=`
     <div class="ad-tools"><label class="small"><input type="checkbox" id="selAll"> 이 쪽 전체 선택</label>
       <button class="btn line danger" id="delSel">선택한 기록 삭제</button><span class="small" id="recMsg">${query?`“${esc(query)}” 검색 결과 `:""}${fmt(list.length)}건${recData.capped?" · 기록이 많아 최근 2,000건까지만 받았어요":""}</span></div>
-    <div class="rw-list">
+    ${oldNote}<div class="rw-list">
       <div class="rw rw-h" aria-hidden="true"><span></span><span>종류</span><span>사람</span><span>본 결과</span><span>언제 · 어디서</span><span></span></div>
       ${view.map((x,i)=>recRow(x,page*PAGE_SIZE+i)).join("")||'<p class="small rec-empty">조건에 맞는 기록이 없어요.</p>'}
     </div>
