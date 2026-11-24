@@ -90,6 +90,7 @@ supabase/saju_setup.sql  최초 설정 (saju 스키마, events/admin 테이블, 
 supabase/saju_update_2.sql  2차 확장 (deleted_at 삭제함, get_records 검색·삭제함 보기, trash/restore/destroy_records, empty_trash) — 2026-10-07 실행 완료 (get_stats는 DB 안에서 해당 줄만 치환해 적용, 결과는 파일과 동일)
 supabase/saju_update_3.sql  3차 타로 기록(saju.tarot, tarot_check/tarot_draw/get_tarot) — 2026-10-15 실행 완료
 supabase/saju_update_4.sql  4차 타로 기간(주간 질문은 월요일 날짜로 기록) — 2026-10-16 실행 완료
+supabase/saju_update_5.sql  5차 보안(2026-11-24 준비, 아직 실행 안 함 — 민수님이 SQL Editor에서 실행): 기록 폭주 막기(saju._flood_events: 최근 1분 300건·오늘 30,000건 넘으면 log_event가 조용히 버림 / saju._flood_tarot: 1분 120건·하루 10,000건) + set_admin_password bcrypt 비용 10(새 비밀번호를 정해야 적용). 로컬 Postgres 16에 setup~4를 깐 뒤 시험 완료
 supabase/saju_update_1.sql  1차 확장 (전체 저장·이름 가림·궁합 한 줄·유입/기기/결과 항목·get_records·purge_before, 자동 삭제 제거) — 2026-10-07 실행 완료
 tools/build_pages.py 검색용 정적 페이지 생성기: `python tools/build_pages.py` 실행 → 2027/(띠별 신년운세 13쪽), ilju/(60일주 61쪽), gunghap-ddi/(띠 궁합 79쪽), sitemap.xml 생성. 문장을 고치면 다시 실행 후 커밋
 tools/build_more.py  60일주·띠 궁합 페이지 함수 (js/ilju.js, js/johu.js를 읽어 씀)
@@ -170,6 +171,7 @@ HMS Solution Center는 사내 업무용 플랫폼이므로 데이터·권한이 
 - 음력 변환은 브라우저 `Intl` dangi 달력 의존 → 미지원 브라우저 대비 필요할 수 있음 (2026-11-21부터 관리자 '오류' 탭의 '음력 달력 없음'으로 몇 대인지 보임 — 늘면 1900~2100 음력 표를 넣기)
 
 ## 작업 원칙
+- 보안 점검 (2026-11-24 민수님 '해킹에 취약한 점'): ① 관리자 페이지에 방문 기록(page 글자)을 그대로 넣던 칸 하나(admin.js tile의 작은 설명: 광고 자리·오류 위치)를 esc로 — 누구나 log_event로 '<svg onload=…>' 같은 page를 남기면 민수님이 광고·오류 탭을 열 때 실행될 수 있었음(시험으로 확인 후 고침). 관리자 화면에 DB 글자를 넣을 땐 꼭 esc ② CSV 내보내기 = + - @로 시작하는 글자 앞에 ' (엑셀 수식 주입) ③ vercel.json 보안 헤더: 모든 페이지 nosniff·Referrer-Policy·X-Frame-Options SAMEORIGIN·Permissions-Policy, manage.html은 CSP(script-src 'self'만 — 인라인 script·onclick 금지, connect-src는 Supabase 주소만, frame-ancestors none)+no-store. 그래서 manage.html 테마 스크립트는 js/theme_boot.js 파일로. 관리자 페이지에 인라인 script나 바깥 주소를 새로 쓰면 CSP에 더해야 함 ④ 공개 화면 14곳(사주·신년·궁합·초대·모임·MBTI·타로 공유 링크, 최근 본 결과)에 위험한 이름·관계·출생지를 넣는 시험 → 모두 글자로만 보임(scratchpad xss.js 방식) ⑤ 저장소·지난 기록에 비밀키 없음, 워크플로에 남의 PR로 도는 것 없음
 - 운영자가 비개발자이므로 각 단계마다 무엇을 왜 하는지 짧게 설명하고, 키 발급·대시보드 설정 등 사람이 해야 하는 일은 클릭 단위로 안내
 - 비밀키는 절대 코드나 저장소에 커밋하지 않음 (`.env` + `.gitignore`)
 - HMS Solution Center 관련 리소스는 읽기만 하고 변경 전 반드시 확인 받기
