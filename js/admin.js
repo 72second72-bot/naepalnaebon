@@ -72,7 +72,8 @@ const scoreText=r=>{
 };
 
 // ---------- 그리는 부품 ----------
-const tile=(label,v,sub)=>`<div class="ad-tile"><div class="ad-tl">${label}</div><div class="ad-tv">${fmt(v)}</div>${sub?`<div class="ad-ts">${sub}</div>`:""}</div>`;
+// sub(작은 설명)는 광고 자리·오류 위치처럼 방문 기록(page)에서 온 글자도 들어가니 꼭 esc (2026-11-24 보안 점검)
+const tile=(label,v,sub)=>`<div class="ad-tile"><div class="ad-tl">${label}</div><div class="ad-tv">${fmt(v)}</div>${sub?`<div class="ad-ts">${esc(sub)}</div>`:""}</div>`;
 
 // 세로 막대 (단일 계열, 막대마다 툴팁). rows: [{label, v, tip}]
 function columns(title,rows,{note="",every=1}={}){
@@ -572,7 +573,8 @@ const COLS=[["id","번호"],["created_at","시각(한국)"],["kind","종류"],["
  ["strength","강약"],["el_many","많은 오행"],["el_few","없는 오행"],["score","사주 궁합 점수(보너스 제외)"],["gh_rel","궁합 관계"],["gh_since","사귄 기간"],["gh_bonus","사귐 보너스"],["gh_total","최종 궁합 점수"],["src","유입"],["referrer","들어온 사이트"],["via_share","공유 링크"],["revisit","재방문"],
  ["device","기기"],["os","운영체제"],["browser","브라우저"],["screen","화면"],["new_today","오늘 첫 방문"]];
 const PCOLS=["name","gender","age_band","cal","birth_y","birth_m","birth_d","birth_time","place","ilju","strength"];
-const cell=v=>{ if(v==null) return ""; const s=String(v); return /[",\n]/.test(s)?`"${s.replace(/"/g,'""')}"`:s; };
+// = + - @로 시작하는 글자는 엑셀이 수식으로 실행할 수 있어 앞에 ' 를 붙임 (CSV 수식 주입 막기, 2026-11-24)
+const cell=v=>{ if(v==null) return ""; let s=String(v); if(typeof v==="string"&&/^[=+\-@\t\r]/.test(s)) s="'"+s; return /[",\n]/.test(s)?`"${s.replace(/"/g,'""')}"`:s; };
 
 async function backup(kinds){
   const msg=$("#dlMsg"); msg.textContent="내려받는 중…";
