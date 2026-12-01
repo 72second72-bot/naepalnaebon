@@ -4,6 +4,7 @@ import {initTheme} from "./theme.js";
 import {rpc, statsOn} from "./stats.js";
 import {PLACES, encodeShare} from "./person.js";
 import {CARDS} from "./tarot_cards.js";
+import {mix, STEMS as MX_STEMS} from "./mbti_saju.js";
 
 initTheme();
 const fmt=n=>Number(n||0).toLocaleString("ko-KR");
@@ -165,13 +166,14 @@ function render(s){
   // 방문 세 가지 (2026-10-16): 페이지 열람(광고 클릭 기록은 뺌) / 하루 1번(new_today) / 누적 1번(하루 첫 방문 중 revisit=false = 그 기기 첫 방문)
   const adN=Object.entries(s.pages||{}).filter(([k])=>k.startsWith("ad·")).reduce((a,[,n])=>a+n,0);
   const errN=Object.entries(s.pages||{}).filter(([k])=>k.startsWith("err·")).reduce((a,[,n])=>a+n,0);   // 화면 오류 기록(2026-11-21)도 열람에서 뺌
-  const pv=Math.max(0,(p.visits||0)-adN-errN), firstDev=(s.revisit||{})["false"]||0;
+  const gmN=Object.entries(s.pages||{}).filter(([k])=>k.startsWith("gm·")).reduce((a,[,n])=>a+n,0);   // 우리 모임 사람별 기록(2026-12-01)도 열람에서 뺌
+  const pv=Math.max(0,(p.visits||0)-adN-errN-gmN), firstDev=(s.revisit||{})["false"]||0;
   const from=s.from?String(s.from).slice(0,10):"";
   const panel=(id,html)=>`<section class="ad-panel" data-panel="${id}"${id===curTab?"":" hidden"}>${html}</section>`;
   $("#out").innerHTML=panel("sum",`
     <p class="small ad-range-note">${RANGE_NAME[range()]} (${from} 00시 ~ 지금, 한국 시간)</p>
     <div class="ad-tiles">
-      ${tile("페이지 열람",pv,adN||errN?`새로고침·재접속 모두 · ${[adN?`광고 클릭 ${fmt(adN)}`:"",errN?`오류 기록 ${fmt(errN)}`:""].filter(Boolean).join("·")} 뺌`:"새로고침·재접속 모두")}
+      ${tile("페이지 열람",pv,adN||errN||gmN?`새로고침·재접속 모두 · ${[adN?`광고 클릭 ${fmt(adN)}`:"",errN?`오류 기록 ${fmt(errN)}`:"",gmN?`모임 사람별 기록 ${fmt(gmN)}`:""].filter(Boolean).join("·")} 뺌`:"새로고침·재접속 모두")}
       ${tile("방문자 (하루 1번)",p.uniques,(range()===1?"같은 기기는 하루 1번":`오늘 ${fmt(t.uniques)} · 같은 기기 하루 1번`))}
       ${tile("처음 온 기기 (누적 1번)",firstDev,"같은 기기는 처음 한 번만")}
       ${tile("사주 보기 실행",p.saju,(range()===1?"":`오늘 ${fmt(t.saju)} · `)+"신년운세 포함")}
@@ -192,7 +194,7 @@ function render(s){
       ${barList("어디서 들어왔나",s.src,SRC)}
       ${barList("들어온 사이트",s.referrer)}
       ${splitCard("한눈에 보는 비율",[["기기",s.device,{mobile:"휴대폰",pc:"PC"}],["공유 링크로 들어옴",s.via_share,YN,["true","false","?"]],["예전에 와 본 기기",s.revisit,YN,["true","false","?"]]])}
-      ${barList("페이지별 열람",Object.fromEntries(Object.entries(s.pages||{}).filter(([k])=>!k.startsWith("ad·")&&!k.startsWith("err·"))),PAGE)}
+      ${barList("페이지별 열람",Object.fromEntries(Object.entries(s.pages||{}).filter(([k])=>!k.startsWith("ad·")&&!k.startsWith("err·")&&!k.startsWith("gm·"))),PAGE)}
     </div>
 
     <h2 class="ad-h2">기기 · 브라우저</h2>
@@ -230,7 +232,7 @@ function render(s){
 
   `)+panel("tarot",tarotPanel(s))+panel("ads",adsPanel(s))+panel("errors",errorsPanel(s))+panel("records",`
     <h2 class="ad-h2">실행 기록</h2>
-    <p class="small">선택한 기간에 사주·신년운세·궁합·MBTI × 사주·타로·우리 모임을 본 기록이에요. 이름 저장에 동의하지 않은 사람은 이름이 가려져 있어요. 줄을 누르면 그 결과 화면이 열리고, 지운 기록은 삭제함으로 가요. (MBTI × 사주·우리 모임은 2026-11-21부터 기록)</p>
+    <p class="small">선택한 기간에 사주·신년운세·궁합·MBTI × 사주·타로·우리 모임을 본 기록이에요. 이름 저장에 동의하지 않은 사람은 이름이 가려져 있어요. 줄을 누르면 그 결과 화면이 열리고, 지운 기록은 삭제함으로 가요. (MBTI × 사주는 2026-11-21부터, 우리 모임 사람별 정보는 2026-12-01부터 기록)</p>
     <div class="rc-chips" id="recChips"></div>
     <div class="ad-search">
       <input type="search" id="q" placeholder="이름, 생년월일(2005-03-14), 출생지, 일주(甲子)로 검색" value="${esc(query)}">
@@ -415,6 +417,7 @@ function recUrl(x){
   if(x._t==="newyear") return "./newyear.html#"+encodeShare({s:rawOf(r)})+"&adm=1";
   if(x._t==="mbti"){ const t=String(r.page||"").split("·")[2]; if(!/^[EI][SN][TF][JP]$/.test(t||"")||!r.birth_y) return null;
     return "./mbti.html#m="+b64u(JSON.stringify([r.name&&!/\*/.test(r.name)?r.name:"",r.birth_y,r.birth_m,r.birth_d,r.cal||"s",0,t,r.gender||"F"]))+"&adm=1"; }
+  if(x._t==="group"&&x.mem&&x.mem.length>=3) return "./group.html#g="+b64u(JSON.stringify([x.gtitle||"",x.mem.map(m=>[m.name||"",m.gender||"F",m.cal||"s",m.birth_y,m.birth_m,m.birth_d])]))+"&adm=1";
   if(x._t==="tarot"&&Array.isArray(r.cards)) return "./tarot.html#r="+b64u(JSON.stringify([r.topic,r.d,r.cards.map(([i,rev])=>i*2+(rev?1:0)),""]))+"&adm=1";
   return null;
 }
@@ -423,38 +426,55 @@ async function fetchRecords(){
   const [runs,mb,gr,tr]=await Promise.all([q(null,"runs"),q("MBTI×사주","visit").catch(()=>({rows:[]})),q("우리 모임","visit").catch(()=>({rows:[]})),call("get_tarot",{d_from,lim:REC_LIM}).catch(()=>[])]);
   const rows=[];
   (runs.rows||[]).forEach(r=>rows.push({_t:r.kind==="gunghap"?"gunghap":r.page==="newyear"?"newyear":"saju",at:r.created_at,id:r.id,r}));
-  (mb.rows||[]).filter(r=>String(r.page||"").startsWith("mbti·")).forEach(r=>rows.push({_t:"mbti",at:r.created_at,id:r.id,r}));
-  (gr.rows||[]).filter(r=>String(r.page||"").startsWith("group·")).forEach(r=>rows.push({_t:"group",at:r.created_at,id:r.id,r}));
+  (mb.rows||[]).filter(r=>String(r.page||"").startsWith("mbti·")).forEach(r=>{ const [, ,ty,stem]=String(r.page).split("·"); rows.push({_t:"mbti",at:r.created_at,id:r.id,r,mxName:mbtiMix(ty,stem)?.name||""}); });
+  // 우리 모임 (2026-12-01): 요약 줄 referrer='기록번호·모임 이름', 사람 줄 page 'gm·i/N' referrer=기록번호 → 요약 줄에 사람들을 붙임
+  const gmem={};
+  (gr.rows||[]).filter(r=>String(r.page||"").startsWith("gm·")).forEach(r=>{ const k=r.referrer||""; (gmem[k]=gmem[k]||[]).push(r); });
+  (gr.rows||[]).filter(r=>String(r.page||"").startsWith("group·")).forEach(r=>{
+    const [gid,...tt]=String(r.referrer||"").split("·"), mem=/^[a-z0-9]{6}$/.test(gid||"")?(gmem[gid]||[]):[];
+    mem.sort((a,b)=>parseInt(String(a.page).split("·")[1])-parseInt(String(b.page).split("·")[1]));
+    rows.push({_t:"group",at:r.created_at,id:r.id,r,gtitle:mem.length||tt.length?tt.join("·"):"",mem}); });
   (Array.isArray(tr)?tr:[]).forEach(r=>rows.push({_t:"tarot",at:r.created_at,id:null,r}));
   rows.sort((a,b)=>a.at<b.at?1:-1);
   const capped=(runs.rows||[]).length>=REC_LIM||(Array.isArray(tr)&&tr.length>=REC_LIM);
   return {rows,capped};
 }
+// MBTI × 사주 조합 이름·싱크로율: 저장된 유형(page)과 일간 한자로 mbti_saju.js mix를 다시 돌림 → 예전 기록도 보임
+function mbtiMix(ty,stem){ try{ const si=MX_STEMS.findIndex(s=>s.h===stem); return si>=0&&/^[EI][SN][TF][JP]$/.test(ty||"")?mix(si,ty):null; }catch(e){ return null; } }
 function recMatch(x,qs){
   if(!qs) return true;
   const r=x.r, pt=r.partner||{}, bd=o=>o.birth_y?[`${o.birth_y}-${String(o.birth_m).padStart(2,"0")}-${String(o.birth_d).padStart(2,"0")}`,`${o.birth_y}${String(o.birth_m).padStart(2,"0")}${String(o.birth_d).padStart(2,"0")}`,`${o.birth_y}.${o.birth_m}.${o.birth_d}`]:[];
-  const hay=[r.name,pt.name,r.place,r.ilju,pt.ilju,r.page,TAROT_T[r.topic],...bd(r),...bd(pt)].filter(Boolean).join(" ").toLowerCase();
+  const mem=x.mem||[];
+  const hay=[r.name,pt.name,r.place,r.ilju,pt.ilju,r.page,TAROT_T[r.topic],x.gtitle,x.mxName,...bd(r),...bd(pt),...mem.flatMap(m=>[m.name,m.ilju,...bd(m)])].filter(Boolean).join(" ").toLowerCase();
   return qs.toLowerCase().replace(/[./]/g,"-").split(/\s+/).every(w=>hay.includes(w)||hay.replace(/-/g,"").includes(w.replace(/-/g,"")));
 }
 const short=r=>[g(r.gender),birth(r)].filter(Boolean).join(" · ");
+// 우리 모임 기록을 지우면 사람별 줄(gm·)도 같이 삭제함으로 (2026-12-01)
+const delIds=x=>[x.id,...(x.mem||[]).map(m=>m.id)].filter(Boolean).join(",");
 function recRow(x,i){
   const r=x.r, t=x._t, url=recUrl(x);
   let who, res;
-  if(t==="group"){ who=`<span class="rw-n">우리 모임</span><span class="rw-s">${esc(String(r.page).split("·")[2]||"")}</span>`; res=`<span class="rw-r">이름·생년월일은 저장 안 함</span>`; }
+  if(t==="group"){   // 2026-12-01부터 사람마다 기록(이름은 가림) — 그 전 기록은 몇 명이었는지만
+    const N=String(r.page).split("·")[2]||"", mem=x.mem||[], sc=r.score!=null?` · 평균 ${r.score}점`:"";
+    who=`<span class="rw-n">${esc(x.gtitle||"우리 모임")}</span><span class="rw-s">${esc(N)}${sc}</span>`;
+    const one=m=>[g(m.gender),m.birth_y?`${m.cal==="l"?"음 ":""}${String(m.birth_y).slice(2)}.${m.birth_m}.${m.birth_d}`:"",m.ilju||""].filter(Boolean).join(" ");
+    res=mem.length?`<span class="rw-r" title="${esc(mem.map(m=>(m.name||"(이름 없음)")+" "+one(m)).join("\n"))}">👥 ${mem.map(m=>esc(m.name||"(이름 없음)")).join(" · ")}</span><span class="rw-p">${mem.map(m=>esc(one(m))).join(" · ")}</span>`
+      :`<span class="rw-r">사람별 정보 없음 <span class="rw-m">12/1 전 기록</span></span>`; }
   else{
     who=`<span class="rw-n">${esc(r.name||"(이름 없음)")}</span><span class="rw-s">${esc(short(r))}${t!=="tarot"&&r.place&&!/MBTI|모임/.test(r.place)?" · "+esc(r.place):""}</span>`;
     if(t==="gunghap"){ const gi=ghInfo(r), rel=gi&&gi.rel?REL_NAME[gi.rel]||"":""; const pt=r.partner;
       res=`<span class="rw-r">${rel?esc(rel)+" · ":""}<b>${scoreText(r)}</b></span>${pt?`<span class="rw-p">💞 ${esc(pt.name||"상대")} · ${esc(short(pt))}</span>`:""}`; }
     else if(t==="tarot") res=`<span class="rw-r">${esc(TAROT_T[r.topic]||r.topic||"")} · ${(r.cards||[]).map(([c,rev])=>esc((CARDS[c]?.name||c)+(rev?"(역)":""))).join(", ")}</span>`;
-    else if(t==="mbti"){ const [, ,ty,stem]=String(r.page||"").split("·"); res=`<span class="rw-r"><b>${esc(ty||"")}</b> × <span class="hanja">${esc(stem||"")}</span>${r.ilju?` · <span class="hanja">${esc(r.ilju)}</span>`:""}</span>`; }
+    else if(t==="mbti"){ const [, ,ty,stem]=String(r.page||"").split("·"); const mx=mbtiMix(ty,stem);   // 조합 이름·싱크로율은 유형+일간으로 다시 계산(2026-12-01)
+      res=`<span class="rw-r"><b>${esc(ty||"")}</b> × <span class="hanja">${esc(stem||"")}</span>${mx?` · ${esc(mx.name)}`:""}${r.ilju?` · <span class="hanja">${esc(r.ilju)}</span>`:""}</span>${mx?`<span class="rw-p">운명 싱크로율 ${mx.pct}% · ${esc(mx.level||"")}</span>`:""}`; }
     else res=`<span class="rw-r">${r.ilju?`<span class="hanja">${esc(r.ilju)}</span>`:""}${r.strength?` · ${esc(r.strength)}`:""}${r.consent?"":' <span class="rw-m">이름 가림</span>'}</span>`;
   }
   const when=`<span class="rw-t">${kst(x.at)}</span><span class="rw-s">${esc(SRC[r.src]||r.src||"")}${r.os||r.browser?" · "+esc([r.os,r.browser].filter(Boolean).join(" ")):r.device?" · "+(r.device==="mobile"?"휴대폰":"PC"):""}</span>`;
   return `<div class="rw${url?" ad-click":""}" data-i="${i}">
-    ${x.id?`<input type="checkbox" class="sel" value="${x.id}" aria-label="선택">`:'<span></span>'}
+    ${x.id?`<input type="checkbox" class="sel" value="${delIds(x)}" aria-label="선택">`:'<span></span>'}
     <span class="rw-k k-${t}">${REC_KIND[t]}</span>
     <div class="rw-who">${who}</div><div class="rw-res">${res}</div><div class="rw-when">${when}</div>
-    <div class="rw-act">${url?`<a class="rw-b" href="${url}" target="_blank" rel="noopener" title="결과 보기">보기</a>`:""}${x.id?`<button class="rw-b del" data-del="${x.id}" title="삭제함으로">삭제</button>`:""}</div></div>`;
+    <div class="rw-act">${url?`<a class="rw-b" href="${url}" target="_blank" rel="noopener" title="결과 보기">보기</a>`:""}${x.id?`<button class="rw-b del" data-del="${delIds(x)}" title="삭제함으로">삭제</button>`:""}</div></div>`;
 }
 async function loadRecords(refetch=true){
   const box=$("#records"); if(!box||!stats) return;
@@ -492,7 +512,7 @@ async function loadRecords(refetch=true){
   $("#prev").onclick=()=>{page--; loadRecords(false);};
   $("#next").onclick=()=>{page++; loadRecords(false);};
   wireSelect(box,"#selAll");
-  box.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>trash([+b.dataset.del]));
+  box.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>trash(String(b.dataset.del).split(",").map(Number)));
   // 줄을 누르면 결과 화면을 새 탭으로 (체크박스·버튼·링크를 누른 건 제외)
   box.querySelectorAll(".rw.ad-click").forEach(el=>{
     const u=recUrl(list[+el.dataset.i]); if(!u) return;
@@ -503,7 +523,7 @@ async function loadRecords(refetch=true){
 }
 
 // 체크박스 선택 도우미
-const selected=box=>[...box.querySelectorAll(".sel:checked")].map(c=>+c.value);
+const selected=box=>[...box.querySelectorAll(".sel:checked")].flatMap(c=>String(c.value).split(",").map(Number)).filter(Boolean);
 function wireSelect(box,allSel){ const a=box.querySelector(allSel); if(a) a.onchange=()=>box.querySelectorAll(".sel").forEach(c=>c.checked=a.checked); }
 
 async function trash(ids){

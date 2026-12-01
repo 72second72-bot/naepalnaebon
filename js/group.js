@@ -1,14 +1,16 @@
 // ===== 우리 모임 케미 지도 (group.html, 2026-11-06 운영자 승인: 우리 모임 궁합) =====
 // 3~8명의 이름(별명)·생년월일로 두 사람씩 궁합(궁합 보기와 같은 공식, 관계=친구·시간 모름·서울)을 모두 계산해
 // 모임 점수 · 케미 지도(점수표) · 찰떡 콤비/티격태격 콤비 · 한 사람씩 모임 속 역할 · 모임에 부족한 기운을 보여 준다.
-// 공유 링크 #g=코드(이름·성별·양음력·생년월일 목록). 서버에는 '몇 명 모임을 실행했는지'만 세고 생년월일은 보내지 않는다.
+// 공유 링크 #g=코드(이름·성별·양음력·생년월일 목록).
+// 관리자 '실행 기록'(2026-12-01 민수님 '우리 모임도 세부 정보'): 요약 한 줄(page 'group·실행·N명', score=평균 점수, referrer='기록번호·모임 이름')
+//   + 사람마다 한 줄(page 'gm·i/N', referrer=기록번호, 이름은 가리고 성별·생년월일·일주 등 personInfo). 공유 링크로 들어온 경우는 기록 안 함
 import {$, esc} from "./util.js";
 import {computeChart, analyze, lunarToSolar, STEM_EL, ELS, EL_HANJA, ANIMALS, gzKr} from "./engine.js";
 import {compute, elementBars} from "./gunghap.js";
 import {initTheme} from "./theme.js";
 import {shareCardHTML, wireShareCard, scrollToResult} from "./share.js";
 import {showLoading} from "./loading.js";
-import {track, trackVisit} from "./stats.js";
+import {track, trackVisit, personInfo} from "./stats.js";
 import {lastMe} from "./history.js";
 import {heartsHTML} from "./charts.js";
 import {SCORE_BANDS} from "./gh_score.js";
@@ -147,6 +149,15 @@ function resultHTML(G,title){
 const b64=s=>btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 const unb64=b=>new TextDecoder().decode(Uint8Array.from(atob(b.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0)));
 
+// 관리자 실행 기록용 (위 머리말 참고). place='우리 모임'은 관리자가 get_records로 찾는 글자라 personInfo 뒤에 둠
+function logGroup(ps,G,title){
+  const id=Math.random().toString(36).slice(2,8), n=ps.length;
+  track("visit",{page:`group·실행·${n}명`,new_today:false,place:"우리 모임",score:G.avg,referrer:(id+"·"+(title||"")).slice(0,80)});
+  ps.forEach((p,i)=>{ try{
+    track("visit",{page:`gm·${i+1}/${n}`,new_today:false,...personInfo({...p,name:p.raw.n},G.ch[i],analyze(G.ch[i]),false,[]),place:"우리 모임",referrer:id});
+  }catch(e){} });
+}
+
 let busy=false;
 async function run(fromLink){
   if(busy) return;
@@ -156,9 +167,9 @@ async function run(fromLink){
   const ps=[]; for(let i=0;i<vs.length;i++){ const p=toPerson(vs[i],i); if(typeof p==="string"){ $("#gErr").textContent=p; return; } ps.push(p); }
   busy=true; $("#gGo").disabled=true;
   const title=$("#gTitle").value.trim().slice(0,20);
-  if(!fromLink) track("visit",{page:`group·실행·${ps.length}명`,new_today:false,place:"우리 모임"});   // place 표시 = 관리자 '실행 기록'의 '우리 모임'(2026-11-21). 생년월일은 여전히 안 보냄
   await showLoading(fromLink?2000:4000,["모두의 사주 여덟 글자를 세우는 중","두 사람씩 궁합을 맞춰 보는 중","모임 속 역할을 정하는 중","케미 지도를 그리는 중"]);
   const G=analyzeGroup(ps), res=$("#result");
+  if(!fromLink) logGroup(ps,G,title);
   res.innerHTML=resultHTML(G,title); res.hidden=false;
   const code=b64(JSON.stringify([title,vs.map(v=>[v.n,v.g,v.c,+v.y,+v.m,+v.d])]));
   const url=location.origin+location.pathname+"#g="+code;
