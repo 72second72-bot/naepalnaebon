@@ -324,7 +324,10 @@
 <url><loc>https://naepalnaebon.vercel.app/today/2026-12-16.html</loc><lastmod>2026-12-16</lastmod><priority>0.4</priority></url>
 <url><loc>https://naepalnaebon.vercel.app/today/2026-12-17.html</loc><lastmod>2026-12-17</lastmod><priority>0.4</priority></url>
 <url><loc>https://naepalnaebon.vercel.app/today/2026-12-18.html</loc><lastmod>2026-12-18</lastmod><priority>0.4</priority></url>
-<url><loc>https://naepalnaebon.vercel.app/blog/</loc><lastmod>2026-12-18</lastmod><priority>0.8</priority></url>
+<url><loc>https://naepalnaebon.vercel.app/today/</loc><lastmod>2026-12-19</lastmod><priority>0.9</priority></url>
+<url><loc>https://naepalnaebon.vercel.app/today/2026-12-19.html</loc><lastmod>2026-12-19</lastmod><priority>0.4</priority></url>
+<url><loc>https://naepalnaebon.vercel.app/blog/</loc><lastmod>2026-12-19</lastmod><priority>0.8</priority></url>
+<url><loc>https://naepalnaebon.vercel.app/blog/2026-12-19-rank.html</loc><lastmod>2026-12-19</lastmod><priority>0.6</priority></url>
 <url><loc>https://naepalnaebon.vercel.app/blog/2026-12-18-tip.html</loc><lastmod>2026-12-18</lastmod><priority>0.6</priority></url>
 <url><loc>https://naepalnaebon.vercel.app/blog/2026-12-18-rank.html</loc><lastmod>2026-12-18</lastmod><priority>0.6</priority></url>
 <url><loc>https://naepalnaebon.vercel.app/blog/2026-12-17-tip.html</loc><lastmod>2026-12-17</lastmod><priority>0.6</priority></url>
@@ -467,6 +470,4 @@
 <url><loc>https://naepalnaebon.vercel.app/blog/2026-10-10-tip.html</loc><lastmod>2026-10-10</lastmod><priority>0.6</priority></url>
 <url><loc>https://naepalnaebon.vercel.app/blog/2026-10-10-rank.html</loc><lastmod>2026-10-10</lastmod><priority>0.6</priority></url>
 <url><loc>https://naepalnaebon.vercel.app/blog/2026-10-09-tip.html</loc><lastmod>2026-10-09</lastmod><priority>0.6</priority></url>
-<url><loc>https://naepalnaebon.vercel.app/today/</loc><lastmod>2026-12-19</lastmod><priority>0.9</priority></url>
-<url><loc>https://naepalnaebon.vercel.app/today/2026-12-19.html</loc><lastmod>2026-12-19</lastmod><priority>0.4</priority></url>
 </urlset>
