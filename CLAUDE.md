@@ -120,6 +120,7 @@ tools/build_meme_reel.py + post_meme_reel.py + .github/workflows/meme.yml  (2026
   공감 밈 릴스에 「너라면?」 고르기(pick, meme_reels.json pick 12편): 2026-10-15부터 7일 순서 pick·chat·ohaeng·pick·vs·chat·steps (그 전 날짜는 예전 순서, 이어서 고름)
 tools/engage.py + .github/workflows/engage.yml  오늘 들러 볼 게시물 (2026-10-14, MBTI석사과정과 같은 방식): 매일 07:40 해시태그 14개(사주·궁합·운세·심리, 7일 30개 한도) 최근 72시간 게시물을 읽기만 → engage/today.json(robots 제외) → 관리자 '들러 볼 게시물' 탭에 링크 + 댓글 예시 3유형(공감·질문·칭찬저장 하나씩, 복사). 댓글·팔로우는 운영자가 직접(자동은 인스타 규칙 위반). 홍보·상담 게시물은 PROMO로 뺌
 tools/topic_pause.py 잠시 쉬는 주제 (2026-10-14 운영자 요청): 2026년 말까지 이별·재회(재회·헤어진·이별·전 애인 등) 글은 공감 밈 릴스·순위 릴스에서 빼고 다음 글로. 2027-01-01부터 저절로 다시 나옴
+tools/ig_token_check.py + .github/workflows/token_check.yml  '인스타 연결 점검'(수동 실행, 2026-12-31): debug_token으로 유효·토큰 만료·데이터 접근 만료일·권한만 읽어 로그에 (토큰 글자 안 찍음, 게시·답글 없음)
 tools/ig.py          인스타 게시 공통 함수(사진·캐러셀·스토리, 배포 대기). 릴스 표지: build.cover_ms(첫 장면이 다 나타난 시각)를 thumb_offset으로 넘김(2026-10-13, 전에는 첫 프레임=빈 배경이 표지)
 js/emph.js           긴 풀이 문단 강조 (사주·궁합 결과): 첫 문장 굵게(요점)·첫 '~세요' 문장 연분홍 형광펜(할 일)·조심/주의 빨강·'N월' 굵게. markTerms보다 먼저 호출. 정적 페이지(신년운세·today·ilju·gunghap-ddi·terms)는 tools/emph_pages.py가 같은 규칙으로 처리
 js/myday.js          오늘의 내 운세 (결과 화면 '오늘' 탭): 오늘 일진 천간의 십신 + 일지 관계(합·충 등) + 필요한 오행으로 점수. 결과 링크를 즐겨찾기하면 매일 바뀜
