@@ -17,7 +17,10 @@ const INAPP = KAKAO || /Instagram|FBAN|FBAV|FB_IAB|Threads|NAVER\(inapp|Line\/|D
 const SAMSUNG = /SamsungBrowser/.test(UA);
 // 아이폰 iOS 17+는 x-safari-https:// 주소로 앱 안 브라우저(인스타·페이스북·네이버 등)에서 사파리를 바로 열 수 있음 (2026-12-31 민수님 '바로 사파리로 열기 버튼')
 const IOSV = +((UA.match(/OS (\d+)_/) || [])[1] || 0);
-const SAFARI_JUMP = IOS && INAPP && !KAKAO && IOSV >= 17;
+// 인스타·페이스북·스레드(메타 앱)는 x-safari 주소를 막아 둠(2026-12-31 민수님 아이폰 인스타에서 확인) → 오른쪽 위 ⋯ 를 화살표로 짚어 주는 안내(pointGuide)
+const META = /Instagram|FBAN|FBAV|FB_IAB|Threads/i.test(UA);
+const IOS_INAPP = IOS && INAPP && !KAKAO;
+const SAFARI_JUMP = IOS_INAPP && !META && IOSV >= 17;
 // 바깥 브라우저로 넘길 때 주소에 ?pwa=1을 붙여, 사파리에서 열리자마자 '홈 화면에 추가' 안내 창을 띄움(띄운 뒤 주소에서 지움)
 const FLAG = "pwa";
 const outUrl = () => { const u = new URL(location.href); u.searchParams.set(FLAG, "1"); return u.href; };
@@ -34,9 +37,9 @@ const log = page => { try { track("visit", {page: page.slice(0, 30), new_today: 
 // 카드를 보여 줄 만한지: 바로 설치되거나(신호 옴) 안내로 설치할 수 있는 기기만 (PC 파이어폭스·사파리처럼 설치가 안 되는 곳은 카드 없이 바닥글 링크만)
 const cardOK = () => !hidden() && (kind() !== "pc");
 
-const label = () => kind() === "inapp" ? (SAFARI_JUMP ? "Safari로 열기" : "브라우저로 열기") : kind() === "prompt" ? "설치" : "방법 보기";
+const label = () => kind() === "inapp" ? (IOS_INAPP ? "Safari로 열기" : "브라우저로 열기") : kind() === "prompt" ? "설치" : "방법 보기";
 function barHTML() {
-  const sub = kind() === "inapp" ? "크롬·사파리로 열면 앱처럼 둘 수 있어요" : "앱처럼 바로 열고, 매일 운세를 한 번에";
+  const sub = kind() === "inapp" ? (IOS ? "사파리로 열면 홈 화면에 둘 수 있어요" : "크롬으로 열면 앱으로 설치돼요") : "앱처럼 바로 열고, 매일 운세를 한 번에";
   return `<div class="pwa-bar" role="region" aria-label="홈 화면에 내팔내본 추가">
     <img src="${ICON}" alt="" width="40" height="40">
     <div class="pwa-tx"><b>홈 화면에 내팔내본 추가</b><span>${sub}</span></div>
@@ -72,6 +75,36 @@ export function initPwaUI(pwa) {
   }
   document.addEventListener("np-installable", refresh);
   document.addEventListener("np-installed", removeBar);
+}
+
+// ----- 아이폰 인스타·페이스북: 오른쪽 위 ⋯ 를 화살표로 짚어 주는 안내 (2026-12-31) -----
+// 지금 주소에 ?pwa=1을 붙여 두면, ⋯ → '외부 브라우저에서 열기'로 사파리에 넘어갈 때 그 주소가 그대로 가서 사파리에서 '홈 화면에 추가' 안내가 바로 뜸. 닫으면 표시를 지움
+function setFlag(on) {
+  try { const u = new URL(location.href); on ? u.searchParams.set(FLAG, "1") : u.searchParams.delete(FLAG); history.replaceState(history.state, "", u.pathname + u.search + u.hash); } catch (e) {}
+}
+function pointGuide() {
+  document.querySelector(".pwa-point")?.remove();
+  setFlag(true); log("pwa·인스타안내");
+  const d = document.createElement("div");
+  d.className = "pwa-point"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-label", "Safari로 여는 법");
+  d.innerHTML = `<svg class="pp-arrow" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><path d="M14 54 C26 40 36 28 48 14" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M32 12 L50 10 L48 28" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="pp-box">
+      <b class="pp-h">Safari로 여는 법</b>
+      <ol class="pwa-steps">
+        <li><span class="pwa-ic">⋯</span><div><b class="pwa-t">오른쪽 위 <b>⋯</b> 버튼을 눌러요</b><small>화살표가 가리키는 곳이에요</small></div></li>
+        <li><span class="pwa-ic">🧭</span><div><b class="pwa-t"><b>외부 브라우저에서 열기</b>를 눌러요</b><small>사파리가 열리면 '홈 화면에 추가' 방법이 바로 떠요</small></div></li>
+      </ol>
+      <button type="button" class="btn pwa-copy">🔗 주소 복사 (메뉴에 없을 때)</button>
+      <button type="button" class="pwa-close pwa-ok sub">닫기</button>
+    </div>`;
+  document.body.appendChild(d);
+  const close = () => { d.remove(); setFlag(false); removeEventListener("keydown", esc); };
+  const esc = e => { if (e.key === "Escape") close(); };
+  d.querySelector(".pwa-ok").onclick = close;
+  d.addEventListener("click", e => { if (e.target === d) close(); });
+  addEventListener("keydown", esc);
+  const cp = d.querySelector(".pwa-copy");
+  cp.onclick = async () => { try { await navigator.clipboard.writeText(location.href); cp.textContent = "✓ 주소를 복사했어요 · 사파리에 붙여 넣어 주세요"; } catch (e) { cp.textContent = location.href; } };
 }
 
 // ----- 설치하기 / 안내 창 -----
@@ -150,6 +183,7 @@ export async function openInstall(pwa, where = "foot") {
     catch (e) { guide(AND ? "android" : "pc"); }
     return;
   }
-  if (k === "inapp" && tryOutside()) return;   // 카톡·안드로이드·아이폰 iOS 17+ 앱 안 → 바로 바깥 브라우저로, 안 넘어가면 안내 창
+  if (k === "inapp" && IOS && META) { pointGuide(); return; }   // 아이폰 인스타·페이스북: 오른쪽 위 ⋯ 짚어 주기
+  if (k === "inapp" && tryOutside()) return;   // 카톡·안드로이드·아이폰 iOS 17+ 그 밖의 앱 안 → 바로 바깥 브라우저로, 안 넘어가면 안내 창
   guide(k);
 }
