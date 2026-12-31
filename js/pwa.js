@@ -28,6 +28,11 @@ const LS = "naepal_pwa_x", HIDE_DAYS = 21;
 const ICON = "/icon-192.png";
 const SHARE_SVG = `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 10H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
 const ADD_SVG = `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 8v8M8 12h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
+const MENU_SVG = `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>`;
+const MORE_SVG = `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10.5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+// 아이폰 사파리 버전 (iOS 26 사파리는 UA의 OS 숫자를 18_6에 묶어 두고 Version/26으로만 알려 줌) → 26부터는 공유 버튼이 ☰ 메뉴 안으로 들어감
+const SAFV = +((UA.match(/Version\/(\d+)/) || [])[1] || 0);
+const CRIOS = /CriOS|FxiOS|EdgiOS/.test(UA);
 
 let P = null;   // sitebar.js의 PWA {prompt}
 const kind = () => INAPP ? "inapp" : P && P.prompt ? "prompt" : IOS ? "ios" : AND ? "android" : "pc";
@@ -125,14 +130,24 @@ function tryOutside() {
 }
 
 function steps(k) {
+  // 2026-12-31 민수님 아이폰(iOS 26) 캡처로 맞춤: ☰ → 공유 → 더 보기 → 홈 화면에 추가 → 추가
+  if (k === "ios" && CRIOS) return [
+    [SHARE_SVG, "주소창 오른쪽 <b>공유</b> 버튼을 눌러요", "네모에서 화살표가 위로 나온 모양이에요"],
+    [ADD_SVG, "목록에서 <b>홈 화면에 추가</b>를 눌러요", "안 보이면 목록을 위로 밀거나 '더 보기'를 눌러요"],
+    ["✓", "오른쪽 위 <b>추가</b>를 누르면 끝", "홈 화면에 빨간 내팔내본 아이콘이 생겨요"]];
+  if (k === "ios" && SAFV >= 26) return [
+    [MENU_SVG, "아래 주소창 왼쪽 <b>줄 세 개 버튼</b>을 눌러요", "왼쪽 그림 모양이에요. 주소창이 위에 있으면 주소창 옆에 있어요"],
+    [SHARE_SVG, "메뉴에서 <b>공유</b>를 눌러요", ""],
+    [MORE_SVG, "아래 줄 맨 오른쪽 <b>더 보기</b>를 눌러요", "복사·북마크에 추가 옆, 왼쪽 그림 모양이에요"],
+    [ADD_SVG, "<b>홈 화면에 추가</b> → 오른쪽 위 <b>추가</b>", "'웹 앱으로 열기'가 보이면 켜 두세요. 홈 화면에 빨간 내팔내본 아이콘이 생겨요"]];
   if (k === "ios") return [
-    [SHARE_SVG, "<b>공유 버튼</b>을 눌러요", "사파리는 화면 아래(안 보이면 <b>⋯</b> 안에), 크롬은 주소창 오른쪽에 있어요"],
-    [ADD_SVG, "목록을 내려 <b>홈 화면에 추가</b>를 눌러요", "'웹 앱으로 열기'가 보이면 켜 두세요"],
+    [SHARE_SVG, "화면 아래 <b>공유</b> 버튼을 눌러요", "네모에서 화살표가 위로 나온 모양이에요(아이패드는 위쪽)"],
+    [ADD_SVG, "목록을 위로 밀어 <b>홈 화면에 추가</b>를 눌러요", ""],
     ["✓", "오른쪽 위 <b>추가</b>를 누르면 끝", "홈 화면에 빨간 내팔내본 아이콘이 생겨요"]];
   if (k === "inapp") return IOS ? [
     ["⋯", "오른쪽 위(또는 아래) <b>⋯</b> 메뉴를 눌러요", SAFARI_JUMP ? "'Safari로 열기'를 눌러도 안 열리면 이렇게 해 주세요" : "인스타·네이버·밴드 같은 앱 안에서는 바로 추가가 안 돼요"],
     ["🧭", "<b>Safari로 열기</b>·<b>외부 브라우저로 열기</b>를 골라요", "메뉴에 없으면 아래 '주소 복사'를 눌러 사파리에 붙여 넣어 주세요"],
-    [SHARE_SVG, "사파리에서 <b>공유 → 홈 화면에 추가</b>", "다음부터는 아이콘으로 바로 열려요"]] : [
+    [SHARE_SVG, "사파리가 열리면 <b>홈 화면에 추가</b> 방법이 떠요", "다음부터는 아이콘으로 바로 열려요"]] : [
     ["⋮", "오른쪽 위 <b>⋮</b> 메뉴를 눌러요", "앱 안 브라우저에서는 바로 추가가 안 돼요"],
     ["🧭", "<b>다른 브라우저로 열기</b>(크롬)를 골라요", "메뉴에 없으면 아래 '주소 복사'를 눌러 크롬에 붙여 넣어 주세요"],
     [ADD_SVG, "크롬에서 <b>앱 설치</b>", "다음부터는 아이콘으로 바로 열려요"]];
