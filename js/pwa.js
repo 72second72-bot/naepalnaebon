@@ -15,6 +15,12 @@ const AND = /Android/.test(UA);
 const KAKAO = /KAKAOTALK/i.test(UA);
 const INAPP = KAKAO || /Instagram|FBAN|FBAV|FB_IAB|Threads|NAVER\(inapp|Line\/|DaumApps|everytimeApp|BAND\//i.test(UA);
 const SAMSUNG = /SamsungBrowser/.test(UA);
+// 아이폰 iOS 17+는 x-safari-https:// 주소로 앱 안 브라우저(인스타·페이스북·네이버 등)에서 사파리를 바로 열 수 있음 (2026-12-31 민수님 '바로 사파리로 열기 버튼')
+const IOSV = +((UA.match(/OS (\d+)_/) || [])[1] || 0);
+const SAFARI_JUMP = IOS && INAPP && !KAKAO && IOSV >= 17;
+// 바깥 브라우저로 넘길 때 주소에 ?pwa=1을 붙여, 사파리에서 열리자마자 '홈 화면에 추가' 안내 창을 띄움(띄운 뒤 주소에서 지움)
+const FLAG = "pwa";
+const outUrl = () => { const u = new URL(location.href); u.searchParams.set(FLAG, "1"); return u.href; };
 const LS = "naepal_pwa_x", HIDE_DAYS = 21;
 const ICON = "/icon-192.png";
 const SHARE_SVG = `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 10H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
@@ -28,7 +34,7 @@ const log = page => { try { track("visit", {page: page.slice(0, 30), new_today: 
 // 카드를 보여 줄 만한지: 바로 설치되거나(신호 옴) 안내로 설치할 수 있는 기기만 (PC 파이어폭스·사파리처럼 설치가 안 되는 곳은 카드 없이 바닥글 링크만)
 const cardOK = () => !hidden() && (kind() !== "pc");
 
-const label = () => kind() === "inapp" ? "브라우저로 열기" : kind() === "prompt" ? "설치" : "방법 보기";
+const label = () => kind() === "inapp" ? (SAFARI_JUMP ? "Safari로 열기" : "브라우저로 열기") : kind() === "prompt" ? "설치" : "방법 보기";
 function barHTML() {
   const sub = kind() === "inapp" ? "크롬·사파리로 열면 앱처럼 둘 수 있어요" : "앱처럼 바로 열고, 매일 운세를 한 번에";
   return `<div class="pwa-bar" role="region" aria-label="홈 화면에 내팔내본 추가">
@@ -58,16 +64,31 @@ let started = false;
 export function initPwaUI(pwa) {
   P = pwa; if (started) return; started = true;
   showBar();
+  const q = new URL(location.href);
+  if (q.searchParams.get(FLAG) === "1") {   // 앱 안에서 'Safari로 열기'로 넘어온 화면 → 주소에서 표시를 지우고, 아이폰이면 안내 창 바로
+    q.searchParams.delete(FLAG); history.replaceState(history.state, "", q.pathname + q.search + q.hash);
+    if (IOS && !INAPP) setTimeout(() => guide("ios"), 400);
+    log("pwa·넘어옴·" + (IOS ? "ios" : AND ? "android" : "pc"));
+  }
   document.addEventListener("np-installable", refresh);
   document.addEventListener("np-installed", removeBar);
 }
 
 // ----- 설치하기 / 안내 창 -----
 function openOutside() {
-  const url = location.href.split("#")[0];
-  if (KAKAO) { location.href = "kakaotalk://web/openExternal?url=" + encodeURIComponent(location.href); return true; }
-  if (AND) { location.href = `intent://${location.host}${location.pathname}${location.search}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(url)};end`; return true; }
+  const out = outUrl(), u = new URL(out);
+  if (KAKAO) { location.href = "kakaotalk://web/openExternal?url=" + encodeURIComponent(out); return true; }
+  if (AND) { location.href = `intent://${u.host}${u.pathname}${u.search}${u.hash}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(out)};end`; return true; }
+  if (SAFARI_JUMP) { log("pwa·사파리열기"); location.href = "x-safari-" + out; return true; }
   return false;
+}
+// 넘어갔으면(화면이 가려지면) 그대로, 1.6초 안에 안 넘어가면 손으로 여는 안내 창
+function tryOutside() {
+  if (!openOutside()) return false;
+  let gone = false; const h = () => { if (document.visibilityState === "hidden") gone = true; };
+  document.addEventListener("visibilitychange", h);
+  setTimeout(() => { document.removeEventListener("visibilitychange", h); if (!gone) guide("inapp", true); }, 1600);
+  return true;
 }
 
 function steps(k) {
@@ -76,7 +97,7 @@ function steps(k) {
     [ADD_SVG, "목록을 내려 <b>홈 화면에 추가</b>를 눌러요", "'웹 앱으로 열기'가 보이면 켜 두세요"],
     ["✓", "오른쪽 위 <b>추가</b>를 누르면 끝", "홈 화면에 빨간 내팔내본 아이콘이 생겨요"]];
   if (k === "inapp") return IOS ? [
-    ["⋯", "오른쪽 위(또는 아래) <b>⋯</b> 메뉴를 눌러요", "인스타·네이버·밴드 같은 앱 안에서는 바로 추가가 안 돼요"],
+    ["⋯", "오른쪽 위(또는 아래) <b>⋯</b> 메뉴를 눌러요", SAFARI_JUMP ? "'Safari로 열기'를 눌러도 안 열리면 이렇게 해 주세요" : "인스타·네이버·밴드 같은 앱 안에서는 바로 추가가 안 돼요"],
     ["🧭", "<b>Safari로 열기</b>·<b>외부 브라우저로 열기</b>를 골라요", "메뉴에 없으면 아래 '주소 복사'를 눌러 사파리에 붙여 넣어 주세요"],
     [SHARE_SVG, "사파리에서 <b>공유 → 홈 화면에 추가</b>", "다음부터는 아이콘으로 바로 열려요"]] : [
     ["⋮", "오른쪽 위 <b>⋮</b> 메뉴를 눌러요", "앱 안 브라우저에서는 바로 추가가 안 돼요"],
@@ -95,7 +116,7 @@ function steps(k) {
     ["📱", "휴대폰에선 더 편해요", "휴대폰으로 이 사이트를 열고 바닥의 '📲 앱으로 설치'를 눌러 보세요"]];
 }
 
-function guide(k) {
+function guide(k, failed = false) {
   document.querySelector(".pwa-dlg")?.remove();
   const title = k === "inapp" ? "브라우저로 열어 주세요" : k === "ios" ? "홈 화면에 추가하는 법" : "앱으로 설치하는 법";
   const d = document.createElement("div");
@@ -103,17 +124,20 @@ function guide(k) {
   d.innerHTML = `<div class="pwa-box">
     <div class="pwa-h"><img src="${ICON}" alt="" width="40" height="40"><div><b>${title}</b><span>내팔내본을 앱처럼 쓰는 방법이에요</span></div></div>
     <ol class="pwa-steps">${steps(k).map(([ic, t, s]) => `<li><span class="pwa-ic">${ic}</span><div><b class="pwa-t">${t}</b>${s ? `<small>${s}</small>` : ""}</div></li>`).join("")}</ol>
+    ${k === "inapp" && SAFARI_JUMP && !failed ? `<button type="button" class="pwa-close pwa-safari">🧭 Safari로 바로 열기</button>` : ""}
     ${k === "inapp" ? `<button type="button" class="btn pwa-copy">🔗 주소 복사</button>` : ""}
-    <button type="button" class="pwa-close">확인</button></div>`;
+    <button type="button" class="pwa-close pwa-ok${k === "inapp" && SAFARI_JUMP && !failed ? " sub" : ""}">${k === "inapp" && SAFARI_JUMP && !failed ? "닫기" : "확인"}</button></div>`;
   document.body.appendChild(d);
   const close = () => { d.remove(); removeEventListener("keydown", esc); };
   const esc = e => { if (e.key === "Escape") close(); };
   d.addEventListener("click", e => { if (e.target === d) close(); });
-  d.querySelector(".pwa-close").onclick = close;
+  d.querySelector(".pwa-ok").onclick = close;
   addEventListener("keydown", esc);
+  const sf = d.querySelector(".pwa-safari");
+  if (sf) sf.onclick = () => { close(); tryOutside(); };
   const cp = d.querySelector(".pwa-copy");
   if (cp) cp.onclick = async () => { try { await navigator.clipboard.writeText(location.href.split("#")[0]); cp.textContent = "✓ 주소를 복사했어요"; } catch (e) { cp.textContent = location.href.split("#")[0]; } };
-  d.querySelector(".pwa-close").focus();
+  d.querySelector(".pwa-ok").focus();
 }
 
 export async function openInstall(pwa, where = "foot") {
@@ -126,6 +150,6 @@ export async function openInstall(pwa, where = "foot") {
     catch (e) { guide(AND ? "android" : "pc"); }
     return;
   }
-  if (k === "inapp" && openOutside()) { setTimeout(() => guide("inapp"), 900); return; }   // 넘어가지 않으면 안내 창
+  if (k === "inapp" && tryOutside()) return;   // 카톡·안드로이드·아이폰 iOS 17+ 앱 안 → 바로 바깥 브라우저로, 안 넘어가면 안내 창
   guide(k);
 }
