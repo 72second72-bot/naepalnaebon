@@ -95,6 +95,12 @@ function columns(title,rows,{note="",every=1}={}){
 
 // 가로 막대 목록 (값은 숫자와 %로도 표시)
 // 2026-11-21 민수님 '유입·기기, 사람·결과가 너무 길고 여백이 많음' → 순위 목록(order 없음)은 위 5개만, 나머지는 '더 보기'로 펼침
+// 홈 화면 앱(PWA, 2026-12-31): js/pwa.js·sitebar.js가 남긴 'pwa·…' 기록 + 앱으로 연 방문(유입 app)
+function appCard(s){
+  const P=Object.entries(s.pages||{}), sum=re=>P.filter(([k])=>re.test(k)).reduce((a,[,n])=>a+n,0);
+  const rows={"설치 버튼·안내 누름":sum(/^pwa·버튼·/),"설치 창에서 '설치'":sum(/^pwa·선택·accepted/),"설치 완료 (안드로이드·PC)":sum(/^pwa·설치$/),"앱 아이콘으로 연 방문 (하루 1번)":(s.src||{}).app||0,"카드 닫기 (×)":sum(/^pwa·닫기/)};
+  return barList("📲 홈 화면 앱",rows,{},Object.keys(rows)).replace("</h3>","</h3><p class=\"small\">아이폰은 설치를 알려 주지 않아서 '설치 완료'엔 안 세지고, 앱 아이콘으로 열 때 '앱으로 연 방문'에 세져요.</p>");
+}
 function barList(title,obj,labelMap={},order,top=5){
   const entries=Object.entries(obj||{});
   if(order) entries.sort((a,b)=>{const ia=order.indexOf(a[0]), ib=order.indexOf(b[0]); return (ia<0?99:ia)-(ib<0?99:ib);}); else entries.sort((a,b)=>b[1]-a[1]);
@@ -130,7 +136,7 @@ function colList(title,obj,keys,short,full){
 // ---------- 이름표 ----------
 const AGE=Object.fromEntries([0,10,20,30,40,50,60,70,80,90,100].map(a=>[String(a),a===0?"10세 미만":a+"대"]));
 const PAGE={index:"사주 보기",gunghap:"궁합 보기",tarot:"타로","tarot·뽑기·today":"타로 뽑기 · 오늘의 카드","tarot·뽑기·love":"타로 뽑기 · 이번 주 연애","tarot·뽑기·work":"타로 뽑기 · 이번 주 일·공부","tarot·뽑기·money":"타로 뽑기 · 이번 주 재물",privacy:"개인정보처리방침",guide:"이용 안내",admin:"관리자"};
-const SRC={kakao:"카카오톡",naver:"네이버",google:"구글",daum:"다음",instagram:"인스타그램",facebook:"페이스북",youtube:"유튜브",x:"X(트위터)",bing:"빙",direct:"직접 입력·즐겨찾기",other:"기타 사이트","?":"알 수 없음"};
+const SRC={app:"📲 홈 화면 앱",kakao:"카카오톡",naver:"네이버",google:"구글",daum:"다음",instagram:"인스타그램",facebook:"페이스북",youtube:"유튜브",x:"X(트위터)",bing:"빙",direct:"직접 입력·즐겨찾기",other:"기타 사이트","?":"알 수 없음"};
 const YN={true:"예",false:"아니요","?":"알 수 없음"};
 const WEEK={1:"월",2:"화",3:"수",4:"목",5:"금",6:"토",7:"일"};
 const SIJI=["자시 (23~01시)","축시 (01~03시)","인시 (03~05시)","묘시 (05~07시)","진시 (07~09시)","사시 (09~11시)","오시 (11~13시)","미시 (13~15시)","신시 (15~17시)","유시 (17~19시)","술시 (19~21시)","해시 (21~23시)"];
@@ -167,13 +173,14 @@ function render(s){
   const adN=Object.entries(s.pages||{}).filter(([k])=>k.startsWith("ad·")).reduce((a,[,n])=>a+n,0);
   const errN=Object.entries(s.pages||{}).filter(([k])=>k.startsWith("err·")).reduce((a,[,n])=>a+n,0);   // 화면 오류 기록(2026-11-21)도 열람에서 뺌
   const gmN=Object.entries(s.pages||{}).filter(([k])=>k.startsWith("gm·")).reduce((a,[,n])=>a+n,0);   // 우리 모임 사람별 기록(2026-12-01)도 열람에서 뺌
-  const pv=Math.max(0,(p.visits||0)-adN-errN-gmN), firstDev=(s.revisit||{})["false"]||0;
+  const pwaN=Object.entries(s.pages||{}).filter(([k])=>k.startsWith("pwa·")).reduce((a,[,n])=>a+n,0);   // 홈 화면 앱 설치 버튼·설치 기록(2026-12-31)도
+  const pv=Math.max(0,(p.visits||0)-adN-errN-gmN-pwaN), firstDev=(s.revisit||{})["false"]||0;
   const from=s.from?String(s.from).slice(0,10):"";
   const panel=(id,html)=>`<section class="ad-panel" data-panel="${id}"${id===curTab?"":" hidden"}>${html}</section>`;
   $("#out").innerHTML=panel("sum",`
     <p class="small ad-range-note">${RANGE_NAME[range()]} (${from} 00시 ~ 지금, 한국 시간)</p>
     <div class="ad-tiles">
-      ${tile("페이지 열람",pv,adN||errN||gmN?`새로고침·재접속 모두 · ${[adN?`광고 클릭 ${fmt(adN)}`:"",errN?`오류 기록 ${fmt(errN)}`:"",gmN?`모임 사람별 기록 ${fmt(gmN)}`:""].filter(Boolean).join("·")} 뺌`:"새로고침·재접속 모두")}
+      ${tile("페이지 열람",pv,adN||errN||gmN||pwaN?`새로고침·재접속 모두 · ${[adN?`광고 클릭 ${fmt(adN)}`:"",errN?`오류 기록 ${fmt(errN)}`:"",gmN?`모임 사람별 기록 ${fmt(gmN)}`:"",pwaN?`앱 설치 버튼 ${fmt(pwaN)}`:""].filter(Boolean).join("·")} 뺌`:"새로고침·재접속 모두")}
       ${tile("방문자 (하루 1번)",p.uniques,(range()===1?"같은 기기는 하루 1번":`오늘 ${fmt(t.uniques)} · 같은 기기 하루 1번`))}
       ${tile("처음 온 기기 (누적 1번)",firstDev,"같은 기기는 처음 한 번만")}
       ${tile("사주 보기 실행",p.saju,(range()===1?"":`오늘 ${fmt(t.saju)} · `)+"신년운세 포함")}
@@ -193,8 +200,9 @@ function render(s){
     <div class="ad-grid3">
       ${barList("어디서 들어왔나",s.src,SRC)}
       ${barList("들어온 사이트",s.referrer)}
+      ${appCard(s)}
       ${splitCard("한눈에 보는 비율",[["기기",s.device,{mobile:"휴대폰",pc:"PC"}],["공유 링크로 들어옴",s.via_share,YN,["true","false","?"]],["예전에 와 본 기기",s.revisit,YN,["true","false","?"]]])}
-      ${barList("페이지별 열람",Object.fromEntries(Object.entries(s.pages||{}).filter(([k])=>!k.startsWith("ad·")&&!k.startsWith("err·")&&!k.startsWith("gm·"))),PAGE)}
+      ${barList("페이지별 열람",Object.fromEntries(Object.entries(s.pages||{}).filter(([k])=>!/^(ad|err|gm|pwa)·/.test(k))),PAGE)}
     </div>
 
     <h2 class="ad-h2">기기 · 브라우저</h2>

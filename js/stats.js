@@ -30,6 +30,8 @@ function context(){
   else if(browser==="카카오톡") src="kakao";
   else if(browser==="인스타그램") src="instagram";
   else if(browser==="네이버앱") src="naver";
+  // 홈 화면 앱(PWA)으로 연 화면은 유입을 'app'으로 (2026-12-31) — 관리자 '어디서 들어왔나'에 '📲 홈 화면 앱'
+  try{ if(matchMedia("(display-mode: standalone)").matches||navigator.standalone===true){ src="app"; ref=""; } }catch(e){}
   const w=screen.width||innerWidth;
   const scr=w<400?"~399":w<768?"400~767":w<1280?"768~1279":"1280~";
   const via_share=/(^#|&)(s|a)=/.test(location.hash)||/(^#|&)(y|ay)=/.test(location.hash);
