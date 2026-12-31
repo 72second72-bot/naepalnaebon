@@ -1,7 +1,9 @@
 // ===== 홈 화면 앱(PWA) 설치 안내 (2026-12-31 민수님 'PWA 만들기') =====
 // sitebar.js가 첫 화면이 다 뜬 뒤 불러옴. 홈 화면 앱으로 연 화면·관리자 페이지에선 부르지 않음.
-// - 설치 카드(.pwa-card): 첫 화면 '이것도 해 보세요' 아래(사주·궁합·타로), 오늘의 운세 머리 상자 아래, 결과 맨 아래 공유 카드 아래
-//   × 누르면 21일 동안 카드 숨김(localStorage naepal_pwa_x). 바닥글 '📲 앱으로 설치' 링크는 늘 있음
+// - 설치 띠(.pwa-bar, 2026-12-31 민수님 '웹으로 열었을 땐 바로 화면 하단 가장 위에'): 웹 브라우저로 열면 화면 맨 아래에 떠 있는 띠.
+//   어느 페이지든 첫 화면이 뜨자마자 아래에서 올라옴. 휴대폰 '사주 보기' 떠 있는 버튼(.go-float.show)·분석 중 화면이 보일 땐 잠깐 숨김.
+//   띠가 있는 동안 페이지 맨 아래에 그만큼 빈칸(html.pwa-bar-on)을 둬서 공유 버튼 등을 가리지 않음.
+//   × 누르면 21일 동안 숨김(localStorage naepal_pwa_x). 바닥글 '📲 앱으로 설치' 링크는 늘 있음
 // - 누르면: 안드로이드·PC 크롬·엣지·삼성 인터넷(설치 신호가 온 경우) → 바로 설치 창 / 아이폰·아이패드 → '공유 → 홈 화면에 추가' 안내 창
 //   카톡·인스타 같은 앱 안 브라우저 → 바깥 브라우저로 열기(카톡·안드로이드는 바로, 아이폰 인스타 등은 방법 안내)
 // - 통계: visit page 'pwa·버튼·{종류}·{자리}', 'pwa·선택·accepted|dismissed', 설치 완료는 sitebar.js 'pwa·설치' (관리자 열람 수에선 뺌)
@@ -26,51 +28,38 @@ const log = page => { try { track("visit", {page: page.slice(0, 30), new_today: 
 // 카드를 보여 줄 만한지: 바로 설치되거나(신호 옴) 안내로 설치할 수 있는 기기만 (PC 파이어폭스·사파리처럼 설치가 안 되는 곳은 카드 없이 바닥글 링크만)
 const cardOK = () => !hidden() && (kind() !== "pc");
 
-function cardHTML(where) {
-  const k = kind();
-  const sub = k === "inapp" ? "크롬·사파리로 열면 홈 화면에 앱처럼 둘 수 있어요" : "앱처럼 바로 열고, 매일 오늘의 운세를 한 번에";
-  const go = k === "inapp" ? "브라우저로 열기" : k === "prompt" ? "설치" : "방법 보기";
-  return `<div class="pwa-card" data-where="${where}" role="region" aria-label="홈 화면에 내팔내본 추가">
-    <img src="${ICON}" alt="" width="44" height="44">
+const label = () => kind() === "inapp" ? "브라우저로 열기" : kind() === "prompt" ? "설치" : "방법 보기";
+function barHTML() {
+  const sub = kind() === "inapp" ? "크롬·사파리로 열면 앱처럼 둘 수 있어요" : "앱처럼 바로 열고, 매일 운세를 한 번에";
+  return `<div class="pwa-bar" role="region" aria-label="홈 화면에 내팔내본 추가">
+    <img src="${ICON}" alt="" width="40" height="40">
     <div class="pwa-tx"><b>홈 화면에 내팔내본 추가</b><span>${sub}</span></div>
-    <button type="button" class="pwa-go">${go}</button>
+    <button type="button" class="pwa-go">${label()}</button>
     <button type="button" class="pwa-x" aria-label="닫기" title="3주 동안 안 보기">×</button></div>`;
 }
+const removeBar = () => { document.querySelector(".pwa-bar")?.remove(); document.documentElement.classList.remove("pwa-bar-on"); };
 
-function wireCard(el) {
-  el.querySelector(".pwa-go").onclick = () => openInstall(P, el.dataset.where);
-  el.querySelector(".pwa-x").onclick = () => { try { localStorage.setItem(LS, String(Date.now())); } catch (e) {} document.querySelectorAll(".pwa-card").forEach(c => c.remove()); log("pwa·닫기"); };
+function showBar() {
+  if (!cardOK() || document.querySelector(".pwa-bar")) return;
+  document.body.insertAdjacentHTML("beforeend", barHTML());
+  const el = document.querySelector(".pwa-bar");
+  document.documentElement.classList.add("pwa-bar-on");
+  el.querySelector(".pwa-go").onclick = () => openInstall(P, "bar");
+  el.querySelector(".pwa-x").onclick = () => { try { localStorage.setItem(LS, String(Date.now())); } catch (e) {} removeBar(); log("pwa·닫기"); };
+  requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("in")));
 }
 
-function place(anchor, where, how = "afterend") {
-  if (!anchor || document.querySelector(`.pwa-card[data-where="${where}"]`)) return;
-  anchor.insertAdjacentHTML(how, cardHTML(where));
-  wireCard(how === "afterend" ? anchor.nextElementSibling : anchor.lastElementChild);
-}
-
-function refresh() {   // 설치 신호가 늦게 오면 버튼 글자를 '설치'로
-  document.querySelectorAll(".pwa-card").forEach(c => { c.querySelector(".pwa-go").textContent = kind() === "inapp" ? "브라우저로 열기" : kind() === "prompt" ? "설치" : "방법 보기"; });
-}
-
-const RESULT_SHARE = ["#shareEnd", "#gShare", "#trShare", "#mxShare"];
-function placeAll() {
-  if (!cardOK()) return;
-  const mf = document.querySelector(".more-fun");
-  if (mf) place(mf, "home");
-  else if (/^\/today\//.test(location.pathname)) place(document.querySelector("main .hero, .hero"), "today");
-  for (const s of RESULT_SHARE) { const e = document.querySelector(s); if (e && e.offsetParent !== null) place(e, "result"); }
+function refresh() {   // 설치 신호가 늦게 오면 버튼 글자를 '설치'로 (PC는 그때 띠를 새로 띄움)
+  const b = document.querySelector(".pwa-bar .pwa-go");
+  if (b) b.textContent = label(); else showBar();
 }
 
 let started = false;
 export function initPwaUI(pwa) {
   P = pwa; if (started) return; started = true;
-  placeAll();
-  document.addEventListener("np-installable", () => { refresh(); placeAll(); });   // PC 크롬·엣지는 설치 신호가 늦게 와서, 그때 카드를 새로 놓음
-  document.addEventListener("np-installed", () => document.querySelectorAll(".pwa-card").forEach(c => c.remove()));
-  // 결과 화면은 나중에 그려지니 지켜봄 (공유 카드가 생기면 그 아래에 카드)
-  const res = document.querySelector("#result") || document.body;
-  new MutationObserver(() => { if (RESULT_SHARE.some(s => document.querySelector(s)) && !document.querySelector('.pwa-card[data-where="result"]')) placeAll(); })
-    .observe(res, {childList: true, subtree: true});
+  showBar();
+  document.addEventListener("np-installable", refresh);
+  document.addEventListener("np-installed", removeBar);
 }
 
 // ----- 설치하기 / 안내 창 -----
@@ -133,7 +122,7 @@ export async function openInstall(pwa, where = "foot") {
   log(`pwa·버튼·${k}·${where}`);
   if (k === "prompt") {
     const ev = P.prompt; P.prompt = null;
-    try { ev.prompt(); const r = await ev.userChoice; log("pwa·선택·" + (r && r.outcome || "?")); if (r && r.outcome === "accepted") document.querySelectorAll(".pwa-card").forEach(c => c.remove()); else refresh(); }
+    try { ev.prompt(); const r = await ev.userChoice; log("pwa·선택·" + (r && r.outcome || "?")); if (r && r.outcome === "accepted") removeBar(); else refresh(); }
     catch (e) { guide(AND ? "android" : "pc"); }
     return;
   }
