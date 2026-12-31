@@ -1,0 +1,30 @@
+{
+  "id": "/",
+  "name": "내팔내본 - 무료 사주·궁합·오늘의 운세",
+  "short_name": "내팔내본",
+  "description": "내 팔자 내가 본다. 생년월일만 넣으면 사주 풀이·궁합·오늘의 운세·타로를 무료로 볼 수 있어요.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#D6304B",
+  "categories": ["lifestyle", "entertainment"],
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "오늘의 운세", "short_name": "오늘의 운세", "url": "/today/", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
+    { "name": "궁합 보기", "short_name": "궁합", "url": "/gunghap.html", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
+    { "name": "오늘의 타로", "short_name": "타로", "url": "/tarot.html", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] }
+  ],
+  "screenshots": [
+    { "src": "/img/blog/home.jpg", "sizes": "720x1317", "type": "image/jpeg", "form_factor": "narrow", "label": "생년월일만 넣으면 끝" },
+    { "src": "/img/blog/saju_month.jpg", "sizes": "720x1034", "type": "image/jpeg", "form_factor": "narrow", "label": "달마다 연애·일·건강 운" },
+    { "src": "/img/blog/gh_chem.jpg", "sizes": "720x1039", "type": "image/jpeg", "form_factor": "narrow", "label": "두 사람 궁합 케미" }
+  ]
+}

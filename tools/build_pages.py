@@ -115,7 +115,7 @@ def page(path,title,desc,body,og="og.png",depth=1):
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(short(desc))}">
 <link rel="canonical" href="{SITE}/{path}">
-<link rel="icon" href="{up}favicon.ico?v=3" sizes="48x48"><link rel="icon" href="{up}favicon.svg?v=3" type="image/svg+xml"><link rel="icon" href="{up}icon-192.png?v=3" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="{up}apple-touch-icon.png?v=3"><link rel="alternate" type="application/rss+xml" title="내팔내본" href="{up}rss.xml">
+<link rel="icon" href="{up}favicon.ico?v=3" sizes="48x48"><link rel="icon" href="{up}favicon.svg?v=3" type="image/svg+xml"><link rel="icon" href="{up}icon-192.png?v=3" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="{up}apple-touch-icon.png?v=3"><link rel="manifest" href="/manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="내팔내본"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><link rel="alternate" type="application/rss+xml" title="내팔내본" href="{up}rss.xml">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="내팔내본">
 <meta property="og:title" content="{esc(title)}">

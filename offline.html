@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>인터넷 연결이 끊겼어요 · 내팔내본</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#D6304B">
+<link rel="stylesheet" href="/css/style.css">
+<style>
+  .off{max-width:420px;margin:12vh auto 0;padding:0 20px;text-align:center}
+  .off img{width:88px;height:88px;border-radius:22px;box-shadow:0 8px 24px rgba(214,48,75,.25)}
+  .off h1{font-size:22px;margin:22px 0 8px}
+  .off p{color:var(--sub);line-height:1.6;margin:0 0 20px}
+  .off .btn{display:inline-block}
+</style>
+</head>
+<body>
+<!-- 홈 화면 앱(PWA)에서 인터넷이 끊겼는데 처음 보는 화면을 열 때 sw.js가 보여 주는 쪽 (2026-12-31) -->
+<main class="off">
+  <img src="/icon-192.png" alt="" width="88" height="88">
+  <h1>인터넷 연결이 끊겼어요</h1>
+  <p>와이파이나 데이터를 켠 뒤 다시 시도해 주세요.<br>한 번 본 화면은 인터넷이 없어도 다시 열 수 있어요.</p>
+  <button class="btn" type="button" onclick="location.reload()">다시 시도</button>
+  <p style="margin-top:18px"><a href="/">첫 화면으로</a></p>
+</main>
+</body>
+</html>

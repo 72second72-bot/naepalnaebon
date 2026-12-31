@@ -44,9 +44,33 @@ const NEW_UNTIL="2026-12-01";
 function hideNewBadges(){
   if(new Date(Date.now()+9*3600000).toISOString().slice(0,10)>=NEW_UNTIL) document.querySelectorAll(".subnav .new").forEach(e=>e.remove());
 }
+// ===== 홈 화면 앱(PWA) (2026-12-31 민수님 'PWA 만들기') =====
+// sw.js(서비스 워커) 등록 + 안드로이드·PC 크롬의 설치 신호(beforeinstallprompt)를 잡아 두기 + 바닥글 '📲 앱으로 설치' 링크.
+// 설치 카드·아이폰 안내 창은 js/pwa.js — 첫 화면이 다 뜬 뒤 쉬는 틈에 불러옴(첫 화면 무게 그대로). 홈 화면 앱으로 연 화면에선 아무것도 안 보임
+export const PWA={prompt:null};
+export const isStandalone=()=>{ try{ return matchMedia("(display-mode: standalone)").matches||navigator.standalone===true; }catch(e){ return false; } };
+addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); PWA.prompt=e; document.dispatchEvent(new Event("np-installable")); });
+addEventListener("appinstalled",()=>{ PWA.prompt=null; document.dispatchEvent(new Event("np-installed")); import("./stats.js").then(m=>m.track("visit",{page:"pwa·설치",new_today:false})).catch(()=>{}); });
+const pwaUI=()=>import("./pwa.js");
+function initPwa(){
+  if("serviceWorker" in navigator&&window.isSecureContext){
+    const reg=()=>navigator.serviceWorker.register("/sw.js").catch(()=>{});
+    document.readyState==="complete"?reg():addEventListener("load",reg,{once:true});
+  }
+  if(isStandalone()||/\/manage(\.html)?$/.test(location.pathname)) return;
+  document.querySelectorAll(".foot-links").forEach(l=>{
+    if(l.querySelector(".pwa-foot")) return;
+    l.insertAdjacentHTML("beforeend",' · <a class="pwa-foot" href="#" role="button">📲 앱으로 설치</a>');
+    l.querySelector(".pwa-foot").onclick=e=>{ e.preventDefault(); pwaUI().then(m=>m.openInstall(PWA,"foot")).catch(()=>{}); };
+  });
+  const later=window.requestIdleCallback||(f=>setTimeout(f,1200));
+  addEventListener("load",()=>later(()=>pwaUI().then(m=>m.initPwaUI(PWA)).catch(()=>{})),{once:true});
+  if(document.readyState==="complete") later(()=>pwaUI().then(m=>m.initPwaUI(PWA)).catch(()=>{}));
+}
 export function initSitebar(){
   hideNewBadges();
   prefetchLinks();
+  initPwa();
   const top=document.querySelector(".topbar"); addInsta(top);
   const on=document.querySelector(".subnav a.on");   // 휴대폰: 지금 보는 작은 탭이 오른쪽에 가려져 있으면 보이게 밀기
   if(on&&on.offsetLeft+on.offsetWidth>on.parentNode.clientWidth) on.parentNode.scrollLeft=on.offsetLeft-12;

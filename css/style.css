@@ -2453,3 +2453,45 @@ html{scrollbar-gutter:stable}
 .ad-sp-lg{display:flex;flex-wrap:wrap;gap:3px 10px;margin-top:5px;font-size:12px;color:var(--sub)}
 .ad-sp-lg span{display:inline-flex;align-items:center;gap:4px}.ad-sp-lg b{width:8px;height:8px;border-radius:2px;display:inline-block}.ad-sp-lg em{font-style:normal;font-weight:800;color:var(--ink)}
 .rw-old{background:var(--surface);border-radius:10px;padding:8px 12px;margin:0 0 8px;font-size:13px;line-height:1.55}.rw-old b{font-weight:800}
+
+/* ===== 홈 화면 앱(PWA) 설치 카드·안내 창 (2026-12-31, js/pwa.js) ===== */
+.pwa-card{display:flex;align-items:center;gap:12px;margin:16px 0 6px;padding:12px 12px 12px 14px;background:#fff;border:1px solid #F6D3DA;border-radius:16px;box-shadow:0 6px 18px rgba(214,48,75,.10);position:relative}
+.pwa-card img{width:44px;height:44px;border-radius:11px;flex:none;box-shadow:0 2px 8px rgba(214,48,75,.25)}
+.pwa-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.pwa-tx b{font-size:15px;font-weight:800;color:var(--ink);line-height:1.35}
+.pwa-tx span{font-size:12.5px;color:var(--sub);line-height:1.4}
+.pwa-go{flex:none;border:0;border-radius:999px;padding:9px 14px;font:inherit;font-size:13.5px;font-weight:800;color:#fff;background:linear-gradient(135deg,#E5484D,#C2185B);cursor:pointer;white-space:nowrap}
+.pwa-x{flex:none;border:0;background:none;color:var(--sub);font-size:20px;line-height:1;padding:4px 2px 6px;cursor:pointer}
+.pwa-foot{white-space:nowrap}
+.pwa-dlg{position:fixed;inset:0;z-index:9999;background:rgba(20,22,30,.45);display:flex;align-items:flex-end;justify-content:center;padding:16px;animation:pwaIn .18s ease}
+@media (min-width:601px){.pwa-dlg{align-items:center}}
+.pwa-box{width:100%;max-width:420px;background:#fff;border-radius:20px;padding:18px 18px 14px;box-shadow:0 18px 50px rgba(0,0,0,.25);max-height:calc(100vh - 32px);overflow:auto}
+.pwa-h{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.pwa-h img{border-radius:10px}
+.pwa-h b{display:block;font-size:17px;font-weight:800;color:var(--ink)}
+.pwa-h span{font-size:12.5px;color:var(--sub)}
+.pwa-steps{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-direction:column;gap:8px}
+.pwa-steps li{display:flex;gap:12px;align-items:flex-start;background:#FDEFF1;border-radius:14px;padding:11px 12px}
+.pwa-ic{flex:none;width:34px;height:34px;border-radius:10px;background:#fff;color:#C2185B;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:17px;box-shadow:0 1px 4px rgba(214,48,75,.15)}
+.pwa-t{display:block;font-size:14.5px;font-weight:600;color:var(--ink);line-height:1.45}
+.pwa-t b{color:#C2185B;font-weight:800}
+.pwa-steps small{display:block;font-size:12.5px;color:var(--sub);line-height:1.45;margin-top:2px}
+.pwa-steps small b{color:var(--ink)}
+.pwa-copy{width:100%;margin:0 0 8px}
+.pwa-close{width:100%;border:0;border-radius:12px;padding:12px;font:inherit;font-weight:800;font-size:15px;color:#fff;background:linear-gradient(135deg,#E5484D,#C2185B);cursor:pointer}
+@media (max-width:480px){.pwa-card{gap:10px;padding:11px 8px 11px 12px}.pwa-card img{width:40px;height:40px}.pwa-tx b{font-size:14.5px}.pwa-tx span{font-size:12px}.pwa-go{padding:8px 12px;font-size:13px}}
+@keyframes pwaIn{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.pwa-dlg{animation:none}}
+@media print{.pwa-card,.pwa-dlg,.pwa-foot{display:none!important}}
+:root[data-theme="dark"] .pwa-card{background:#1E2333;border-color:#4A2A36;box-shadow:none}
+:root[data-theme="dark"] .pwa-box{background:#1A2030}
+:root[data-theme="dark"] .pwa-steps li{background:rgba(214,48,75,.14)}
+:root[data-theme="dark"] .pwa-ic{background:#262C3E;color:#FF9DB0;box-shadow:none}
+:root[data-theme="dark"] .pwa-t b{color:#FF9DB0}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .pwa-card{background:#1E2333;border-color:#4A2A36;box-shadow:none}
+  :root:not([data-theme="light"]) .pwa-box{background:#1A2030}
+  :root:not([data-theme="light"]) .pwa-steps li{background:rgba(214,48,75,.14)}
+  :root:not([data-theme="light"]) .pwa-ic{background:#262C3E;color:#FF9DB0;box-shadow:none}
+  :root:not([data-theme="light"]) .pwa-t b{color:#FF9DB0}
+}
