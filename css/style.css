@@ -2482,6 +2482,8 @@ body:has(.go-float.show) .pwa-bar,body:has(.loading.on) .pwa-bar{transform:trans
 .pwa-steps small{display:block;font-size:12.5px;color:var(--sub);line-height:1.45;margin-top:2px}
 .pwa-steps small b{color:var(--ink)}
 .pwa-copy{width:100%;margin:0 0 8px}
+.pwa-safari{margin:0 0 8px}
+.pwa-close.sub{background:var(--surface);color:var(--ink)}
 .pwa-close{width:100%;border:0;border-radius:12px;padding:12px;font:inherit;font-weight:800;font-size:15px;color:#fff;background:linear-gradient(135deg,#E5484D,#C2185B);cursor:pointer}
 @keyframes pwaIn{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.pwa-dlg{animation:none}.pwa-bar{transition:none}}
