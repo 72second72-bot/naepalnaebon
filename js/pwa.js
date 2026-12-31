@@ -65,7 +65,7 @@ let started = false;
 export function initPwaUI(pwa) {
   P = pwa; if (started) return; started = true;
   placeAll();
-  document.addEventListener("np-installable", refresh);
+  document.addEventListener("np-installable", () => { refresh(); placeAll(); });   // PC 크롬·엣지는 설치 신호가 늦게 와서, 그때 카드를 새로 놓음
   document.addEventListener("np-installed", () => document.querySelectorAll(".pwa-card").forEach(c => c.remove()));
   // 결과 화면은 나중에 그려지니 지켜봄 (공유 카드가 생기면 그 아래에 카드)
   const res = document.querySelector("#result") || document.body;
